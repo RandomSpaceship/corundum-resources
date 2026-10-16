@@ -377,9 +377,16 @@ BusyTeX's own pin (TeX Live 2023.0 source) also builds and passes all tests
 
 ### Build
 
-A clean build takes about 20 minutes on 15 cores: about 5 minutes for the
-native helper programs and about 15 minutes for the wasm part. Most of the wasm
-part is TeX Live's `configure`, which runs one check at a time.
+A clean build takes about 4 minutes on 15 cores (243 s, measured). The build
+has three steps: `native-tools`, `wasm-objects` (configure, libraries and
+pdfTeX objects) and `wasm` (the link). A change to the link options rebuilds
+only the link: 14 s. `nix build --rebuild` gives byte-identical output, so the
+build is reproducible.
+
+Before the configure pruning (last row of the table below), a clean build took
+about 20 minutes. TeX Live's `configure` runs one check at a time, and it ran
+in about 70 package directories in each of the native and wasm steps. With the
+pruning, it runs in 10 directories in total, and the engine is byte-identical.
 
 The build calls BusyTeX's `Makefile` with these overrides. Each one is a `make`
 variable or one of its own targets:
@@ -395,6 +402,7 @@ variable or one of its own targets:
 | `EMCC_CFLAGS=-sEXECUTABLE=<node>` during configure | `configure` runs its test programs. Emscripten writes them with `#!/usr/bin/env node`, and the Nix sandbox has no `/usr/bin/env`. |
 | `OPTS_BUSYTEX_COMPILE_wasm=-DBUSYTEX_PDFTEX`, the `OBJ_*` lists | Link pdfTeX only. |
 | `OPTS_BUSYTEX_LINK_wasm` | `-sINITIAL_MEMORY=64MB -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=2GB -sASSERTIONS=0`, and exports for `stackSave`, `stackRestore`, `HEAPU8` and `_emscripten_get_sbrk_ptr`. |
+| Remove the execute bit from the `configure` scripts of all TeX Live packages except `libs/{zlib,libpng,xpdf}` and `texk/{kpathsea,web2c}` | TeX Live configures every package directory whose `configure` is executable, also disabled ones (`_KPSE_RECURSE` in `m4/kpse-setup.m4`). Its comment says that this works with a cut-down source tree. No source file changes. |
 
 Upstream candidates: the `PDFTEX_EXTERN` and C++ rename issues stop any
 single-engine build, and the static native link stops builds on NixOS.

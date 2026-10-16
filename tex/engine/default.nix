@@ -8,7 +8,10 @@
 #   sources       the source archives BusyTeX's Makefile would download
 #   native-tools  native helper programs (tangle, ctangle, tie, web2c, ...) that
 #                 the wasm build runs
-#   wasm          busytex.js + busytex.wasm + engine.json
+#   wasm-objects  TeX Live configured and compiled for wasm: the libraries and
+#                 pdfTeX objects that the link needs (the slow part)
+#   wasm          the link: busytex.js + busytex.wasm + engine.json. A change
+#                 to the link options rebuilds only this step.
 {
   lib,
   stdenv,
@@ -73,6 +76,15 @@ let
     bison
   ];
 
+  # The TeX Live package directories that pdfTeX needs configured.
+  configuredPackages = [
+    "libs/zlib"
+    "libs/libpng"
+    "libs/xpdf"
+    "texk/kpathsea"
+    "texk/web2c"
+  ];
+
   # Copy BusyTeX and unpack the sources where its Makefile expects them. The
   # source/*.txt stamps tell make that the downloads are done.
   prepareTree = ''
@@ -88,6 +100,19 @@ let
     unpack expat ${sources.expat}
     unpack fontconfig ${sources.fontconfig}
     patchShebangs --build source
+
+    # TeX Live's configure runs the configure script of every package
+    # directory whose script is executable, enabled or not (_KPSE_RECURSE in
+    # m4/kpse-setup.m4). Its comment says this is meant to work with a
+    # cut-down source tree, like pdfTeX's own. So make the configure scripts
+    # of the packages that pdfTeX does not need non-executable. This removes
+    # about 60 of the 70 configure runs; no source file changes.
+    for script in source/texlive/{libs,texk,utils}/*/configure; do
+      case "$script" in
+        ${lib.concatMapStringsSep "|" (directory: "source/texlive/${directory}/configure") configuredPackages}) ;;
+        *) chmod -x "$script" ;;
+      esac
+    done
   '';
 
   # BusyTeX's TEXBIN and WEB2CBIN lists: native programs the wasm build runs.
@@ -169,8 +194,31 @@ let
     "-sEXPORTED_RUNTIME_METHODS=${jsonList exportedRuntimeMethods}"
   ];
 
-  wasm = stdenv.mkDerivation {
-    pname = "busytex-pdftex-wasm";
+  # The files that the link step reads from the wasm build tree.
+  linkInputs = [
+    "build/wasm/texlive/texk/web2c/synctexdir/pdftex-synctex.o"
+    "build/wasm/texlive/texk/web2c/pdftex-pdftexini.o"
+    "build/wasm/texlive/texk/web2c/pdftex-pdftex0.o"
+    "build/wasm/texlive/texk/web2c/pdftex-pdftex-pool.o"
+    "build/wasm/texlive/texk/web2c/pdftexdir/pdftex-pdftexextra.o"
+    "build/wasm/texlive/texk/web2c/lib/lib.a"
+    "build/wasm/texlive/texk/web2c/libmd5.a"
+    "build/wasm/texlive/texk/web2c/busytex_libpdftex.a"
+    "build/wasm/texlive/texk/kpathsea/.libs/libkpathsea.a"
+    "build/wasm/texlive/libs/libpng/libpng.a"
+    "build/wasm/texlive/libs/zlib/libz.a"
+    "build/wasm/texlive/libs/xpdf/libxpdf.a"
+  ];
+
+  # A writable copy of Emscripten's prebuilt cache (system libraries).
+  emscriptenCache = ''
+    cp -r ${emscripten}/share/emscripten/cache $TMPDIR/em-cache
+    chmod -R u+w $TMPDIR/em-cache
+    export EM_CACHE=$TMPDIR/em-cache
+  '';
+
+  wasm-objects = stdenv.mkDerivation {
+    pname = "busytex-pdftex-wasm-objects";
     version = texliveSource;
     dontUnpack = true;
     # configure runs its test programs, compiled to JavaScript, with Node.
@@ -188,10 +236,7 @@ let
       cp ${lib.concatMapStringsSep " " (name: "${native-tools}/web2c/${name}") texBinaries} build/native/texlive/texk/web2c/
       cp ${lib.concatMapStringsSep " " (name: "${native-tools}/web2c/web2c/${name}") web2cBinaries} build/native/texlive/texk/web2c/web2c/
 
-      # A writable copy of Emscripten's prebuilt cache (system libraries).
-      cp -r ${emscripten}/share/emscripten/cache $TMPDIR/em-cache
-      chmod -R u+w $TMPDIR/em-cache
-      export EM_CACHE=$TMPDIR/em-cache
+      ${emscriptenCache}
 
       # configure runs its test programs, which Emscripten writes as scripts
       # starting with "#!/usr/bin/env node". The sandbox has no /usr/bin/env,
@@ -211,8 +256,35 @@ let
       done
       # An automake target of web2c that the skipped texlivedependencies step builds.
       emmake make -C build/wasm/texlive/texk/web2c -j$NIX_BUILD_CORES libmd5.a
-      unset EMCC_CFLAGS
+      runHook postBuild
+    '';
+    installPhase = ''
+      runHook preInstall
+      mkdir -p $out
+      cp --parents ${lib.concatStringsSep " " linkInputs} build/wasm/texlive/texk/web2c/*.c $out/
+      runHook postInstall
+    '';
+  };
 
+  wasm = stdenv.mkDerivation {
+    pname = "busytex-pdftex-wasm";
+    version = texliveSource;
+    dontUnpack = true;
+    nativeBuildInputs = [
+      python3
+      libarchive
+      which
+      emscripten
+    ];
+    buildPhase = ''
+      runHook preBuild
+      export HOME=$TMPDIR
+      cp -r ${busytexSrc} busytex
+      chmod -R u+w busytex
+      cd busytex
+      cp -r ${wasm-objects}/build .
+      chmod -R u+w build
+      ${emscriptenCache}
       make build/wasm/busytex.js \
         OPTS_BUSYTEX_COMPILE_wasm="-DBUSYTEX_PDFTEX" \
         OBJ_XETEX= OBJ_LUAHBTEX= OBJ_BIBTEX= OBJ_DVIPDF= OBJ_MAKEINDEX= \
@@ -239,5 +311,10 @@ let
   };
 in
 {
-  inherit sources native-tools wasm;
+  inherit
+    sources
+    native-tools
+    wasm-objects
+    wasm
+    ;
 }

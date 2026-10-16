@@ -124,7 +124,7 @@ What has been settled, with the evidence in `docs/findings.md`:
 
 ### Phase 2 status: complete (2026-10-17)
 
-`tex/engine/default.nix` builds a pdfTeX-only engine with Nix: BusyTeX unforked (flake input), TeX Live 2026.1 source (pdfTeX 1.40.29), nixpkgs Emscripten 5.0.6, no patches, only `make` overrides (each one is listed with its reason in `docs/findings.md`, phase 2). `busytex.wasm` is 1.4 MB (503 KB gzipped) instead of 30 MB. Memory starts at 64 MB and grows; no assertions. All tests pass, and every test document renders pixel-identically to the published build. The spike's `-custom` outputs use this engine. Next: phase 3.
+`tex/engine/default.nix` builds a pdfTeX-only engine with Nix: BusyTeX unforked (flake input), TeX Live 2026.1 source (pdfTeX 1.40.29), nixpkgs Emscripten 5.0.6, no patches, only `make` overrides (each one is listed with its reason in `docs/findings.md`, phase 2). `busytex.wasm` is 1.4 MB (503 KB gzipped) instead of 30 MB. Memory starts at 64 MB and grows; no assertions. All tests pass, and every test document renders pixel-identically to the published build. A clean build takes about 4 minutes (configure runs only in the 5 package directories pdfTeX needs), and a link-only change rebuilds in 14 s. The build is reproducible (`nix build --rebuild` gives identical output). The spike's `-custom` outputs use this engine. Next: phase 3.
 
 ## Later phases (outline; refine after phase 1)
 
