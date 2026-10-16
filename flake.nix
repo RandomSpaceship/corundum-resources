@@ -5,6 +5,11 @@
     # flake.lock pins the revision. Keep it in step with the dev machine's
     # nixos-26.05 so the TeX Live trees are already in the local store.
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    # BusyTeX build scripts (Makefile, busytex.c), unforked. flake.lock pins the commit.
+    busytex = {
+      url = "github:busytex/busytex/eb36aae169f7d71e70760a84ef80156b33c0f820";
+      flake = false;
+    };
   };
 
   # Everything here is for phase 1 so far: the browser-lazyfs spike. Later

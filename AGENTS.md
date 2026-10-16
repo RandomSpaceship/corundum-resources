@@ -132,6 +132,19 @@ What has been settled, with the evidence in `docs/findings.md`:
 7. **Release pipeline:** CI (GitHub Actions, using Nix) that builds everything, writes `manifest.json` with hashes and upstream versions, attaches source archives, and publishes a versioned release.
 8. **Mobile measurements:** memory and compile time on real iOS and Android webviews.
 
+## Notes for quartz (app side)
+
+Things phase 1 and the review of `obsidian-swiftlatex-render` raised for quartz itself. Coordinate them with the maintainer.
+
+- **Synchronous XHR to the Tauri custom URL scheme (critical, not tested yet).** The lazy file loader depends on synchronous XHR from a worker. Check it on WebView2 (Windows), Android System WebView and WKWebView (iOS). The maintainer will test this. If one webview fails, the fallback order is:
+  1. a `SharedArrayBuffer` + `Atomics.wait` helper: the engine worker blocks while a second worker fetches asynchronously (needs cross-origin isolation, no engine rebuild);
+  2. JSPI (JavaScript Promise Integration), where the webview supports it;
+  3. an Asyncify build of the engine (works everywhere, larger and slower; the plugin's SwiftLaTeX fork uses it).
+- **Request cost over the custom scheme.** Phase 1 measured about 1.9 ms per lazy request on localhost. Measure it in quartz, and check the file handler for per-request stalls (Nagle/delayed ACK).
+- **Persistent cache of lazily fetched TeX files (not decided).** Keep them in local app data across restarts, never in the vault.
+- **SVG cache cleanup (not decided).** Remove a cached SVG when no note uses it any more, as the plugin does with its PDFs.
+- **Scope of the lazy tree (open, phase 3).** The current tree is `texliveMedium` + latexextra, pictures and bibtexextra. A pinned `scheme-full` tree behind the same per-file index would make any package work and stay version-matched, unlike the plugin's live CTAN downloads. It costs a larger index (estimate 10–15 MB raw), slower registration (needs lazy directory nodes) and several GB to host. Decide with measurements in phase 3.
+
 ## Repo layout
 
 - `flake.nix`, `flake.lock`: pinned toolchains, dev shells, build outputs. All outputs so far come from the phase 1 spike.
