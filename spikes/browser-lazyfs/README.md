@@ -1,0 +1,105 @@
+# browser-lazyfs (phase 1 spike)
+
+Can the published BusyTeX WebAssembly engine compile TikZ documents in a
+browser worker while fetching only the TeX files each document reads, and what
+does that cost? Results and conclusions: [`docs/findings.md`](../../docs/findings.md).
+
+This is throwaway code. What carries forward is what we learn, and probably the
+shape of `web/engine.js`.
+
+## How it fits together
+
+```
+ Nix (default.nix)                         browser
+ ─────────────────                         ───────
+ busytex  ─ published busytex.js/.wasm ─┐   index.html + main.js   (page: runs the suite,
+ texmf-lazy ─ TeX Live 2025 tree ───────┤        │                  shows tables and PDFs)
+ texmf-standard ─ standard-bundle tree ─┤        │ postMessage
+ index ─ tools/make_index.py:           │        ▼
+         index.json, ls-R  ─────────────┤   worker.js              (logs every sync XHR)
+                                        │        │
+ site ─ links all of the above ─────────┤        ▼
+                                        │   engine.js              (lazy files, env, heap reset,
+ tools/serve.py ─ serves site + web/ ◀──┘        │                  format build, compile)
+   + testdocs/ over HTTP                         ▼
+                                            busytex.js/.wasm       (pdfTeX, kpathsea, MEMFS)
+                         sync XHR, one per file on first read
+                    ◀──────────────────────────────────────────
+```
+
+1. **Nix** builds two TeX Live trees and an index of the lazy tree: path, size,
+   and whether the file is in the standard bundle. It also writes our own
+   `ls-R`, so kpathsea's file database matches the index exactly.
+2. **The server** serves the site from the Nix store, and `web/` and
+   `testdocs/` from the working tree, so page edits need no rebuild. It sends
+   COOP/COEP headers (cross-origin isolation, for the memory API) and
+   `Cache-Control: no-store`, so every worker starts cold.
+3. **The worker** loads the engine and registers every indexed file in
+   Emscripten's in-memory filesystem (MEMFS) as a lazy file, at
+   `/texlive/texmf-dist/…` and `/texlive/texmf-var/…`. Nothing is fetched
+   until TeX reads a file.
+4. **A compile** writes `main.tex`, runs `pdflatex` with `-recorder`, and
+   returns the PDF, the log, the files read (`.fls`) and the requests made.
+
+## Files
+
+| File | What |
+|---|---|
+| `default.nix` | All Nix outputs of the spike (listed at the top of the file). |
+| `tools/make_index.py` | Walks the TeX trees, writes `index.json`, `ls-R` and `stats.json`. |
+| `tools/serve.py` | Local HTTP server: routes, headers, request counter, results upload. |
+| `tools/run_browser.py` | Starts the server and a headless browser, waits for results, prints a summary. |
+| `web/engine.js` | The engine wrapper. A classic script shared by the worker (`importScripts`) and Node tests (`require`). |
+| `web/worker.js` | Worker glue: XHR logging, message protocol (`init`, `buildFormat`, `loadFormat`, `compile`). |
+| `web/main.js`, `web/index.html` | The page: runs the measurement suite, checks results, renders tables and PDFs, uploads JSON. |
+| `tests/engine.test.cjs` | Node correctness tests (format build, compiles, reuse checks). Run by `nix flake check`. |
+| `testdocs/` | Test documents: `minimal`, `broken` (fails on purpose), and three of the maintainer's diagrams. |
+| `results/` | Raw results JSON from the runs quoted in `docs/findings.md`. |
+
+## Key mechanisms (in `web/engine.js`)
+
+- **Lazy files, two variants.**
+  - **A:** Emscripten's `FS.createLazyFile`. It sends a `HEAD` on the first
+    `stat` to learn the size, and copies reads byte by byte.
+  - **B:** our own MEMFS node. The size comes from the index, so `stat` costs
+    nothing, and the first read fetches the whole file. B relies on MEMFS
+    internals (`node.contents`, `usedBytes`, `stream_ops`).
+- **Environment.** TeX Live's unmodified `texmf.cnf`, with `TEXMF*` variables
+  pointing at the mount points. `/bin/busytex` must exist, because kpathsea
+  derives paths from the program location. `SOURCE_DATE_EPOCH` makes PDFs
+  reproducible.
+- **Reusing one instance.** pdfTeX expects one run per process, so after
+  each `callMain` the wrapper:
+  1. restores the wasm stack pointer, which `exit()` leaves lowered;
+  2. closes files TeX left open;
+  3. resets wasm memory: zeroes everything above the 64 MB static-data header
+     and restores the header from a snapshot taken at startup. This is
+     BusyTeX's technique. `resetMode: 'dirty'` zeroes only non-zero 64 KB
+     blocks, and `'full'` zeroes everything, as upstream does.
+- **Formats.** `pdflatex.fmt` is built in the worker with the command from TeX
+  Live's `fmtutil.cnf`. A format must be built by the same engine that loads it.
+
+## Running
+
+```sh
+nix flake check                                   # Node tests
+nix run .#browser-lazyfs                          # page on http://127.0.0.1:8040/
+nix run .#browser-lazyfs-test -- --configs all    # headless Chromium, full matrix
+```
+
+The `run_browser.py` options:
+
+| Option | What |
+|---|---|
+| `--configs quick` / `all` | Run B with `ls-R` only, or the full matrix (A/B, with and without `ls-R`, full reset). |
+| `--memory` | Measure memory with `measureUserAgentSpecificMemory`. |
+| `--cache` | Allow HTTP caching. |
+| `--browser firefox --binary …` | Use another browser. |
+
+Results go to `results/` by default, or `--results DIR`.
+
+For page development, serve the working tree's page against the built site:
+
+```sh
+python3 tools/serve.py --site $(nix build .#site --print-out-paths)
+```

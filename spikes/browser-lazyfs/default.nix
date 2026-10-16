@@ -1,0 +1,132 @@
+# Phase 1 spike: BusyTeX in a browser worker with lazily loaded TeX files.
+#
+# Builds everything the spike serves and tests:
+#   busytex         the published engine (busytex.js + busytex.wasm), unmodified
+#   texmf-standard  TeX Live tree of the planned preloaded "standard bundle"
+#   texmf-lazy      TeX Live tree that is served for lazy loading
+#   index           index.json + ls-R for texmf-lazy (tools/make_index.py)
+#   site            what the server serves from the store: engine, index, trees
+#   engine-tests    Node correctness tests (tests/), used as a flake check
+#   serve           `nix run .#browser-lazyfs`: the page and site on a local server
+#   browser-test    `nix run .#browser-lazyfs-test`: the suite in headless Chromium
+# See README.md in this directory for how the pieces fit together.
+{
+  fetchurl,
+  linkFarm,
+  runCommand,
+  writeShellApplication,
+  python3,
+  nodejs,
+  chromium,
+  texliveBasic,
+  texliveMedium,
+}:
+let
+  # Latest published BusyTeX WebAssembly release (TeX Live 2023, Emscripten 3.1.43).
+  # Its texmf.cnf is not used: the engine reads TeX Live 2025's own from the tree.
+  busytexTag = "build_wasm_4499aa69fd3cf77ad86a47287d9a5193cf5ad993_7936974349_1";
+  busytexAsset =
+    name: hash:
+    fetchurl {
+      url = "https://github.com/busytex/busytex/releases/download/${busytexTag}/${name}";
+      inherit hash;
+    };
+
+  busytex = linkFarm "busytex-${builtins.substring 11 8 busytexTag}" {
+    "busytex.js" = busytexAsset "busytex.js" "sha256-84HZuoFtmkOJ1Cn1T+hfEzlqovgilz2bZuH1J87TQ0s=";
+    "busytex.wasm" = busytexAsset "busytex.wasm" "sha256-p3hbWb/duGZ+dzhEPxEUMOPuK9PsDBwmYpJnhJ4JFBU=";
+  };
+
+  # The standard bundle quartz would ship preloaded (see AGENTS.md).
+  # mylatexformat is only needed to dump the TikZ format.
+  texmf-standard = texliveBasic.withPackages (
+    ps: with ps; [
+      pgf
+      standalone
+      xcolor
+      amsmath
+      mathtools
+      amsfonts
+      mylatexformat
+    ]
+  );
+
+  # The lazy-load tree: same set as the dev machine's TeX install, so it is
+  # already in the store. Superset of texmf-standard.
+  texmf-lazy = texliveMedium.withPackages (
+    ps: with ps; [
+      collection-latexextra
+      collection-pictures
+      collection-bibtexextra
+    ]
+  );
+
+  # Index of the files the engine may read, with paths as mounted in the
+  # worker's filesystem (/texlive/texmf-dist, /texlive/texmf-var).
+  index =
+    runCommand "browser-lazyfs-index"
+      {
+        nativeBuildInputs = [ python3 ];
+      }
+      ''
+        mkdir -p $out
+        python3 ${./tools/make_index.py} \
+          --root texlive/texmf-dist=${texmf-lazy}/share/texmf \
+          --root texlive/texmf-var=${texmf-lazy}/share/texmf-var \
+          --standard texlive/texmf-dist=${texmf-standard}/share/texmf \
+          --standard texlive/texmf-var=${texmf-standard}/share/texmf-var \
+          --out $out
+      '';
+
+  # Everything the page serves. TeX files are symlinked from the store, and
+  # the server follows symlinks.
+  site = linkFarm "browser-lazyfs-site" {
+    "busytex" = busytex;
+    "index" = index;
+    "texlive/texmf-dist" = "${texmf-lazy}/share/texmf";
+    "texlive/texmf-var" = "${texmf-lazy}/share/texmf-var";
+  };
+
+  # Correctness tests for web/engine.js in Node (lazy variant B).
+  engine-tests =
+    runCommand "browser-lazyfs-engine-tests"
+      {
+        nativeBuildInputs = [ nodejs ];
+      }
+      ''
+        export HOME=$TMPDIR BROWSER_LAZYFS_SITE=${site}
+        node --test ${./.}/tests/*.test.cjs
+        touch $out
+      '';
+
+  serve = writeShellApplication {
+    name = "serve-browser-lazyfs";
+    runtimeInputs = [ python3 ];
+    text = ''
+      exec python3 ${./.}/tools/serve.py --site ${site} "$@"
+    '';
+  };
+  browser-test = writeShellApplication {
+    name = "test-browser-lazyfs";
+    runtimeInputs = [ python3 ];
+    text = ''
+      # Results go to the spike's results/ when run from the repo root, else ./results.
+      results=results
+      if [ -d spikes/browser-lazyfs/results ]; then results=spikes/browser-lazyfs/results; fi
+      exec python3 ${./.}/tools/run_browser.py --site ${site} --binary ${chromium}/bin/chromium \
+        --results "$results" "$@"
+    '';
+  };
+in
+{
+  inherit
+    busytex
+    texmf-standard
+    texmf-lazy
+    index
+    site
+    engine-tests
+    serve
+    browser-test
+    ;
+}

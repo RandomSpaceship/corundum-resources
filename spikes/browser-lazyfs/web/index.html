@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>browser-lazyfs spike</title>
+<style>
+  :root { color-scheme: light dark; font: 14px/1.4 system-ui, sans-serif; }
+  body { margin: 1rem; }
+  table { border-collapse: collapse; margin: .5rem 0 1rem; }
+  th, td { border: 1px solid #8884; padding: .2rem .5rem; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  .fail { color: #c33; font-weight: bold; }
+  .pass { color: #393; }
+  #log { white-space: pre-wrap; font: 12px/1.3 ui-monospace, monospace; max-height: 20rem; overflow: auto; background: #8881; padding: .5rem; }
+  #pdfs iframe { width: 32rem; height: 16rem; border: 1px solid #8884; margin: .25rem; }
+  fieldset { display: inline-block; margin-right: 1rem; }
+</style>
+</head>
+<body>
+<h1>BusyTeX lazy file loading</h1>
+<p>Published BusyTeX WebAssembly engine, TeX files loaded on first read. Isolated: <span id="isolated"></span></p>
+<form id="controls">
+  <fieldset><legend>Configs</legend>
+    <label><input type="radio" name="configs" value="quick" checked> quick (B + ls-R)</label>
+    <label><input type="radio" name="configs" value="all"> all</label>
+  </fieldset>
+  <fieldset><legend>Options</legend>
+    <label><input type="checkbox" name="memory"> measure memory (slow without eager flag)</label>
+  </fieldset>
+  <button type="submit">Run suite</button>
+</form>
+<div id="summary"></div>
+<h2>Checks</h2>
+<div id="checks"></div>
+<h2>PDFs</h2>
+<div id="pdfs"></div>
+<h2>Log</h2>
+<div id="log"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

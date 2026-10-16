@@ -1,0 +1,281 @@
+// BusyTeX engine wrapper for the browser-lazyfs spike.
+//
+// A classic script so the same code runs in the browser worker (importScripts)
+// and in Node tests (require). It knows nothing about XHR or the DOM: the
+// caller passes the busytex factory and a synchronous fetch function.
+(function (globalScope) {
+  'use strict';
+
+  const now = () => performance.now();
+
+  const WORK_DIRECTORY = '/home/web_user/project';
+  const FORMAT_DIRECTORY = '/home/web_user/fmt';
+  // The first 64 MB of wasm memory hold the engine's static data. Same value
+  // and technique as upstream busytex_pipeline.js: snapshot it, and after every
+  // run zero the whole heap and restore the snapshot, because pdfTeX does not
+  // reset its globals or the allocator between runs.
+  const HEAP_HEADER_BYTES = 2 ** 26;
+  const RESET_BLOCK_BYTES = 2 ** 16;
+  const ERRNO_EIO = 29;
+
+  // Zero wasm memory above the header after a run.
+  //   'full':  fill everything, as upstream does. This writes every page, so
+  //            the whole fixed 512 MB becomes resident even if TeX used little.
+  //   'dirty': scan in 64 KB blocks and zero only blocks that are not zero.
+  //            Same end state; reads untouched pages instead of writing them.
+  function resetHeap(heap, headerSnapshot, mode) {
+    if (mode === 'full') {
+      heap.fill(0);
+    } else {
+      const heapWords = new Int32Array(heap.buffer);
+      const wordsPerBlock = RESET_BLOCK_BYTES / 4;
+      for (let blockStart = HEAP_HEADER_BYTES / 4; blockStart < heapWords.length; blockStart += wordsPerBlock) {
+        const blockEnd = blockStart + wordsPerBlock;
+        for (let i = blockStart; i < blockEnd; i++) {
+          if (heapWords[i] !== 0) {
+            heapWords.fill(0, blockStart, blockEnd);
+            break;
+          }
+        }
+      }
+    }
+    heap.set(headerSnapshot);
+  }
+
+  function engineEnvironment({ lsR }) {
+    const environment = {
+      // TeX Live's own texmf.cnf (unmodified upstream); the variables below
+      // replace the paths it would derive from the program location.
+      TEXMFCNF: '/texlive/texmf-dist/web2c',
+      TEXMFROOT: '/texlive',
+      TEXMFDIST: '/texlive/texmf-dist',
+      TEXMFSYSVAR: '/texlive/texmf-var',
+      TEXMFSYSCONFIG: '/texlive/texmf-config',
+      TEXMFLOCAL: '/texlive/texmf-local',
+      TEXMFHOME: '/home/web_user/texmf',
+      TEXMFVAR: '/home/web_user/.texlive/texmf-var',
+      TEXMFCONFIG: '/home/web_user/.texlive/texmf-config',
+      // Fixed timestamps and /ID, so repeated compiles are byte-identical.
+      SOURCE_DATE_EPOCH: '1700000000',
+      FORCE_SOURCE_DATE: '1',
+    };
+    if (!lsR) {
+      // texmf.cnf marks the system trees `!!` (search ls-R only). Without ls-R,
+      // drop the marks so kpathsea searches the directories themselves.
+      environment.TEXMF = '{$TEXMFCONFIG,$TEXMFVAR,$TEXMFHOME,$TEXMFSYSCONFIG,$TEXMFSYSVAR,$TEXMFDIST}';
+    }
+    return environment;
+  }
+
+  // Variant B: a MEMFS file whose size comes from the index, so stat needs no
+  // request; the first read fetches the whole file once. MEMFS keeps file data
+  // in node.contents (Uint8Array) and its length in node.usedBytes, which is
+  // what stat reports. These are Emscripten internals, not public API.
+  function createIndexedLazyFile(FS, directory, name, url, size, fetchSync, onLoad) {
+    const node = FS.createFile(directory, name, {}, true, false);
+    let loaded = false;
+    node.contents = null;
+    Object.defineProperty(node, 'usedBytes', {
+      get() { return loaded ? node.contents.length : size; },
+      set() { /* read-only file */ },
+      configurable: true,
+    });
+    const load = () => {
+      if (loaded) return;
+      let fileBytes;
+      try {
+        fileBytes = fetchSync(url);
+      } catch (error) {
+        throw new FS.ErrnoError(ERRNO_EIO);
+      }
+      if (fileBytes.length !== size) throw new FS.ErrnoError(ERRNO_EIO);
+      node.contents = fileBytes;
+      loaded = true;
+      if (onLoad) onLoad(directory + '/' + name, size);
+    };
+    const memfsStreamOps = node.stream_ops;
+    node.stream_ops = Object.assign({}, memfsStreamOps, {
+      read(stream, buffer, offset, length, position) {
+        load();
+        return memfsStreamOps.read(stream, buffer, offset, length, position);
+      },
+      mmap(stream, length, position, prot, flags) {
+        load();
+        return memfsStreamOps.mmap(stream, length, position, prot, flags);
+      },
+    });
+    return node;
+  }
+
+  // Register every index entry as a lazy file.
+  //   variant 'A': Emscripten's FS.createLazyFile (HEAD for the size on first
+  //                stat, then GET; browser workers only)
+  //   variant 'B': createIndexedLazyFile
+  function registerIndex(FS, indexFiles, { variant, lsR, baseUrl, fetchSync, onLoad }) {
+    const startTime = now();
+    const createdDirectories = new Set(['/']);
+    const makeDirectories = (directory) => {
+      if (createdDirectories.has(directory)) return;
+      makeDirectories(directory.slice(0, directory.lastIndexOf('/')) || '/');
+      FS.mkdir(directory);
+      createdDirectories.add(directory);
+    };
+    let fileCount = 0;
+    let totalBytes = 0;
+    for (const [path, size, , urlOverride] of indexFiles) {
+      if (!lsR && path.endsWith('/ls-R')) continue;
+      const lastSlash = path.lastIndexOf('/');
+      const directory = path.slice(0, lastSlash);
+      const name = path.slice(lastSlash + 1);
+      const fileUrl = baseUrl + (urlOverride || path.slice(1));
+      makeDirectories(directory);
+      if (variant === 'A') FS.createLazyFile(directory, name, fileUrl, true, false);
+      else createIndexedLazyFile(FS, directory, name, fileUrl, size, fetchSync, onLoad);
+      fileCount += 1;
+      totalBytes += size;
+    }
+    return { ms: now() - startTime, files: fileCount, dirs: createdDirectories.size - 1, bytes: totalBytes };
+  }
+
+  async function createEngine({ busytex, locateFile, files: indexFiles, variant = 'B', lsR = true, resetMode = 'dirty', baseUrl, fetchSync }) {
+    const timings = {};
+    const output = { stdout: '', stderr: '' };
+    let loadedFiles = [];
+
+    let startTime = now();
+    const Module = await busytex({
+      thisProgram: '/bin/busytex',
+      noInitialRun: true,
+      locateFile,
+      print: (line) => { output.stdout += line + '\n'; },
+      printErr: (line) => { output.stderr += line + '\n'; },
+      preRun: [(emscriptenModule) => Object.assign(emscriptenModule.ENV, engineEnvironment({ lsR }))],
+    });
+    timings.instantiateMs = now() - startTime;
+    const FS = Module.FS;
+
+    // Check that the snapshot will hold the whole startup state: everything
+    // above the header must still be zero (upstream does the same check).
+    startTime = now();
+    const wordsAboveHeader = new Uint32Array(Module.HEAPU8.buffer, HEAP_HEADER_BYTES);
+    for (let i = 0; i < wordsAboveHeader.length; i++) {
+      if (wordsAboveHeader[i] !== 0) throw new Error('wasm memory above 64 MB is not zero after startup; heap reset is unsafe');
+    }
+    const headerSnapshot = Module.HEAPU8.slice(0, HEAP_HEADER_BYTES);
+    timings.heapCheckMs = now() - startTime;
+
+    const registration = registerIndex(FS, indexFiles, {
+      variant, lsR, baseUrl, fetchSync,
+      onLoad: (path, size) => loadedFiles.push([path, size]),
+    });
+    // kpathsea resolves SELFAUTO* from the program path, so it must exist.
+    FS.mkdirTree('/bin');
+    FS.writeFile('/bin/busytex', '');
+    FS.mkdirTree(WORK_DIRECTORY);
+    FS.mkdirTree(FORMAT_DIRECTORY);
+    FS.chdir(WORK_DIRECTORY);
+
+    const openStreamCount = () => FS.streams.filter(Boolean).length;
+    const flushStdio = () => {
+      for (const fileDescriptor of [1, 2]) {
+        const stream = FS.streams[fileDescriptor];
+        if (stream && stream.tty && stream.tty.output && stream.tty.output.length) stream.tty.ops.fsync(stream.tty);
+      }
+    };
+    const readIfExists = (path, encoding) =>
+      FS.analyzePath(path).exists ? FS.readFile(path, encoding ? { encoding } : undefined) : null;
+    const unlinkIfExists = (path) => { if (FS.analyzePath(path).exists) FS.unlink(path); };
+
+    let abortReason = null;
+
+    // One engine run: callMain, then undo the state it leaves behind.
+    function run(args, { restoreStack = true } = {}) {
+      if (abortReason) throw new Error('engine aborted earlier: ' + abortReason);
+      output.stdout = '';
+      output.stderr = '';
+      loadedFiles = [];
+      const openBeforeRun = FS.streams.map(Boolean);
+      const stackPointer = Module.asm.stackSave();
+      const runStart = now();
+      let exitCode = null;
+      try {
+        exitCode = Module.callMain(args.slice());
+      } catch (error) {
+        // A real crash (abort, RuntimeError): the instance is unusable.
+        abortReason = String(error);
+      }
+      const runMs = now() - runStart;
+      flushStdio();
+      // exit() unwinds through wasm frames without running their epilogues,
+      // so the stack pointer (a wasm global, not in memory) is left lowered.
+      const stackPointerAfterRun = Module.asm.stackSave();
+      if (restoreStack) Module.asm.stackRestore(stackPointer);
+      // Files TeX left open (e.g. the -recorder .fls), which process exit
+      // would have closed.
+      const leakedStreams = [];
+      FS.streams.forEach((stream, fileDescriptor) => {
+        if (stream && !openBeforeRun[fileDescriptor]) {
+          leakedStreams.push(stream.path);
+          FS.close(stream);
+        }
+      });
+      const resetStart = now();
+      resetHeap(Module.HEAPU8, headerSnapshot, resetMode);
+      const resetMs = now() - resetStart;
+      return {
+        exitCode,
+        crashed: abortReason,
+        runMs,
+        resetMs,
+        stackLeak: stackPointer - stackPointerAfterRun,
+        leakedStreams,
+        openStreams: openStreamCount(),
+        filesLoaded: loadedFiles,
+        stdout: output.stdout,
+        stderr: output.stderr,
+      };
+    }
+
+    // pdflatex.fmt, built the way TeX Live's fmtutil.cnf does:
+    //   pdflatex pdftex language.dat -etex -translate-file=cp227.tcx *pdflatex.ini
+    function buildFormat() {
+      for (const extension of ['fmt', 'log']) unlinkIfExists(`${WORK_DIRECTORY}/pdflatex.${extension}`);
+      const result = run(['pdflatex', '-ini', '-etex', '-interaction=nonstopmode', '-halt-on-error',
+        '-translate-file=cp227.tcx', '*pdflatex.ini']);
+      result.fmt = readIfExists(`${WORK_DIRECTORY}/pdflatex.fmt`);
+      result.log = readIfExists(`${WORK_DIRECTORY}/pdflatex.log`, 'utf8');
+      if (result.fmt) FS.writeFile(`${FORMAT_DIRECTORY}/pdflatex.fmt`, result.fmt);
+      return result;
+    }
+
+    function loadFormat(formatBytes, formatName = 'pdflatex') {
+      FS.writeFile(`${FORMAT_DIRECTORY}/${formatName}.fmt`, formatBytes);
+    }
+
+    function compile(texSource, { formatName = 'pdflatex', restoreStack = true } = {}) {
+      for (const extension of ['tex', 'pdf', 'log', 'aux', 'fls']) unlinkIfExists(`${WORK_DIRECTORY}/main.${extension}`);
+      FS.writeFile(`${WORK_DIRECTORY}/main.tex`, texSource);
+      const result = run(['pdflatex', '-interaction=nonstopmode', '-halt-on-error', '-recorder',
+        '-fmt', `${FORMAT_DIRECTORY}/${formatName}.fmt`, 'main.tex'], { restoreStack });
+      result.pdf = readIfExists(`${WORK_DIRECTORY}/main.pdf`);
+      result.log = readIfExists(`${WORK_DIRECTORY}/main.log`, 'utf8');
+      result.fls = readIfExists(`${WORK_DIRECTORY}/main.fls`, 'utf8');
+      return result;
+    }
+
+    return {
+      Module,
+      timings,
+      registration,
+      run,
+      buildFormat,
+      loadFormat,
+      compile,
+      heapBytes: () => Module.HEAPU8.length,
+    };
+  }
+
+  const api = { createEngine, registerIndex, createIndexedLazyFile, engineEnvironment, resetHeap, HEAP_HEADER_BYTES };
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else globalScope.BusytexEngine = api;
+})(typeof self !== 'undefined' ? self : globalThis);
