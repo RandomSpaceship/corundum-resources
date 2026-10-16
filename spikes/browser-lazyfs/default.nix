@@ -5,7 +5,10 @@
 #   texmf-standard  TeX Live tree of the planned preloaded "standard bundle"
 #   texmf-lazy      TeX Live tree that is served for lazy loading
 #   index           index.json + ls-R for texmf-lazy (tools/make_index.py)
-#   site            what the server serves from the store: engine, index, trees
+#   site-base       engine, index and trees, served from the store
+#   hybrid-inputs   formats and files-read lists, made by the wasm engine in Node
+#   bundles         the preloaded standard bundles "full" and "read"
+#   site            site-base plus the bundles: what the server serves
 #   engine-tests    Node correctness tests (tests/), used as a flake check
 #   serve           `nix run .#browser-lazyfs`: the page and site on a local server
 #   browser-test    `nix run .#browser-lazyfs-test`: the suite in headless Chromium
@@ -79,11 +82,43 @@ let
           --out $out
       '';
 
-  # Everything the page serves. TeX files are symlinked from the store, and
-  # the server follows symlinks.
+  # Everything the engine needs, served from the store: engine, index, trees.
+  # The server follows symlinks.
+  site-base = linkFarm "browser-lazyfs-site-base" {
+    "busytex" = busytex;
+    "index" = index;
+    "texlive/texmf-dist" = "${texmf-lazy}/share/texmf";
+    "texlive/texmf-var" = "${texmf-lazy}/share/texmf-var";
+  };
+
+  # Hybrid test inputs, made with the wasm engine in Node
+  # (tools/prepare_hybrid.cjs): pdflatex.fmt, tikz-package.fmt, and the
+  # files each test document reads with the TikZ format.
+  hybrid-inputs =
+    runCommand "browser-lazyfs-hybrid-inputs"
+      {
+        nativeBuildInputs = [ nodejs ];
+      }
+      ''
+        export HOME=$TMPDIR
+        node ${./.}/tools/prepare_hybrid.cjs ${site-base} ${./testdocs} $out
+      '';
+
+  # The preloaded standard bundles, "full" and "read" (tools/make_bundle.py).
+  bundles =
+    runCommand "browser-lazyfs-bundles"
+      {
+        nativeBuildInputs = [ python3 ];
+      }
+      ''
+        python3 ${./tools/make_bundle.py} --site ${site-base} --hybrid ${hybrid-inputs} --out $out
+      '';
+
+  # Everything the page serves.
   site = linkFarm "browser-lazyfs-site" {
     "busytex" = busytex;
     "index" = index;
+    "bundles" = bundles;
     "texlive/texmf-dist" = "${texmf-lazy}/share/texmf";
     "texlive/texmf-var" = "${texmf-lazy}/share/texmf-var";
   };
@@ -129,6 +164,9 @@ in
     texmf-standard
     texmf-lazy
     index
+    site-base
+    hybrid-inputs
+    bundles
     site
     engine-tests
     serve

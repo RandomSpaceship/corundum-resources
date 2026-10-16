@@ -1,7 +1,7 @@
 // Page side of the spike: runs the measurement suite against engine workers.
 //
 // URL parameters (used by tools/run_browser.py):
-//   suite=1     run on load        configs=quick|all|formats
+//   suite=1     run on load        configs=quick|all|formats|hybrid|reset
 //   memory=1    measure memory     report=1  POST results to the server
 //   browser=…   name for the results file
 const params = new URLSearchParams(location.search);
@@ -18,10 +18,20 @@ const CONFIGS = {
     { variant: 'A', lsR: false, resetMode: 'dirty' },
     { variant: 'B', lsR: true, resetMode: 'full' },
   ],
+  // The two heap-reset modes only, for resident-memory runs.
+  reset: [
+    { variant: 'B', lsR: true, resetMode: 'dirty' },
+    { variant: 'B', lsR: true, resetMode: 'full' },
+  ],
 };
 const RUNS_PER_DOCUMENT = 3;
 const configName = (config) =>
   `${config.variant}${config.lsR ? '+lsR' : '-lsR'}${config.resetMode === 'full' ? '+fullreset' : ''}`;
+
+// Phase marks [Date.now(), label], so that tools/run_browser.py can match its
+// memory samples to each worker. Labels come in "start X" / "end X" pairs.
+const marks = [];
+const mark = (label) => marks.push([Date.now(), label]);
 
 function log(...parts) {
   const line = parts.map((part) => (typeof part === 'string' ? part : JSON.stringify(part))).join(' ');
@@ -30,8 +40,9 @@ function log(...parts) {
 }
 
 class EngineWorker {
-  constructor() {
-    this.worker = new Worker('worker.js');
+  // cacheKey: see worker.js. Without one, the worker's URLs carry no key.
+  constructor(cacheKey = null) {
+    this.worker = new Worker('worker.js' + (cacheKey ? `?k=${encodeURIComponent(cacheKey)}` : ''));
     this.nextId = 0;
     this.pending = new Map();
     this.worker.onmessage = ({ data }) => {
@@ -124,6 +135,7 @@ async function runConfig(config, texSources, checks, pdfs) {
 
   // 2. One fresh worker per document: cold compile, then warm compiles.
   for (const documentName of DOCUMENTS) {
+    mark(`start ${name} ${documentName}`);
     engine = new EngineWorker();
     const init = await engine.call('init', config);
     await engine.call('loadFormat', { formatBytes: formatBytes.slice() });
@@ -140,6 +152,7 @@ async function runConfig(config, texSources, checks, pdfs) {
     const coldToPdfMs = init.totalMs + coldRun.pageMs;
     const memory = await measureMemory();
     engine.terminate();
+    mark(`end ${name} ${documentName}`);
 
     const allCompiled = runs.every((run) => run.exitCode === 0 && run.pdf);
     check(`${documentName}: compiles`, allCompiled, runs.map((run) => run.exitCode));
@@ -257,6 +270,83 @@ async function runFormats(texSources, checks, pdfs) {
   return { config, builds, documents };
 }
 
+// The hybrid suite: a preloaded standard bundle (with pdflatex.fmt and
+// tikz-package.fmt), and lazy loading for everything else. For each bundle
+// and document, three states:
+//   cold        a new worker with a new cache key: nothing is in the HTTP cache
+//   warm        the 2nd and 3rd compile in that worker
+//   httpCached  a new worker with the same key: the browser cache has the files
+// The server must allow caching (run_browser.py does this for "hybrid").
+const HYBRID_BUNDLES = ['read', 'full'];
+
+async function runHybrid(texSources, checks, pdfs) {
+  const config = { variant: 'B', lsR: true, resetMode: 'dirty' };
+  const check = (what, pass, detail) => checks.push({ config: 'hybrid', what, pass: !!pass, detail });
+  const results = {};
+  for (const bundleName of HYBRID_BUNDLES) {
+    results[bundleName] = {};
+    for (const documentName of DOCUMENTS) {
+      const label = `hybrid ${bundleName} ${documentName}`;
+      const cacheKey = `${bundleName}-${documentName}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      const texSource = texSources[documentName];
+
+      mark(`start ${label} cold`);
+      let engine = new EngineWorker(cacheKey);
+      const coldInit = await engine.call('init', { ...config, bundleName });
+      const runs = [];
+      for (let i = 0; i < RUNS_PER_DOCUMENT; i++) runs.push(await engine.call('compile', { texSource, formatName: 'tikz-package' }));
+      engine.terminate();
+      mark(`end ${label} cold`);
+
+      mark(`start ${label} httpCached`);
+      engine = new EngineWorker(cacheKey);
+      const cachedInit = await engine.call('init', { ...config, bundleName });
+      const cachedRun = await engine.call('compile', { texSource, formatName: 'tikz-package' });
+      engine.terminate();
+      mark(`end ${label} httpCached`);
+
+      const [coldRun, ...warmRuns] = runs;
+      const allRuns = [...runs, cachedRun];
+      check(`${bundleName} ${documentName}: compiles`, allRuns.every((run) => run.exitCode === 0 && run.pdf), allRuns.map((run) => run.exitCode));
+      check(`${bundleName} ${documentName}: all compiles give byte-identical PDFs`, allRuns.every((run) => equalBytes(run.pdf, coldRun.pdf)));
+      check(`${bundleName} ${documentName}: warm compiles make no requests`, warmRuns.every((run) => run.requests.count === 0));
+      check(`${bundleName} ${documentName}: the HTTP-cached worker reads the same files`, cachedRun.requests.count === coldRun.requests.count,
+        { cold: coldRun.requests.count, cached: cachedRun.requests.count });
+      const describeInit = (init) => ({
+        bundleFetch: init.bundleFetch, preload: init.preload, registration: init.registration,
+        instantiateMs: init.instantiateMs, heapCheckMs: init.heapCheckMs, totalMs: init.totalMs,
+      });
+      results[bundleName][documentName] = {
+        cold: { init: describeInit(coldInit), run: slim(coldRun), toPdfMs: coldInit.totalMs + coldRun.runMs },
+        warm: warmRuns.map(slim),
+        httpCached: { init: describeInit(cachedInit), run: slim(cachedRun), toPdfMs: cachedInit.totalMs + cachedRun.runMs },
+        lazyFilesRead: coldRun.requestLog.map(([, url]) => url.replace(/\?.*$/, '')),
+      };
+      if (coldRun.pdf) pdfs[`${documentName} (${bundleName} bundle)`] = coldRun.pdf;
+      log(label, `bundle ${Math.round(coldInit.bundleFetch.bytes / 1024)} KB fetched in ${Math.round(coldInit.bundleFetch.ms)} ms,`,
+        `preloaded ${coldInit.preload.files} files in ${Math.round(coldInit.preload.ms)} ms;`,
+        'cold', Math.round(coldRun.runMs), 'ms /', coldRun.requests.count, 'lazy req; warm', warmRuns.map((run) => Math.round(run.runMs)).join(', '),
+        `ms; first PDF after ${Math.round(coldInit.totalMs + coldRun.runMs)} ms cold, ${Math.round(cachedInit.totalMs + cachedRun.runMs)} ms HTTP-cached`);
+    }
+  }
+  return { config, results };
+}
+
+function renderHybrid(hybrid) {
+  const rows = [];
+  for (const [bundleName, documents] of Object.entries(hybrid.results)) {
+    for (const [documentName, result] of Object.entries(documents)) {
+      const { cold, warm, httpCached } = result;
+      rows.push(`<tr><td>${bundleName}</td><td>${documentName}</td>
+        <td>${Math.round(cold.init.bundleFetch.bytes / 1024)}</td><td>${Math.round(cold.init.bundleFetch.ms)}</td><td>${Math.round(cold.init.preload.ms)}</td>
+        <td>${Math.round(cold.run.runMs)}</td><td>${cold.run.requests.count}</td><td>${Math.round(cold.run.requests.bytes / 1024)}</td>
+        <td>${warm.map((run) => Math.round(run.runMs)).join(', ')}</td><td>${Math.round(cold.toPdfMs)}</td><td>${Math.round(httpCached.toPdfMs)}</td></tr>`);
+    }
+  }
+  element('summary').innerHTML = `<table><tr><th>bundle</th><th>doc</th><th>bundle KB</th><th>fetch ms</th><th>preload ms</th>
+    <th>cold ms</th><th>lazy req</th><th>lazy KB</th><th>warm ms</th><th>worker → PDF cold</th><th>worker → PDF cached</th></tr>${rows.join('')}</table>`;
+}
+
 function renderFormats(formats) {
   const buildRows = Object.entries(formats.builds).map(([formatName, build]) =>
     `<tr><td>${formatName}</td><td>${Math.round(build.runMs)}</td><td>${build.requests.count}</td>
@@ -276,6 +366,11 @@ function renderFormats(formats) {
 }
 
 function render(results) {
+  if (results.hybrid) {
+    renderHybrid(results.hybrid);
+    renderChecks(results.checks);
+    return;
+  }
   if (results.formats) {
     renderFormats(results.formats);
     renderChecks(results.checks);
@@ -326,10 +421,12 @@ async function runSuite(configSet) {
     },
     configs: [],
     checks: [],
+    marks,
   };
   const pdfs = {};
   try {
     if (configSet === 'formats') results.formats = await runFormats(texSources, results.checks, pdfs);
+    else if (configSet === 'hybrid') results.hybrid = await runHybrid(texSources, results.checks, pdfs);
     else for (const config of CONFIGS[configSet]) results.configs.push(await runConfig(config, texSources, results.checks, pdfs));
   } catch (error) {
     results.error = String(error.stack || error);

@@ -107,37 +107,64 @@
     return node;
   }
 
-  // Register every index entry as a lazy file.
-  //   variant 'A': Emscripten's FS.createLazyFile (HEAD for the size on first
-  //                stat, then GET; browser workers only)
-  //   variant 'B': createIndexedLazyFile
-  function registerIndex(FS, indexFiles, { variant, lsR, baseUrl, fetchSync, onLoad }) {
-    const startTime = now();
+  // A mkdir -p that remembers what it made, shared by preloading and registration.
+  function directoryMaker(FS) {
     const createdDirectories = new Set(['/']);
     const makeDirectories = (directory) => {
       if (createdDirectories.has(directory)) return;
       makeDirectories(directory.slice(0, directory.lastIndexOf('/')) || '/');
-      FS.mkdir(directory);
+      // Emscripten makes some directories itself, for example /home/web_user.
+      if (!FS.analyzePath(directory).exists) FS.mkdir(directory);
       createdDirectories.add(directory);
     };
+    makeDirectories.count = () => createdDirectories.size - 1;
+    return makeDirectories;
+  }
+
+  // Write the files of a preloaded bundle into MEMFS. The bundle is one blob
+  // plus a manifest of [path, offset, size]. Each file keeps a view into the
+  // blob (createDataFile with canOwn), so nothing is copied.
+  function preloadBundle(FS, bundle, makeDirectories) {
+    const startTime = now();
+    let totalBytes = 0;
+    for (const [path, offset, size] of bundle.manifest) {
+      const lastSlash = path.lastIndexOf('/');
+      const directory = path.slice(0, lastSlash);
+      makeDirectories(directory);
+      FS.createDataFile(directory, path.slice(lastSlash + 1), bundle.bytes.subarray(offset, offset + size), true, false, true);
+      totalBytes += size;
+    }
+    return { ms: now() - startTime, files: bundle.manifest.length, bytes: totalBytes };
+  }
+
+  // Register every index entry as a lazy file, except paths in `skip` (the
+  // preloaded ones).
+  //   variant 'A': Emscripten's FS.createLazyFile (HEAD for the size on first
+  //                stat, then GET; browser workers only)
+  //   variant 'B': createIndexedLazyFile
+  // urlSuffix goes after every file URL, for example a cache key.
+  function registerIndex(FS, indexFiles, { variant, lsR, baseUrl, urlSuffix = '', fetchSync, onLoad, makeDirectories, skip = new Set() }) {
+    const startTime = now();
+    const directoriesBefore = makeDirectories.count();
     let fileCount = 0;
     let totalBytes = 0;
     for (const [path, size, , urlOverride] of indexFiles) {
       if (!lsR && path.endsWith('/ls-R')) continue;
+      if (skip.has(path)) continue;
       const lastSlash = path.lastIndexOf('/');
       const directory = path.slice(0, lastSlash);
       const name = path.slice(lastSlash + 1);
-      const fileUrl = baseUrl + (urlOverride || path.slice(1));
+      const fileUrl = baseUrl + (urlOverride || path.slice(1)) + urlSuffix;
       makeDirectories(directory);
       if (variant === 'A') FS.createLazyFile(directory, name, fileUrl, true, false);
       else createIndexedLazyFile(FS, directory, name, fileUrl, size, fetchSync, onLoad);
       fileCount += 1;
       totalBytes += size;
     }
-    return { ms: now() - startTime, files: fileCount, dirs: createdDirectories.size - 1, bytes: totalBytes };
+    return { ms: now() - startTime, files: fileCount, dirs: makeDirectories.count() - directoriesBefore, bytes: totalBytes };
   }
 
-  async function createEngine({ busytex, locateFile, files: indexFiles, variant = 'B', lsR = true, resetMode = 'dirty', baseUrl, fetchSync }) {
+  async function createEngine({ busytex, locateFile, files: indexFiles, variant = 'B', lsR = true, resetMode = 'dirty', baseUrl, urlSuffix = '', fetchSync, bundle = null }) {
     const timings = {};
     const output = { stdout: '', stderr: '' };
     let loadedFiles = [];
@@ -164,8 +191,12 @@
     const headerSnapshot = Module.HEAPU8.slice(0, HEAP_HEADER_BYTES);
     timings.heapCheckMs = now() - startTime;
 
+    // Preloaded files first, then everything else in the index as lazy files.
+    const makeDirectories = directoryMaker(FS);
+    const preload = bundle ? preloadBundle(FS, bundle, makeDirectories) : null;
     const registration = registerIndex(FS, indexFiles, {
-      variant, lsR, baseUrl, fetchSync,
+      variant, lsR, baseUrl, urlSuffix, fetchSync, makeDirectories,
+      skip: new Set(bundle ? bundle.manifest.map(([path]) => path) : []),
       onLoad: (path, size) => loadedFiles.push([path, size]),
     });
     // kpathsea resolves SELFAUTO* from the program path, so it must exist.
@@ -289,6 +320,7 @@
     return {
       Module,
       timings,
+      preload,
       registration,
       run,
       buildFormat,
@@ -307,7 +339,7 @@
     return ['% standard preamble: in the format', '\\endofdump', ...body].join('\n');
   }
 
-  const api = { createEngine, registerIndex, createIndexedLazyFile, engineEnvironment, resetHeap, toPreambleForm, HEAP_HEADER_BYTES };
+  const api = { createEngine, registerIndex, preloadBundle, createIndexedLazyFile, engineEnvironment, resetHeap, toPreambleForm, HEAP_HEADER_BYTES };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalScope.BusytexEngine = api;
 })(typeof self !== 'undefined' ? self : globalThis);

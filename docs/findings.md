@@ -138,7 +138,7 @@ From `new Worker()` to the first PDF with B (index fetched and registered, forma
 
 ### Memory
 
-`performance.measureUserAgentSpecificMemory()` reports ~620 MB (B) to ~650 MB (A) for the page with one engine worker. It counts the full 512 MB wasm reservation, so it cannot show resident memory or the difference between reset modes. Resident memory still needs OS-level measurement (to do).
+`performance.measureUserAgentSpecificMemory()` reports ~620 MB (B) to ~650 MB (A) for the page with one engine worker. It counts the full 512 MB wasm reservation, so it cannot show resident memory or the difference between reset modes. See "Resident memory" below for OS-level numbers.
 
 ### TikZ formats (2026-10-17)
 
@@ -211,8 +211,77 @@ What this means for quartz:
 2. A shared TikZ format is a good default. Keep its library list to libraries that do not change the output of other documents, or accept the change. `arrows.meta` is an example that does change output.
 3. A format for each preamble, built on the device, is the best case for repeated compiles of heavy preambles (circuitikz, pgfplots). Key the cache on the engine version, the bundle version and a hash of the preamble. Build the format after the first compile shows the result, so the first result does not wait for the build.
 
+### Resident memory (2026-10-17)
+
+`tools/run_browser.py --pss` reads the PSS of every process in the browser's process tree from `/proc/<pid>/smaps_rollup`, every 50 ms. PSS is the resident memory of a process, with each shared page divided between the processes that share it, so the sum counts shared libraries one time. The page marks the start and end of each worker, and the runner reports the peak between the marks. "Engine process" is the largest process: the one that runs the page and its engine worker.
+
+Conditions: as above, headless, variant B with `ls-R`, one fresh worker for each document. Raw results: `results/*-reset-pss.json` and `results/*-hybrid-pss.json`.
+
+| Setup | Chromium engine process | Chromium total | Firefox engine process | Firefox total |
+|---|---|---|---|---|
+| Lazy only, dirty-block reset | 363–394 MB | 759–780 MB | 391–499 MB | 1,011–1,105 MB |
+| Lazy only, full reset (upstream) | 811–829 MB | 1,185–1,203 MB | 844–860 MB | 1,589–1,596 MB |
+| "read" bundle preloaded (10 MB) | 344–361 MB | 742–759 MB | 373–506 MB | 967–1,101 MB |
+| "full" bundle preloaded (93 MB) | 431–452 MB | 805–833 MB | 435–637 MB | 1,020–1,300 MB |
+
+- **The full reset costs about 440 MB of resident memory.** It writes all 512 MB of wasm memory after each compile, so every page of it becomes resident. The dirty-block reset writes only the blocks that TeX used.
+- **About 350 MB of the engine process is the engine itself:** the touched part of wasm memory, the JavaScript heaps, and the 33,075 registered lazy files. The custom build in phase 2 (smaller initial memory with growth, no assertions, pdfTeX only) is where to reduce this further.
+- **A preloaded bundle stays in memory.** The full bundle adds about 90 MB to the engine process, the size of the bundle. The "read" bundle adds nothing measurable.
+- The browser's other processes (browser, GPU, utility) hold about 400 MB (Chromium) or 600 MB (Firefox) more. That part is the browser's, not ours.
+
+### Hybrid: a preloaded bundle plus lazy loading (2026-10-17)
+
+The worker fetches one bundle (a blob and a manifest of `[path, offset, size]`) and writes its files into MEMFS before the engine starts. Each file is a view into the blob, so nothing is copied (`FS.createDataFile` with `canOwn`). Then it registers every other index entry as a lazy file. Both bundles hold `pdflatex.fmt` and `tikz-package.fmt`. Documents compile unchanged with `tikz-package`.
+
+Nix builds everything (`spikes/browser-lazyfs/default.nix`):
+
+- `hybrid-inputs` runs the wasm engine in Node. It builds the two formats, and it lists the files that each test document reads with the TikZ format. A rebuild gives byte-identical formats.
+- `bundles` packs the bundles from those lists (`tools/make_bundle.py`).
+
+| Bundle | Contents | Files | Size | Gzip |
+|---|---|---|---|---|
+| full | the agreed standard package set (all 6,069 files) and the two formats | 6,071 | 95 MB | 35 MB |
+| read | the standard-set files that the test documents read, and the two formats | 70 | 10.2 MB | 8.4 MB |
+
+Of the "read" bundle, 7.8 MB is the two formats and 2.4 MB is TeX files.
+
+The TikZ library list in `tikz-package.fmt` is the spike's list, not the final default. The final default library list, and with it the bundle contents, is still to be decided (phase 4).
+
+Three states for each bundle and document. The server allows HTTP caching, and a cache key on every URL keeps each cold worker cold:
+
+- **cold**: a new worker with a new cache key, so nothing is in the HTTP cache;
+- **warm**: the 2nd and 3rd compile in that worker;
+- **HTTP-cached**: a new worker with the same key, so the browser cache holds the files.
+
+Results in Chromium. "To PDF" is from worker start to the first PDF. It includes the bundle fetch, the preload, the engine start and the compile.
+
+| Bundle | Document | Bundle fetch | Preload | Cold compile | Lazy requests | Warm | To PDF, cold | To PDF, HTTP-cached |
+|---|---|---|---|---|---|---|---|---|
+| read | minimal | 34 ms | 6 ms | 170 ms | 0 | 99–102 ms | 918 ms | 814 ms |
+| read | control-loop | 31 ms | 5 ms | 197 ms | 1 (3 KB) | 139–152 ms | 872 ms | 877 ms |
+| read | motor-circuit | 30 ms | 7 ms | 696 ms | 17 (1,621 KB) | 559–563 ms | 1,447 ms | 1,400 ms |
+| read | fm-plots | 34 ms | 6 ms | 1,379 ms | 34 (1,836 KB) | 1,265–1,269 ms | 2,094 ms | 2,003 ms |
+| full | minimal | 246 ms | 69 ms | 162 ms | 0 | 99–101 ms | 1,057 ms | 975 ms |
+| full | control-loop | 265 ms | 72 ms | 194 ms | 1 (3 KB) | 124–133 ms | 1,115 ms | 1,002 ms |
+| full | motor-circuit | 268 ms | 92 ms | 717 ms | 17 (1,621 KB) | 554–577 ms | 1,713 ms | 1,509 ms |
+| full | fm-plots | 275 ms | 68 ms | 1,465 ms | 34 (1,836 KB) | 1,232–1,258 ms | 2,396 ms | 2,202 ms |
+
+Firefox 157 gives the same requests. Its times are within about 15%, except the full bundle fetch (326–366 ms).
+
+- **The hybrid design works.** Packages in the bundle need no requests. `pgfplots` and `circuitikz` load lazily on their first use: 17 requests and 1.6 MB for `motor-circuit`, and 34 requests and 1.8 MB for `fm-plots`.
+- **The first use of circuitikz or pgfplots is acceptable here.** The first compile of `motor-circuit` is about 140 ms slower than a warm one (696 ms against 561 ms), mostly for its lazy requests, on localhost. Over quartz's Tauri file handler, each request can cost more. Measure that in quartz.
+- **The full bundle costs time and memory, and saves no requests** for these documents. It adds about 300 ms to every worker start (fetch and preload of 93 MB) and about 90 MB of memory. The test documents read only 154 of its 6,069 files.
+- **Engine start is now the largest fixed cost:** about 700 ms of the 870–920 ms to the first PDF with the "read" bundle. Most of it is the registration of about 33,000 lazy files (290–410 ms), the heap check (about 165 ms) and the wasm start (about 100 ms). Phase 2 and 3 can cut both: a custom build needs no heap check, and a smaller lazy index registers faster.
+- **The HTTP cache saves little on localhost** (0–200 ms), because a localhost fetch is already fast. It matters more where requests are slow.
+
+What this means for the standard bundle:
+
+1. Ship a small bundle of the files that typical documents read, not the whole agreed package set. Build its file list the way `hybrid-inputs` does: compile a set of representative documents and record the files that they read.
+2. Put the formats in the bundle. They are most of its size (7.8 of 10.2 MB), and they save the most time.
+3. Use more representative documents than these four before the final list, and decide the final default library list first (phase 4).
+
 ### Open items
 
-- Resident memory of the browser processes (and the full vs. dirty reset difference there).
 - WebKit runs (Epiphany is not installed).
-- Step 6: hybrid preload and bundle sizing from the files actually read (the `filesRead` lists are in the results JSON).
+- The cost of lazy requests over quartz's Tauri custom URL scheme (WebView2 on Windows, and the mobile webviews).
+- The final default library list for the TikZ format, and from it the standard bundle contents (phase 4).

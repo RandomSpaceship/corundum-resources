@@ -4,7 +4,12 @@
 'use strict';
 
 const workerStart = performance.now();
-importScripts('busytex/busytex.js', 'engine.js');
+// An optional cache key from the worker's URL (worker.js?k=…) goes on every
+// URL this worker loads. A new key defeats the HTTP cache; a reused key lets a
+// new worker find the files that an earlier worker put in the cache.
+const cacheKey = new URLSearchParams(self.location.search).get('k');
+const urlSuffix = cacheKey ? `?k=${encodeURIComponent(cacheKey)}` : '';
+importScripts('busytex/busytex.js' + urlSuffix, 'engine.js' + urlSuffix);
 const scriptsMs = performance.now() - workerStart;
 
 const requests = [];
@@ -53,22 +58,36 @@ function requestStats(firstRequest) {
 let engine = null;
 
 const handlers = {
-  async init({ variant, lsR, resetMode }) {
+  // bundleName: a preloaded standard bundle from bundles/ ('full' or 'read'), or none.
+  async init({ variant, lsR, resetMode, bundleName }) {
     const indexStart = performance.now();
-    const indexResponse = await fetch('index/index.json');
+    const indexResponse = await fetch('index/index.json' + urlSuffix);
     const indexText = await indexResponse.text();
     const indexFiles = JSON.parse(indexText).files;
     const indexMs = performance.now() - indexStart;
+    let bundle = null;
+    let bundleFetch = null;
+    if (bundleName) {
+      const fetchStart = performance.now();
+      const [manifestResponse, blobResponse] = await Promise.all([
+        fetch(`bundles/${bundleName}.json${urlSuffix}`),
+        fetch(`bundles/${bundleName}.bin${urlSuffix}`),
+      ]);
+      bundle = { manifest: (await manifestResponse.json()).manifest, bytes: new Uint8Array(await blobResponse.arrayBuffer()) };
+      bundleFetch = { ms: performance.now() - fetchStart, bytes: bundle.bytes.length };
+    }
     engine = await BusytexEngine.createEngine({
-      busytex, files: indexFiles, variant, lsR, resetMode,
+      busytex, files: indexFiles, variant, lsR, resetMode, bundle, urlSuffix,
       baseUrl: new URL('./', self.location.href).href,
-      locateFile: (fileName) => 'busytex/' + fileName,
+      locateFile: (fileName) => 'busytex/' + fileName + urlSuffix,
       fetchSync,
     });
     return {
       scriptsMs,
       indexMs,
       indexBytes: indexText.length,
+      bundleFetch,
+      preload: engine.preload,
       ...engine.timings,
       registration: engine.registration,
       heapBytes: engine.heapBytes(),

@@ -25,7 +25,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-SITE_PREFIXES = ("busytex/", "index/", "texlive/")
+SITE_PREFIXES = ("busytex/", "index/", "bundles/", "texlive/")
 TYPES = {
     ".html": "text/html; charset=utf-8",
     ".js": "text/javascript",

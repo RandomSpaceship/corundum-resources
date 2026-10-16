@@ -25,6 +25,8 @@
           texmf-standard
           texmf-lazy
           index
+          hybrid-inputs
+          bundles
           site
           ;
       };

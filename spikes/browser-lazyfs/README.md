@@ -47,6 +47,8 @@ shape of `web/engine.js`.
 |---|---|
 | `default.nix` | All Nix outputs of the spike (listed at the top of the file). |
 | `tools/make_index.py` | Walks the TeX trees, writes `index.json`, `ls-R` and `stats.json`. |
+| `tools/prepare_hybrid.cjs` | Runs the wasm engine in Node: builds the formats and lists the files that each test document reads. |
+| `tools/make_bundle.py` | Packs the preloaded bundles "full" and "read" (a blob and a manifest each). |
 | `tools/serve.py` | Local HTTP server: routes, headers, request counter, results upload. |
 | `tools/run_browser.py` | Starts the server and a headless browser, waits for results, prints a summary. |
 | `web/engine.js` | The engine wrapper. A classic script shared by the worker (`importScripts`) and Node tests (`require`). |
@@ -54,6 +56,7 @@ shape of `web/engine.js`.
 | `web/main.js`, `web/index.html` | The page: runs the measurement suite, checks results, renders tables and PDFs, uploads JSON. |
 | `tests/engine.test.cjs` | Node tests: format build, compiles, reuse checks. Run by `nix flake check`. |
 | `tests/formats.test.cjs` | Node tests for TikZ formats: pages rendered with `pdftoppm` must match compiles without a format. |
+| `tests/hybrid.test.cjs` | Node tests for the hybrid mode: with a bundle, a document loads only the files outside it. |
 | `tests/helpers.cjs` | Shared test setup: engine creation, test documents, page rendering. |
 | `testdocs/` | Test documents and the TikZ format sources. See its [README](testdocs/README.md). |
 | `results/` | Raw results JSON from the runs quoted in `docs/findings.md`. |
@@ -78,6 +81,12 @@ shape of `web/engine.js`.
      and restores the header from a snapshot taken at startup. This is
      BusyTeX's technique. `resetMode: 'dirty'` zeroes only non-zero 64 KB
      blocks, and `'full'` zeroes everything, as upstream does.
+- **Preloaded bundles.** `preloadBundle()` writes the files of a bundle (one
+  blob and a manifest of `[path, offset, size]`) into MEMFS before the engine
+  starts. Each file is a view into the blob, so nothing is copied. Then the
+  rest of the index is registered as lazy files. The worker puts a cache key
+  (`worker.js?k=…`) on every URL, so the suite can make cold and HTTP-cached
+  workers.
 - **Formats.** `buildFormat()` makes `pdflatex.fmt` with the command from TeX
   Live's `fmtutil.cnf`. With a `source`, it makes a format on top of
   `pdflatex.fmt`: either a plain file that ends with `\dump`, or a document
@@ -97,7 +106,8 @@ The `run_browser.py` options:
 
 | Option | What |
 |---|---|
-| `--configs quick` / `all` / `formats` | Run B with `ls-R` only, the full matrix (A/B, with and without `ls-R`, full reset), or the TikZ format comparison. |
+| `--configs quick` / `all` / `formats` / `hybrid` / `reset` | Run B with `ls-R` only, the full matrix (A/B, with and without `ls-R`, full reset), the TikZ format comparison, the hybrid preload (turns on `--cache`), or the two heap-reset modes. |
+| `--pss` | Sample the resident memory (PSS) of the browser's processes every 50 ms. Linux only. |
 | `--memory` | Measure memory with `measureUserAgentSpecificMemory`. |
 | `--cache` | Allow HTTP caching. |
 | `--browser firefox --binary …` | Use another browser. |

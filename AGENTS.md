@@ -101,7 +101,7 @@ Deliverable: the spike code, `docs/findings.md` with numbers and conclusions, an
 
 ### Phase 1 status (2026-10-17)
 
-Done: TeX tree (step 1), index (step 2), worker with lazy files, `pdflatex.fmt` and TikZ formats (step 3), page and headless runner (step 4), measurements in Chromium and Firefox (step 5). Next: resident memory (step 5), then the hybrid preload (step 6).
+Done: TeX tree (step 1), index (step 2), worker with lazy files, `pdflatex.fmt` and TikZ formats (step 3), page and headless runner (step 4), measurements in Chromium and Firefox with resident memory (step 5), and the hybrid preload (step 6). Left: WebKit, then the phase 1 conclusions and phase 2 plan with the maintainer.
 
 What has been settled, with the evidence in `docs/findings.md`:
 - **TeX Live 2025 works with the 2023 engine.** The tree is the dev machine's `texliveMedium` + latexextra, pictures, bibtexextra (33,075 indexed files). No 2023 fallback needed.
@@ -109,6 +109,8 @@ What has been settled, with the evidence in `docs/findings.md`:
 - **`ls-R` is required.** Without it kpathsea scans every directory on each compile (~4 s CPU, or ~30,000 `HEAD` requests with `createLazyFile`).
 - **One engine instance runs many compiles** with BusyTeX's heap reset plus two fixes of ours: restore the wasm stack pointer after each run (`exit()` leaks it), and close files TeX leaves open. Zero only non-zero 64 KB blocks instead of the full 512 MB (80–110 ms instead of 350–390 ms, and the full fill makes all 512 MB resident).
 - **TikZ formats work and are fast to build in the worker** (0.4–1.1 s on top of `pdflatex.fmt`). A shared TikZ format halves a plain TikZ compile. A format of the document's own preamble gives the largest gain for heavy preambles (`motor-circuit`: 749 → 311 ms warm). Loading any format takes only 40–80 ms. All outputs are pixel-identical to compiles without a format, with one exception: a library in a shared format can change documents that do not load it (`arrows.meta` changes the default arrow tip). The `mylatexformat` kind skips the document's preamble, so use it only for documents that quartz writes. Details: `docs/findings.md`, "TikZ formats".
+- **The hybrid design works** (step 6). A preloaded bundle with the formats and the files that documents read (10 MB, 8.4 MB gzipped) gives the first PDF about 0.9 s after worker start. `pgfplots` and `circuitikz` load lazily on first use (17–34 requests, 1.6–1.8 MB). Preloading the whole agreed package set (95 MB) costs about 300 ms per start and 90 MB of memory, and saves no requests. So build the standard bundle from the files that representative documents read, not from whole packages. The final default library list, and with it the bundle contents, is still open (phase 4).
+- **Resident memory:** the engine process uses about 350–500 MB with the dirty-block heap reset. BusyTeX's full reset makes all 512 MB resident and adds about 440 MB. Engine start (about 700 ms: lazy-file registration, heap check, wasm start) is now the largest fixed cost.
 - Test documents: three of the maintainer's real diagrams (`spikes/browser-lazyfs/testdocs/`). `fm-plots` had blank lines inside `\begin{axis}[…]` options, which pdfLaTeX rejects; check whether the Obsidian plugin strips blank lines (matters for compatibility).
 
 ## Later phases (outline; refine after phase 1)
