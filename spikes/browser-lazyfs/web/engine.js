@@ -181,15 +181,39 @@
     timings.instantiateMs = now() - startTime;
     const FS = Module.FS;
 
-    // Check that the snapshot will hold the whole startup state: everything
-    // above the header must still be zero (upstream does the same check).
+    // The published BusyTeX build (Emscripten 3.1) has Module.asm, and its
+    // assertions abort on any read of a name that it does not export, so
+    // test for Module.asm first. Our own build (newer Emscripten) exports the
+    // stack functions and the allocator's break pointer on Module.
+    const publishedBuild = Module.asm !== undefined;
+    const stackSave = publishedBuild ? Module.asm.stackSave : Module.stackSave;
+    const stackRestore = publishedBuild ? Module.asm.stackRestore : Module.stackRestore;
+
+    // Two heap layouts:
+    //   fixed memory (published build): static data in the first 64 MB, so
+    //     snapshot that and check that everything above it is zero (as
+    //     upstream does).
+    //   growable memory (our build, which exports _emscripten_get_sbrk_ptr):
+    //     snapshot everything below the allocator's break at startup. After a
+    //     run, zero from there to the highest break seen. That is exactly the
+    //     memory TeX used, and it touches no other page.
     startTime = now();
-    const wordsAboveHeader = new Uint32Array(Module.HEAPU8.buffer, HEAP_HEADER_BYTES);
-    for (let i = 0; i < wordsAboveHeader.length; i++) {
-      if (wordsAboveHeader[i] !== 0) throw new Error('wasm memory above 64 MB is not zero after startup; heap reset is unsafe');
+    const breakPointer = publishedBuild ? null : Module._emscripten_get_sbrk_ptr();
+    const currentBreak = () => new Uint32Array(Module.HEAPU8.buffer)[breakPointer >> 2];
+    let headerBytes;
+    if (breakPointer !== null) {
+      headerBytes = currentBreak();
+    } else {
+      headerBytes = HEAP_HEADER_BYTES;
+      const wordsAboveHeader = new Uint32Array(Module.HEAPU8.buffer, HEAP_HEADER_BYTES);
+      for (let i = 0; i < wordsAboveHeader.length; i++) {
+        if (wordsAboveHeader[i] !== 0) throw new Error('wasm memory above 64 MB is not zero after startup; heap reset is unsafe');
+      }
     }
-    const headerSnapshot = Module.HEAPU8.slice(0, HEAP_HEADER_BYTES);
+    const headerSnapshot = Module.HEAPU8.slice(0, headerBytes);
+    let highestBreak = headerBytes;
     timings.heapCheckMs = now() - startTime;
+    timings.headerBytes = headerBytes;
 
     // Preloaded files first, then everything else in the index as lazy files.
     const makeDirectories = directoryMaker(FS);
@@ -226,7 +250,7 @@
       output.stderr = '';
       loadedFiles = [];
       const openBeforeRun = FS.streams.map(Boolean);
-      const stackPointer = Module.asm.stackSave();
+      const stackPointer = stackSave();
       // In Node, Emscripten's exit handling sets process.exitCode to TeX's exit
       // status. Keep the host process's own exit code.
       const hostProcess = typeof process === 'object' ? process : null;
@@ -244,8 +268,8 @@
       flushStdio();
       // exit() unwinds through wasm frames without running their epilogues,
       // so the stack pointer (a wasm global, not in memory) is left lowered.
-      const stackPointerAfterRun = Module.asm.stackSave();
-      if (restoreStack) Module.asm.stackRestore(stackPointer);
+      const stackPointerAfterRun = stackSave();
+      if (restoreStack) stackRestore(stackPointer);
       // Files TeX left open (e.g. the -recorder .fls), which process exit
       // would have closed.
       const leakedStreams = [];
@@ -256,7 +280,13 @@
         }
       });
       const resetStart = now();
-      resetHeap(Module.HEAPU8, headerSnapshot, resetMode);
+      if (breakPointer !== null) {
+        highestBreak = Math.max(highestBreak, currentBreak());
+        Module.HEAPU8.fill(0, headerBytes, highestBreak);
+        Module.HEAPU8.set(headerSnapshot);
+      } else {
+        resetHeap(Module.HEAPU8, headerSnapshot, resetMode);
+      }
       const resetMs = now() - resetStart;
       return {
         exitCode,
@@ -264,6 +294,7 @@
         runMs,
         resetMs,
         stackLeak: stackPointer - stackPointerAfterRun,
+        heapBytes: Module.HEAPU8.length,
         leakedStreams,
         openStreams: openStreamCount(),
         filesLoaded: loadedFiles,
@@ -327,6 +358,7 @@
       loadFormat,
       compile,
       heapBytes: () => Module.HEAPU8.length,
+      stackPointer: () => stackSave(),
     };
   }
 

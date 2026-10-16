@@ -16,6 +16,13 @@
 #   browser-test    `nix run .#browser-lazyfs-test`: the suite in headless Chromium
 # See README.md in this directory for how the pieces fit together.
 {
+  # The engine to test: null for the published BusyTeX release, or a
+  # derivation with busytex.js and busytex.wasm (tex/engine).
+  engine ? null,
+  # A suffix for derivation names, to tell the engine variants apart.
+  variant ? "",
+  # A site to compare the engine with (tests/compare-engines.test.cjs), or null.
+  referenceSite ? null,
   fetchurl,
   linkFarm,
   runCommand,
@@ -38,10 +45,11 @@ let
       inherit hash;
     };
 
-  busytex = linkFarm "busytex-${builtins.substring 11 8 busytexTag}" {
+  published = linkFarm "busytex-${builtins.substring 11 8 busytexTag}" {
     "busytex.js" = busytexAsset "busytex.js" "sha256-84HZuoFtmkOJ1Cn1T+hfEzlqovgilz2bZuH1J87TQ0s=";
     "busytex.wasm" = busytexAsset "busytex.wasm" "sha256-p3hbWb/duGZ+dzhEPxEUMOPuK9PsDBwmYpJnhJ4JFBU=";
   };
+  busytex = if engine == null then published else engine;
 
   # The standard bundle quartz would ship preloaded (see AGENTS.md).
   # mylatexformat is only needed to dump the TikZ format. fontname holds
@@ -88,7 +96,7 @@ let
 
   # Everything the engine needs, served from the store: engine, index, trees.
   # The server follows symlinks.
-  site-base = linkFarm "browser-lazyfs-site-base" {
+  site-base = linkFarm "browser-lazyfs-site-base${variant}" {
     "busytex" = busytex;
     "index" = index;
     "texlive/texmf-dist" = "${texmf-lazy}/share/texmf";
@@ -99,7 +107,7 @@ let
   # (tools/prepare_hybrid.cjs): pdflatex.fmt, tikz-package.fmt, and the
   # files each test document reads with the TikZ format.
   hybrid-inputs =
-    runCommand "browser-lazyfs-hybrid-inputs"
+    runCommand "browser-lazyfs-hybrid-inputs${variant}"
       {
         nativeBuildInputs = [ nodejs ];
       }
@@ -110,7 +118,7 @@ let
 
   # The preloaded standard bundles, "full" and "read" (tools/make_bundle.py).
   bundles =
-    runCommand "browser-lazyfs-bundles"
+    runCommand "browser-lazyfs-bundles${variant}"
       {
         nativeBuildInputs = [ python3 ];
       }
@@ -119,7 +127,7 @@ let
       '';
 
   # Everything the page serves.
-  site = linkFarm "browser-lazyfs-site" {
+  site = linkFarm "browser-lazyfs-site${variant}" {
     "busytex" = busytex;
     "index" = index;
     "bundles" = bundles;
@@ -129,7 +137,7 @@ let
 
   # Correctness tests for web/engine.js in Node (lazy variant B).
   engine-tests =
-    runCommand "browser-lazyfs-engine-tests"
+    runCommand "browser-lazyfs-engine-tests${variant}"
       {
         # pdftoppm renders pages, to compare output made with and without a format.
         nativeBuildInputs = [
@@ -139,12 +147,13 @@ let
       }
       ''
         export HOME=$TMPDIR BROWSER_LAZYFS_SITE=${site}
+        ${if referenceSite == null then "" else "export BROWSER_LAZYFS_REFERENCE_SITE=${referenceSite}"}
         node --test ${./.}/tests/*.test.cjs
         touch $out
       '';
 
   serve = writeShellApplication {
-    name = "serve-browser-lazyfs";
+    name = "serve-browser-lazyfs${variant}";
     runtimeInputs = [ python3 ];
     text = ''
       # Results go to the spike's results/ when run from the repo root, else ./results.
@@ -180,7 +189,7 @@ let
       '';
 
   browser-test = writeShellApplication {
-    name = "test-browser-lazyfs";
+    name = "test-browser-lazyfs${variant}";
     runtimeInputs = [ python3 ];
     text = ''
       # Results go to the spike's results/ when run from the repo root, else ./results.

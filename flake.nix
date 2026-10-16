@@ -12,15 +12,21 @@
     };
   };
 
-  # Everything here is for phase 1 so far: the browser-lazyfs spike. Later
-  # phases add the custom engine build, TeX resources and release pipeline
-  # (see AGENTS.md and README.md).
+  # Phase 1: the browser-lazyfs spike. Phase 2: the custom engine (tex/engine)
+  # and the same spike run with it ("-custom" outputs). Later phases add the
+  # TeX resources and the release pipeline (see AGENTS.md and README.md).
   outputs =
-    { nixpkgs, ... }:
+    { nixpkgs, busytex, ... }:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
+      engine = pkgs.callPackage ./tex/engine { busytexSrc = busytex; };
       browser-lazyfs = pkgs.callPackage ./spikes/browser-lazyfs { };
+      browser-lazyfs-custom = pkgs.callPackage ./spikes/browser-lazyfs {
+        engine = engine.wasm;
+        variant = "-custom";
+        referenceSite = browser-lazyfs.site;
+      };
     in
     {
       # Build inputs of the spike, exposed for inspection (`nix build .#index`, …).
@@ -34,6 +40,10 @@
           bundles
           site
           ;
+        # Phase 2: the pdfTeX-only engine, and the spike's site built with it.
+        engine = engine.wasm;
+        engine-native-tools = engine.native-tools;
+        site-custom = browser-lazyfs-custom.site;
       };
 
       apps.${system} = {
@@ -49,6 +59,17 @@
           program = "${browser-lazyfs.screen-libraries}/bin/screen-libraries";
           meta.description = "Screen TikZ libraries for side effects on other documents";
         };
+        # The same with the custom engine (tex/engine).
+        browser-lazyfs-custom = {
+          type = "app";
+          program = "${browser-lazyfs-custom.serve}/bin/serve-browser-lazyfs-custom";
+          meta.description = "Serve the browser-lazyfs spike page with the custom engine";
+        };
+        browser-lazyfs-test-custom = {
+          type = "app";
+          program = "${browser-lazyfs-custom.browser-test}/bin/test-browser-lazyfs-custom";
+          meta.description = "Run the browser-lazyfs suite with the custom engine";
+        };
         # Run the measurement suite in headless Chromium (arguments go to tools/run_browser.py).
         browser-lazyfs-test = {
           type = "app";
@@ -60,6 +81,7 @@
       # `nix flake check`: engine correctness tests in Node.
       checks.${system} = {
         browser-lazyfs-engine = browser-lazyfs.engine-tests;
+        browser-lazyfs-engine-custom = browser-lazyfs-custom.engine-tests;
         browser-lazyfs-format-contents = browser-lazyfs.format-contents-check;
       };
 

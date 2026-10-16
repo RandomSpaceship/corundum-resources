@@ -1,5 +1,22 @@
 {
   "nodes": {
+    "busytex": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1792163696,
+        "narHash": "sha256-SH4to937D+REk7tSne44ErnBqAbdFw+h88FufAnN1RA=",
+        "owner": "busytex",
+        "repo": "busytex",
+        "rev": "eb36aae169f7d71e70760a84ef80156b33c0f820",
+        "type": "github"
+      },
+      "original": {
+        "owner": "busytex",
+        "repo": "busytex",
+        "rev": "eb36aae169f7d71e70760a84ef80156b33c0f820",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1791765022,
@@ -18,6 +35,7 @@
     },
     "root": {
       "inputs": {
+        "busytex": "busytex",
         "nixpkgs": "nixpkgs"
       }
     }

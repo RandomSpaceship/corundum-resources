@@ -54,12 +54,12 @@ test('runs leave no open files behind', () => {
 });
 
 test('the stack pointer is restored after each run', () => {
-  const stackPointer = engine.Module.asm.stackSave();
+  const stackPointer = engine.stackPointer();
   const result = engine.compile(readDocument('minimal'));
   // exit() really does leave the stack pointer lowered...
   assert.ok(result.stackLeak > 0, 'expected exit() to leak stack; the restore may be unnecessary');
   // ...and the wrapper puts it back.
-  assert.equal(engine.Module.asm.stackSave(), stackPointer);
+  assert.equal(engine.stackPointer(), stackPointer);
 });
 
 test('full (upstream) and dirty-block heap resets give identical output', async () => {
