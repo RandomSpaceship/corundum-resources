@@ -8,6 +8,49 @@ measured and under which conditions.
 Code: [`spikes/browser-lazyfs/`](../spikes/browser-lazyfs/). Raw results:
 [`spikes/browser-lazyfs/results/`](../spikes/browser-lazyfs/results/).
 
+### Conclusions and recommendations (2026-10-17)
+
+**Answer to the phase 1 question.** Yes. The published BusyTeX engine compiles
+TikZ documents in a browser worker and loads only the TeX files that a document
+reads. With a 10 MB preloaded bundle (the formats and the files that typical
+documents read), the first PDF comes about 0.85 s after the worker starts. Warm
+compiles take 0.1–0.6 s for TikZ and circuitikz, and about 1.2 s for the
+pgfplots test document. `pgfplots` and `circuitikz` load lazily on first use
+(17–34 requests, 1.6–1.8 MB). All numbers are from desktop Chromium and Firefox
+over localhost. The details follow in the sections below.
+
+**Recommendations for phase 2 (custom engine build):**
+
+1. Build pdfTeX only, with a smaller initial memory and `-sALLOW_MEMORY_GROWTH=1`, and without assertions. The engine process now uses 350–500 MB. The fixed 512 MB of wasm memory is most of the problem.
+2. Export the allocator's break pointer (for example `emscripten_get_sbrk_ptr`). Then the heap reset can zero the used range exactly, and the 165 ms startup check of the published build is not necessary.
+3. Keep `stackSave` and `stackRestore` exported. The wrapper must restore the stack pointer after every run.
+
+**Recommendations for phase 3 (TeX resources):**
+
+1. Serve the lazy tree with its own generated `ls-R`. Without `ls-R`, every compile takes about 4 s more.
+2. Use TeX Live's unmodified `texmf.cnf`, and set the paths with environment variables. Leave native format files out of the index.
+3. Build the standard bundle from the files that representative documents read, not from whole packages. Record the file lists with the engine, as `hybrid-inputs` does. Put the formats in the bundle. The whole agreed package set (95 MB) costs about 300 ms per start and 90 MB of memory, and saves no requests.
+4. Make the lazy-file registration cheaper. It takes 290–410 ms for about 33,000 files and is now the largest part of the engine start. Two options: a smaller lazy index, or directory nodes that look up the index only when TeX opens a directory.
+
+**Recommendations for phase 4 (formats):**
+
+1. Ship `pdflatex.fmt` and the shared TikZ format, built in Nix by the phase 2 engine (in Node, as `hybrid-inputs` does). The build is reproducible.
+2. The shared format's contents are decided and checked (see "Decisions on the shared format").
+3. Build personal formats on the device, by the agreed rules (`AGENTS.md`).
+
+**Recommendations for phase 6 (wrapper library):**
+
+1. Use the indexed lazy file node (variant B), not `createLazyFile`. It makes half the requests, it does not depend on `HEAD`, `Content-Length` or compression on the server, and it reads 190–380 ms faster per compile.
+2. Reuse one engine instance for many compiles: reset the heap (dirty blocks, or the exact used range after phase 2), restore the stack pointer, and close the files that TeX leaves open. Restart the worker if the engine aborts.
+3. Check quartz's file handler for per-request stalls. Python's server stalled 43 ms on each request until `TCP_NODELAY`.
+
+**Not measured in phase 1:**
+
+- The cost of lazy requests over quartz's Tauri custom URL scheme (WebView2, and the mobile webviews).
+- iOS and WebKit. Desktop WebKitGTK says little about iOS memory limits, so this waits for real devices (phase 8).
+- Phone browsers: runs on a Pixel 9 (Firefox Nightly and Chrome) are in `results/`, not analyzed yet.
+- SVG output (phase 5).
+
 ### Inputs (2026-10-17)
 
 | | |

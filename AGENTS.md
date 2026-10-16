@@ -108,9 +108,9 @@ Expected gotchas:
 
 Deliverable: the spike code, `docs/findings.md` with numbers and conclusions, and recommendations for phase 2 onwards: how to build the standard bundle and lazy index, and whether `createLazyFile` needs a custom replacement.
 
-### Phase 1 status (2026-10-17)
+### Phase 1 status: complete (2026-10-17)
 
-Done: TeX tree (step 1), index (step 2), worker with lazy files, `pdflatex.fmt` and TikZ formats (step 3), page and headless runner (step 4), measurements in Chromium and Firefox with resident memory (step 5), and the hybrid preload (step 6). The shared format's contents are decided (see "How quartz will use the engine"). Left: WebKit, then the phase 1 conclusions and phase 2 plan with the maintainer.
+Done: TeX tree (step 1), index (step 2), worker with lazy files, `pdflatex.fmt` and TikZ formats (step 3), page and headless runner (step 4), measurements in Chromium and Firefox with resident memory (step 5), and the hybrid preload (step 6). The shared format's contents are decided (see "How quartz will use the engine"). The conclusions and the recommendations for phase 2 onwards are at the top of the phase 1 part of `docs/findings.md`. Phone-browser runs (Pixel 9) are in `spikes/browser-lazyfs/results/` and are not analyzed yet. WebKit/iOS waits for real devices (phase 8). **Next: phase 2.**
 
 What has been settled, with the evidence in `docs/findings.md`:
 - **TeX Live 2025 works with the 2023 engine.** The tree is the dev machine's `texliveMedium` + latexextra, pictures, bibtexextra (33,075 indexed files). No 2023 fallback needed.
@@ -124,7 +124,7 @@ What has been settled, with the evidence in `docs/findings.md`:
 
 ## Later phases (outline; refine after phase 1)
 
-2. **Custom BusyTeX build in Nix:** a flake output that builds BusyTeX from a pinned upstream commit with overrides: pdfTeX only, a smaller initial memory with `-sALLOW_MEMORY_GROWTH=1`, no assertions, current TeX Live. Verify it links with only `make` variable overrides. Record the size against the published build. From phase 1: also export the allocator's break pointer (e.g. `emscripten_get_sbrk_ptr`), so the heap reset can zero exactly the used range, and keep `stackSave`/`stackRestore` exported.
+2. **Custom BusyTeX build in Nix:** a flake output that builds BusyTeX from a pinned upstream commit (a non-flake flake input, `flake = false`, locked in `flake.lock`; the sources that BusyTeX's Makefile downloads become pinned fetches in Nix) with overrides: pdfTeX only, a smaller initial memory with `-sALLOW_MEMORY_GROWTH=1`, no assertions, current TeX Live. Verify it links with only `make` variable overrides. Record the size against the published build. From phase 1: also export the allocator's break pointer (e.g. `emscripten_get_sbrk_ptr`), so the heap reset can zero exactly the used range, and keep `stackSave`/`stackRestore` exported.
 3. **TeX resources:** reproducible generation, from pinned TeX Live, of (a) the **standard bundle** that ships preloaded and (b) the **lazy-load tree and file index** for everything else, including `texmf.cnf`/`ls-R`. Both come from the same TeX Live version as the engine and format.
 4. **Format file:** generated with the phase 2 engine from the phase 3 bundle, with the standard preamble (TikZ plus common libraries). Decide that library list with the maintainer. From phase 1: ship `pdflatex.fmt` (its build takes about 8 s) and a shared TikZ format. Check each library in the list for changes to the output of documents that do not load it. Consider a format for each preamble, built on the device and cached by engine version, bundle version and preamble hash.
 5. **SVG output:** choose between PDF → `pdftocairo` (WebAssembly) and DVI → `dvisvgm` (WebAssembly build needed). Compare output quality, size and speed.
