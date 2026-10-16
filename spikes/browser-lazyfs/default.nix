@@ -18,6 +18,7 @@
   python3,
   nodejs,
   chromium,
+  poppler-utils,
   texliveBasic,
   texliveMedium,
 }:
@@ -91,7 +92,11 @@ let
   engine-tests =
     runCommand "browser-lazyfs-engine-tests"
       {
-        nativeBuildInputs = [ nodejs ];
+        # pdftoppm renders pages, to compare output made with and without a format.
+        nativeBuildInputs = [
+          nodejs
+          poppler-utils
+        ];
       }
       ''
         export HOME=$TMPDIR BROWSER_LAZYFS_SITE=${site}

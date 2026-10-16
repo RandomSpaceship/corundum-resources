@@ -196,6 +196,10 @@
       loadedFiles = [];
       const openBeforeRun = FS.streams.map(Boolean);
       const stackPointer = Module.asm.stackSave();
+      // In Node, Emscripten's exit handling sets process.exitCode to TeX's exit
+      // status. Keep the host process's own exit code.
+      const hostProcess = typeof process === 'object' ? process : null;
+      const hostExitCode = hostProcess && hostProcess.exitCode;
       const runStart = now();
       let exitCode = null;
       try {
@@ -205,6 +209,7 @@
         abortReason = String(error);
       }
       const runMs = now() - runStart;
+      if (hostProcess) hostProcess.exitCode = hostExitCode;
       flushStdio();
       // exit() unwinds through wasm frames without running their epilogues,
       // so the stack pointer (a wasm global, not in memory) is left lowered.
@@ -236,15 +241,33 @@
       };
     }
 
-    // pdflatex.fmt, built the way TeX Live's fmtutil.cnf does:
+    // Build a format and store it in FORMAT_DIRECTORY.
+    //
+    // Without `source`: pdflatex.fmt from TeX Live's ini file, with the
+    // command line from fmtutil.cnf:
     //   pdflatex pdftex language.dat -etex -translate-file=cp227.tcx *pdflatex.ini
-    function buildFormat() {
-      for (const extension of ['fmt', 'log']) unlinkIfExists(`${WORK_DIRECTORY}/pdflatex.${extension}`);
-      const result = run(['pdflatex', '-ini', '-etex', '-interaction=nonstopmode', '-halt-on-error',
-        '-translate-file=cp227.tcx', '*pdflatex.ini']);
-      result.fmt = readIfExists(`${WORK_DIRECTORY}/pdflatex.fmt`);
-      result.log = readIfExists(`${WORK_DIRECTORY}/pdflatex.log`, 'utf8');
-      if (result.fmt) FS.writeFile(`${FORMAT_DIRECTORY}/pdflatex.fmt`, result.fmt);
+    //
+    // With `source`: a format on top of pdflatex.fmt (which must be loaded).
+    //   mylatexformat false: `source` runs as is and must end with \dump.
+    //   mylatexformat true:  `source` is a LaTeX document. mylatexformat.ltx
+    //     dumps its preamble at \endofdump or \begin{document}. When a
+    //     document is compiled with that format, TeX skips the document's own
+    //     lines up to the same point.
+    function buildFormat({ formatName = 'pdflatex', source = null, mylatexformat = false } = {}) {
+      for (const extension of ['fmt', 'log']) unlinkIfExists(`${WORK_DIRECTORY}/${formatName}.${extension}`);
+      let args;
+      if (source === null) {
+        args = ['pdflatex', '-ini', '-etex', '-interaction=nonstopmode', '-halt-on-error',
+          '-translate-file=cp227.tcx', '*pdflatex.ini'];
+      } else {
+        FS.writeFile(`${WORK_DIRECTORY}/${formatName}.tex`, source);
+        args = ['pdflatex', '-ini', '-interaction=nonstopmode', '-halt-on-error', `-jobname=${formatName}`,
+          `&${FORMAT_DIRECTORY}/pdflatex`, ...(mylatexformat ? ['mylatexformat.ltx'] : []), `${formatName}.tex`];
+      }
+      const result = run(args);
+      result.fmt = readIfExists(`${WORK_DIRECTORY}/${formatName}.fmt`);
+      result.log = readIfExists(`${WORK_DIRECTORY}/${formatName}.log`, 'utf8');
+      if (result.fmt) FS.writeFile(`${FORMAT_DIRECTORY}/${formatName}.fmt`, result.fmt);
       return result;
     }
 
@@ -275,7 +298,16 @@
     };
   }
 
-  const api = { createEngine, registerIndex, createIndexedLazyFile, engineEnvironment, resetHeap, HEAP_HEADER_BYTES };
+  // The form of a document for a mylatexformat-made format that already holds
+  // the class and the standard preamble: TeX skips the lines up to
+  // \endofdump, and the document's own preamble lines (without its
+  // \documentclass) still run.
+  function toPreambleForm(texSource) {
+    const body = texSource.split('\n').filter((line) => !line.trimStart().startsWith('\\documentclass'));
+    return ['% standard preamble: in the format', '\\endofdump', ...body].join('\n');
+  }
+
+  const api = { createEngine, registerIndex, createIndexedLazyFile, engineEnvironment, resetHeap, toPreambleForm, HEAP_HEADER_BYTES };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalScope.BusytexEngine = api;
 })(typeof self !== 'undefined' ? self : globalThis);

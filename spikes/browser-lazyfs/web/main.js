@@ -1,7 +1,7 @@
 // Page side of the spike: runs the measurement suite against engine workers.
 //
 // URL parameters (used by tools/run_browser.py):
-//   suite=1     run on load        configs=quick|all
+//   suite=1     run on load        configs=quick|all|formats
 //   memory=1    measure memory     report=1  POST results to the server
 //   browser=…   name for the results file
 const params = new URLSearchParams(location.search);
@@ -171,7 +171,116 @@ async function runConfig(config, texSources, checks, pdfs) {
   return configResult;
 }
 
+// The format kinds the formats suite compares:
+//   pdflatex       the reference: LaTeX only
+//   tikz-package   TikZ and libraries loaded before the class (documents unchanged)
+//   tikz-preamble  a full preamble made with mylatexformat (documents in the preamble form)
+//   document       the document's own preamble, built in the worker before the first compile
+const FORMAT_KINDS = ['pdflatex', 'tikz-package', 'tikz-preamble', 'document'];
+// A job that only loads the format and stops: its run time is format loading
+// plus engine start. The first line is \relax for formats without mylatexformat.
+const EMPTY_JOB = '\\csname endofdump\\endcsname\n\\csname @@end\\endcsname\n';
+
+async function gzipBytes(bytes) {
+  if (!self.CompressionStream) return null;
+  const compressed = new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));
+  return (await new Response(compressed).arrayBuffer()).byteLength;
+}
+
+async function describeFormatBuild(build) {
+  return { ...slim(build), gzipBytes: build.fmt ? await gzipBytes(build.fmt) : null };
+}
+
+async function runFormats(texSources, checks, pdfs) {
+  const config = { variant: 'B', lsR: true, resetMode: 'dirty' };
+  const check = (what, pass, detail) => checks.push({ config: 'formats', what, pass: !!pass, detail });
+  const sharedSources = {
+    'tikz-package': { source: texSources['format-tikz-package'], mylatexformat: false },
+    'tikz-preamble': { source: texSources['format-tikz-preamble'], mylatexformat: true },
+  };
+
+  // 1. Build pdflatex.fmt and the shared TikZ formats in one worker.
+  let engine = new EngineWorker();
+  await engine.call('init', config);
+  const baseBuild = await engine.call('buildFormat', {});
+  const formatBytes = { pdflatex: baseBuild.fmt };
+  const builds = { pdflatex: await describeFormatBuild(baseBuild) };
+  for (const [formatName, build] of Object.entries(sharedSources)) {
+    const result = await engine.call('buildFormat', { formatName, ...build });
+    check(`${formatName}: format builds`, result.exitCode === 0 && result.fmt, result.exitCode);
+    formatBytes[formatName] = result.fmt;
+    builds[formatName] = await describeFormatBuild(result);
+    log('formats', formatName, 'built in', Math.round(result.runMs), 'ms,', result.requests.count, 'requests,',
+      Math.round(result.fmt.length / 1024), 'KB (', Math.round(builds[formatName].gzipBytes / 1024), 'KB gzip)');
+  }
+  engine.terminate();
+
+  // 2. A fresh worker for each document and format kind, so that each first compile is cold.
+  const documents = {};
+  for (const documentName of DOCUMENTS) {
+    documents[documentName] = {};
+    for (const kind of FORMAT_KINDS) {
+      engine = new EngineWorker();
+      const init = await engine.call('init', config);
+      await engine.call('loadFormat', { formatBytes: formatBytes.pdflatex.slice(), formatName: 'pdflatex' });
+      let ownBuild = null;
+      if (kind === 'document') {
+        const result = await engine.call('buildFormat', { formatName: 'document', source: texSources[documentName], mylatexformat: true });
+        check(`${documentName}: its own format builds`, result.exitCode === 0 && result.fmt, result.exitCode);
+        ownBuild = await describeFormatBuild(result);
+      } else if (kind !== 'pdflatex') {
+        await engine.call('loadFormat', { formatBytes: formatBytes[kind].slice(), formatName: kind });
+      }
+      const texSource = kind === 'tikz-preamble' ? BusytexEngine.toPreambleForm(texSources[documentName]) : texSources[documentName];
+      const runs = [];
+      for (let i = 0; i < RUNS_PER_DOCUMENT; i++) runs.push(await engine.call('compile', { texSource, formatName: kind }));
+      const emptyJob = await engine.call('compile', { texSource: EMPTY_JOB, formatName: kind });
+      engine.terminate();
+
+      const [coldRun, ...warmRuns] = runs;
+      check(`${documentName} with ${kind}: compiles`, runs.every((run) => run.exitCode === 0 && run.pdf), runs.map((run) => run.exitCode));
+      check(`${documentName} with ${kind}: repeat compiles are byte-identical`, runs.every((run) => equalBytes(run.pdf, coldRun.pdf)));
+      check(`${documentName} with ${kind}: warm compiles make no requests`, warmRuns.every((run) => run.requests.count === 0));
+      documents[documentName][kind] = {
+        init: { registrationMs: init.registration.ms, totalMs: init.totalMs },
+        ownBuild,
+        runs: runs.map(slim),
+        emptyJobMs: emptyJob.runMs,
+        filesRead: flsInputs(coldRun.fls),
+      };
+      if (coldRun.pdf) pdfs[`${documentName} (${kind})`] = coldRun.pdf;
+      log('formats', documentName, kind, ownBuild ? `own format built in ${Math.round(ownBuild.runMs)} ms;` : '',
+        'cold', Math.round(coldRun.runMs), 'ms /', coldRun.requests.count, 'req /', Math.round(coldRun.requests.bytes / 1024), 'KB; warm',
+        warmRuns.map((run) => Math.round(run.runMs)).join(', '), 'ms; empty job', Math.round(emptyJob.runMs), 'ms');
+    }
+  }
+  return { config, builds, documents };
+}
+
+function renderFormats(formats) {
+  const buildRows = Object.entries(formats.builds).map(([formatName, build]) =>
+    `<tr><td>${formatName}</td><td>${Math.round(build.runMs)}</td><td>${build.requests.count}</td>
+      <td>${Math.round(build.fmtBytes / 1024)}</td><td>${Math.round(build.gzipBytes / 1024)}</td></tr>`);
+  const compileRows = [];
+  for (const [documentName, kinds] of Object.entries(formats.documents)) {
+    for (const [kind, result] of Object.entries(kinds)) {
+      const [coldRun, ...warmRuns] = result.runs;
+      compileRows.push(`<tr><td>${documentName}</td><td>${kind}</td>
+        <td>${result.ownBuild ? Math.round(result.ownBuild.runMs) + ' ms, ' + Math.round(result.ownBuild.fmtBytes / 1024) + ' KB' : ''}</td>
+        <td>${Math.round(coldRun.runMs)}</td><td>${coldRun.requests.count}</td><td>${Math.round(coldRun.requests.bytes / 1024)}</td>
+        <td>${warmRuns.map((run) => Math.round(run.runMs)).join(', ')}</td><td>${Math.round(result.emptyJobMs)}</td></tr>`);
+    }
+  }
+  element('summary').innerHTML = `<h2>Format builds</h2><table><tr><th>format</th><th>build ms</th><th>req</th><th>KB</th><th>KB gzip</th></tr>${buildRows.join('')}</table>
+    <h2>Compiles</h2><table><tr><th>doc</th><th>format</th><th>own format build</th><th>cold ms</th><th>req</th><th>KB</th><th>warm ms</th><th>empty job ms</th></tr>${compileRows.join('')}</table>`;
+}
+
 function render(results) {
+  if (results.formats) {
+    renderFormats(results.formats);
+    renderChecks(results.checks);
+    return;
+  }
   const rows = [];
   for (const configResult of results.configs) {
     const { registration } = configResult.init;
@@ -187,8 +296,12 @@ function render(results) {
   }
   element('summary').innerHTML = `<table><tr><th>doc</th><th>cold ms</th><th>req</th><th>HEAD</th><th>KB</th><th>req ms</th>
     <th>warm ms</th><th>reset ms</th><th>worker start → PDF ms</th></tr>${rows.join('')}</table>`;
-  const failed = results.checks.filter((check) => !check.pass);
-  element('checks').innerHTML = `<p class="${failed.length ? 'fail' : 'pass'}">${results.checks.length - failed.length}/${results.checks.length} passed</p>`
+  renderChecks(results.checks);
+}
+
+function renderChecks(checks) {
+  const failed = checks.filter((check) => !check.pass);
+  element('checks').innerHTML = `<p class="${failed.length ? 'fail' : 'pass'}">${checks.length - failed.length}/${checks.length} passed</p>`
     + (failed.length
       ? '<ul>' + failed.map((check) => `<li class="fail">${check.config}: ${check.what} ${JSON.stringify(check.detail ?? '')}</li>`).join('') + '</ul>'
       : '');
@@ -197,7 +310,7 @@ function render(results) {
 async function runSuite(configSet) {
   element('log').textContent = '';
   const texSources = {};
-  for (const documentName of [...DOCUMENTS, 'broken']) {
+  for (const documentName of [...DOCUMENTS, 'broken', 'format-tikz-package', 'format-tikz-preamble']) {
     texSources[documentName] = await (await fetch(`testdocs/${documentName}.tex`)).text();
   }
   const results = {
@@ -216,7 +329,8 @@ async function runSuite(configSet) {
   };
   const pdfs = {};
   try {
-    for (const config of CONFIGS[configSet]) results.configs.push(await runConfig(config, texSources, results.checks, pdfs));
+    if (configSet === 'formats') results.formats = await runFormats(texSources, results.checks, pdfs);
+    else for (const config of CONFIGS[configSet]) results.configs.push(await runConfig(config, texSources, results.checks, pdfs));
   } catch (error) {
     results.error = String(error.stack || error);
     log('ERROR', results.error);

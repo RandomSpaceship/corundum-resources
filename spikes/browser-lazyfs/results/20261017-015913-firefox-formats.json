@@ -1,0 +1,2587 @@
+{
+ "meta": {
+  "browser": "firefox",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+  "date": "2026-10-16T15:58:11.166Z",
+  "crossOriginIsolated": true,
+  "httpCache": false,
+  "hardwareConcurrency": 16,
+  "configs": "formats"
+ },
+ "configs": [],
+ "checks": [
+  {
+   "config": "formats",
+   "what": "tikz-package: format builds",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "config": "formats",
+   "what": "tikz-preamble: format builds",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "config": "formats",
+   "what": "minimal with pdflatex: compiles",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "config": "formats",
+   "what": "minimal with pdflatex: repeat compiles are byte-identical",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "minimal with pdflatex: warm compiles make no requests",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "minimal with tikz-package: compiles",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "config": "formats",
+   "what": "minimal with tikz-package: repeat compiles are byte-identical",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "minimal with tikz-package: warm compiles make no requests",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "minimal with tikz-preamble: compiles",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "config": "formats",
+   "what": "minimal with tikz-preamble: repeat compiles are byte-identical",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "minimal with tikz-preamble: warm compiles make no requests",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "minimal: its own format builds",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "config": "formats",
+   "what": "minimal with document: compiles",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "config": "formats",
+   "what": "minimal with document: repeat compiles are byte-identical",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "minimal with document: warm compiles make no requests",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "control-loop with pdflatex: compiles",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "config": "formats",
+   "what": "control-loop with pdflatex: repeat compiles are byte-identical",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "control-loop with pdflatex: warm compiles make no requests",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "control-loop with tikz-package: compiles",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "config": "formats",
+   "what": "control-loop with tikz-package: repeat compiles are byte-identical",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "control-loop with tikz-package: warm compiles make no requests",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "control-loop with tikz-preamble: compiles",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "config": "formats",
+   "what": "control-loop with tikz-preamble: repeat compiles are byte-identical",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "control-loop with tikz-preamble: warm compiles make no requests",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "control-loop: its own format builds",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "config": "formats",
+   "what": "control-loop with document: compiles",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "config": "formats",
+   "what": "control-loop with document: repeat compiles are byte-identical",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "control-loop with document: warm compiles make no requests",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "motor-circuit with pdflatex: compiles",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "config": "formats",
+   "what": "motor-circuit with pdflatex: repeat compiles are byte-identical",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "motor-circuit with pdflatex: warm compiles make no requests",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "motor-circuit with tikz-package: compiles",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "config": "formats",
+   "what": "motor-circuit with tikz-package: repeat compiles are byte-identical",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "motor-circuit with tikz-package: warm compiles make no requests",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "motor-circuit with tikz-preamble: compiles",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "config": "formats",
+   "what": "motor-circuit with tikz-preamble: repeat compiles are byte-identical",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "motor-circuit with tikz-preamble: warm compiles make no requests",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "motor-circuit: its own format builds",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "config": "formats",
+   "what": "motor-circuit with document: compiles",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "config": "formats",
+   "what": "motor-circuit with document: repeat compiles are byte-identical",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "motor-circuit with document: warm compiles make no requests",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "fm-plots with pdflatex: compiles",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "config": "formats",
+   "what": "fm-plots with pdflatex: repeat compiles are byte-identical",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "fm-plots with pdflatex: warm compiles make no requests",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "fm-plots with tikz-package: compiles",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "config": "formats",
+   "what": "fm-plots with tikz-package: repeat compiles are byte-identical",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "fm-plots with tikz-package: warm compiles make no requests",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "fm-plots with tikz-preamble: compiles",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "config": "formats",
+   "what": "fm-plots with tikz-preamble: repeat compiles are byte-identical",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "fm-plots with tikz-preamble: warm compiles make no requests",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "fm-plots: its own format builds",
+   "pass": true,
+   "detail": 0
+  },
+  {
+   "config": "formats",
+   "what": "fm-plots with document: compiles",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "config": "formats",
+   "what": "fm-plots with document: repeat compiles are byte-identical",
+   "pass": true
+  },
+  {
+   "config": "formats",
+   "what": "fm-plots with document: warm compiles make no requests",
+   "pass": true
+  }
+ ],
+ "formats": {
+  "config": {
+   "variant": "B",
+   "lsR": true,
+   "resetMode": "dirty"
+  },
+  "builds": {
+   "pdflatex": {
+    "exitCode": 0,
+    "crashed": null,
+    "runMs": 8280.539999999999,
+    "resetMs": 165.2599999999984,
+    "stackLeak": 352,
+    "leakedStreams": [],
+    "filesLoaded": 162,
+    "bytesLoaded": 8421979,
+    "requests": {
+     "count": 162,
+     "head": 0,
+     "get": 162,
+     "bytes": 8421979,
+     "ms": 628.8999999999987
+    },
+    "fmtBytes": 3437281,
+    "gzipBytes": 3390907
+   },
+   "tikz-package": {
+    "exitCode": 0,
+    "crashed": null,
+    "runMs": 530.7600000000002,
+    "resetMs": 108.22000000000116,
+    "stackLeak": 384,
+    "leakedStreams": [],
+    "filesLoaded": 85,
+    "bytesLoaded": 1674002,
+    "requests": {
+     "count": 85,
+     "head": 0,
+     "get": 85,
+     "bytes": 1674002,
+     "ms": 129.33999999999833
+    },
+    "fmtBytes": 4454404,
+    "gzipBytes": 4380071
+   },
+   "tikz-preamble": {
+    "exitCode": 0,
+    "crashed": null,
+    "runMs": 426.7600000000002,
+    "resetMs": 116.63999999999942,
+    "stackLeak": 416,
+    "leakedStreams": [],
+    "filesLoaded": 17,
+    "bytesLoaded": 127979,
+    "requests": {
+     "count": 17,
+     "head": 0,
+     "get": 17,
+     "bytes": 127979,
+     "ms": 29.179999999998472
+    },
+    "fmtBytes": 4528915,
+    "gzipBytes": 4454784
+   }
+  },
+  "documents": {
+   "minimal": {
+    "pdflatex": {
+     "init": {
+      "registrationMs": 288.84000000000003,
+      "totalMs": 649.3
+     },
+     "ownBuild": null,
+     "runs": [
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 425.93999999999994,
+       "resetMs": 140.32000000000016,
+       "stackLeak": 352,
+       "leakedStreams": [
+        "/home/web_user/fmt/pdflatex.fmt42.fls"
+       ],
+       "filesLoaded": 90,
+       "bytesLoaded": 2741632,
+       "requests": {
+        "count": 90,
+        "head": 0,
+        "get": 90,
+        "bytes": 2741632,
+        "ms": 138.16000000000008
+       },
+       "pdfBytes": 9387
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 207.76,
+       "resetMs": 108.77999999999997,
+       "stackLeak": 352,
+       "leakedStreams": [
+        "/home/web_user/fmt/pdflatex.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 9387
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 193,
+       "resetMs": 108.09999999999991,
+       "stackLeak": 352,
+       "leakedStreams": [
+        "/home/web_user/fmt/pdflatex.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 9387
+      }
+     ],
+     "emptyJobMs": 40.37999999999988,
+     "filesRead": [
+      "/texlive/texmf-dist/web2c/texmf.cnf",
+      "/home/web_user/fmt/pdflatex.fmt",
+      "main.tex",
+      "/texlive/texmf-dist/tex/latex/standalone/standalone.cls",
+      "/texlive/texmf-dist/tex/latex/tools/shellesc.sty",
+      "/texlive/texmf-dist/tex/generic/iftex/ifluatex.sty",
+      "/texlive/texmf-dist/tex/generic/iftex/iftex.sty",
+      "/texlive/texmf-dist/tex/latex/xkeyval/xkeyval.sty",
+      "/texlive/texmf-dist/tex/generic/xkeyval/xkeyval.tex",
+      "/texlive/texmf-dist/tex/generic/xkeyval/xkvutils.tex",
+      "/texlive/texmf-dist/tex/generic/xkeyval/keyval.tex",
+      "/texlive/texmf-dist/tex/latex/standalone/standalone.cfg",
+      "/texlive/texmf-dist/tex/latex/preview/preview.sty",
+      "/texlive/texmf-dist/tex/latex/base/article.cls",
+      "/texlive/texmf-dist/tex/latex/base/size10.clo",
+      "/texlive/texmf-dist/tex/latex/pgf/frontendlayer/tikz.sty",
+      "/texlive/texmf-dist/tex/latex/pgf/basiclayer/pgf.sty",
+      "/texlive/texmf-dist/tex/latex/pgf/utilities/pgfrcs.sty",
+      "/texlive/texmf-dist/tex/generic/pgf/utilities/pgfutil-common.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/utilities/pgfutil-latex.def",
+      "/texlive/texmf-dist/tex/generic/pgf/utilities/pgfrcs.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/pgf.revision.tex",
+      "/texlive/texmf-dist/tex/latex/pgf/basiclayer/pgfcore.sty",
+      "/texlive/texmf-dist/tex/latex/graphics/graphicx.sty",
+      "/texlive/texmf-dist/tex/latex/graphics/keyval.sty",
+      "/texlive/texmf-dist/tex/latex/graphics/graphics.sty",
+      "/texlive/texmf-dist/tex/latex/graphics/trig.sty",
+      "/texlive/texmf-dist/tex/latex/graphics-cfg/graphics.cfg",
+      "/texlive/texmf-dist/tex/latex/graphics-def/pdftex.def",
+      "/texlive/texmf-dist/tex/latex/pgf/systemlayer/pgfsys.sty",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsys.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/utilities/pgfkeys.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/utilities/pgfkeyslibraryfiltered.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgf.cfg",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsys-pdftex.def",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsys-common-pdf.def",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsyssoftpath.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsysprotocol.code.tex",
+      "/texlive/texmf-dist/tex/latex/xcolor/xcolor.sty",
+      "/texlive/texmf-dist/tex/latex/graphics-cfg/color.cfg",
+      "/texlive/texmf-dist/tex/latex/graphics/mathcolor.ltx",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcore.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmath.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathutil.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathparser.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.basic.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.trigonometric.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.random.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.comparison.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.base.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.round.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.misc.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.integerarithmetics.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathcalc.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfloat.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfint.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepoints.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepathconstruct.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepathusage.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorescopes.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoregraphicstate.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoretransformations.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorequick.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreobjects.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepathprocessing.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorearrows.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreshade.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreimage.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreexternal.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorelayers.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoretransparency.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepatterns.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorerdf.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/modules/pgfmoduleshapes.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/modules/pgfmoduleplot.code.tex",
+      "/texlive/texmf-dist/tex/latex/pgf/compatibility/pgfcomp-version-0-65.sty",
+      "/texlive/texmf-dist/tex/latex/pgf/compatibility/pgfcomp-version-1-18.sty",
+      "/texlive/texmf-dist/tex/latex/pgf/utilities/pgffor.sty",
+      "/texlive/texmf-dist/tex/latex/pgf/utilities/pgfkeys.sty",
+      "/texlive/texmf-dist/tex/latex/pgf/math/pgfmath.sty",
+      "/texlive/texmf-dist/tex/generic/pgf/utilities/pgffor.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/tikz.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryplothandlers.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/modules/pgfmodulematrix.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarytopaths.code.tex",
+      "/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def",
+      "/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii",
+      "/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty",
+      "/texlive/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg",
+      "/texlive/texmf-var/fonts/map/pdftex/updmap/pdftex.map",
+      "main.aux",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb"
+     ]
+    },
+    "tikz-package": {
+     "init": {
+      "registrationMs": 272.97999999999996,
+      "totalMs": 633.9200000000001
+     },
+     "ownBuild": null,
+     "runs": [
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 178.64,
+       "resetMs": 134.4000000000001,
+       "stackLeak": 368,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 19,
+       "bytesLoaded": 1412421,
+       "requests": {
+        "count": 19,
+        "head": 0,
+        "get": 19,
+        "bytes": 1412421,
+        "ms": 31.220000000000255
+       },
+       "pdfBytes": 9388
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 107.24000000000001,
+       "resetMs": 105.88000000000011,
+       "stackLeak": 368,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 9388
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 99.74000000000001,
+       "resetMs": 106.70000000000005,
+       "stackLeak": 368,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 9388
+      }
+     ],
+     "emptyJobMs": 47.5,
+     "filesRead": [
+      "/texlive/texmf-dist/web2c/texmf.cnf",
+      "/home/web_user/fmt/tikz-package.fmt",
+      "main.tex",
+      "/texlive/texmf-dist/tex/latex/standalone/standalone.cls",
+      "/texlive/texmf-dist/tex/latex/tools/shellesc.sty",
+      "/texlive/texmf-dist/tex/generic/iftex/ifluatex.sty",
+      "/texlive/texmf-dist/tex/generic/iftex/iftex.sty",
+      "/texlive/texmf-dist/tex/latex/xkeyval/xkeyval.sty",
+      "/texlive/texmf-dist/tex/generic/xkeyval/xkeyval.tex",
+      "/texlive/texmf-dist/tex/generic/xkeyval/xkvutils.tex",
+      "/texlive/texmf-dist/tex/latex/standalone/standalone.cfg",
+      "/texlive/texmf-dist/tex/latex/preview/preview.sty",
+      "/texlive/texmf-dist/tex/latex/base/article.cls",
+      "/texlive/texmf-dist/tex/latex/base/size10.clo",
+      "/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def",
+      "/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii",
+      "/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty",
+      "/texlive/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg",
+      "/texlive/texmf-var/fonts/map/pdftex/updmap/pdftex.map",
+      "main.aux",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb"
+     ]
+    },
+    "tikz-preamble": {
+     "init": {
+      "registrationMs": 293.4,
+      "totalMs": 646.28
+     },
+     "ownBuild": null,
+     "runs": [
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 141.22000000000003,
+       "resetMs": 135.44000000000005,
+       "stackLeak": 368,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-preamble.fmt42.fls"
+       ],
+       "filesLoaded": 9,
+       "bytesLoaded": 1306571,
+       "requests": {
+        "count": 9,
+        "head": 0,
+        "get": 9,
+        "bytes": 1306571,
+        "ms": 16.819999999999936
+       },
+       "pdfBytes": 9388
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 83.96000000000004,
+       "resetMs": 107.42000000000007,
+       "stackLeak": 368,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-preamble.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 9388
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 85.16000000000008,
+       "resetMs": 107.59999999999991,
+       "stackLeak": 368,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-preamble.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 9388
+      }
+     ],
+     "emptyJobMs": 50.100000000000136,
+     "filesRead": [
+      "/texlive/texmf-dist/web2c/texmf.cnf",
+      "/home/web_user/fmt/tikz-preamble.fmt",
+      "main.tex",
+      "/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def",
+      "/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii",
+      "/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty",
+      "/texlive/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg",
+      "/texlive/texmf-var/fonts/map/pdftex/updmap/pdftex.map",
+      "main.aux",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb"
+     ]
+    },
+    "document": {
+     "init": {
+      "registrationMs": 248.39999999999998,
+      "totalMs": 610.1999999999999
+     },
+     "ownBuild": {
+      "exitCode": 0,
+      "crashed": null,
+      "runMs": 530.6199999999999,
+      "resetMs": 146.13999999999987,
+      "stackLeak": 400,
+      "leakedStreams": [],
+      "filesLoaded": 91,
+      "bytesLoaded": 2189916,
+      "requests": {
+       "count": 91,
+       "head": 0,
+       "get": 91,
+       "bytes": 2189916,
+       "ms": 131.67999999999995
+      },
+      "fmtBytes": 4295698,
+      "gzipBytes": 4227055
+     },
+     "runs": [
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 112.11999999999989,
+       "resetMs": 114.94000000000005,
+       "stackLeak": 352,
+       "leakedStreams": [
+        "/home/web_user/fmt/document.fmt42.fls"
+       ],
+       "filesLoaded": 6,
+       "bytesLoaded": 574576,
+       "requests": {
+        "count": 6,
+        "head": 0,
+        "get": 6,
+        "bytes": 574576,
+        "ms": 13.299999999999955
+       },
+       "pdfBytes": 9389
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 88.68000000000006,
+       "resetMs": 112.68000000000006,
+       "stackLeak": 352,
+       "leakedStreams": [
+        "/home/web_user/fmt/document.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 9389
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 79.55999999999995,
+       "resetMs": 107.25999999999999,
+       "stackLeak": 352,
+       "leakedStreams": [
+        "/home/web_user/fmt/document.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 9389
+      }
+     ],
+     "emptyJobMs": 48.52000000000021,
+     "filesRead": [
+      "/texlive/texmf-dist/web2c/texmf.cnf",
+      "/home/web_user/fmt/document.fmt",
+      "main.tex",
+      "/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def",
+      "/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii",
+      "/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty",
+      "/texlive/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg",
+      "/texlive/texmf-var/fonts/map/pdftex/updmap/pdftex.map",
+      "main.aux",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb"
+     ]
+    }
+   },
+   "control-loop": {
+    "pdflatex": {
+     "init": {
+      "registrationMs": 269.76,
+      "totalMs": 629.88
+     },
+     "ownBuild": null,
+     "runs": [
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 545.4,
+       "resetMs": 151.34000000000015,
+       "stackLeak": 352,
+       "leakedStreams": [
+        "/home/web_user/fmt/pdflatex.fmt42.fls"
+       ],
+       "filesLoaded": 100,
+       "bytesLoaded": 2897118,
+       "requests": {
+        "count": 100,
+        "head": 0,
+        "get": 100,
+        "bytes": 2897118,
+        "ms": 182.640000000001
+       },
+       "pdfBytes": 28039
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 249.0200000000002,
+       "resetMs": 108.8599999999999,
+       "stackLeak": 352,
+       "leakedStreams": [
+        "/home/web_user/fmt/pdflatex.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 28039
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 257.98,
+       "resetMs": 118.65999999999985,
+       "stackLeak": 352,
+       "leakedStreams": [
+        "/home/web_user/fmt/pdflatex.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 28039
+      }
+     ],
+     "emptyJobMs": 45.98000000000002,
+     "filesRead": [
+      "/texlive/texmf-dist/web2c/texmf.cnf",
+      "/home/web_user/fmt/pdflatex.fmt",
+      "main.tex",
+      "/texlive/texmf-dist/tex/latex/standalone/standalone.cls",
+      "/texlive/texmf-dist/tex/latex/tools/shellesc.sty",
+      "/texlive/texmf-dist/tex/generic/iftex/ifluatex.sty",
+      "/texlive/texmf-dist/tex/generic/iftex/iftex.sty",
+      "/texlive/texmf-dist/tex/latex/xkeyval/xkeyval.sty",
+      "/texlive/texmf-dist/tex/generic/xkeyval/xkeyval.tex",
+      "/texlive/texmf-dist/tex/generic/xkeyval/xkvutils.tex",
+      "/texlive/texmf-dist/tex/generic/xkeyval/keyval.tex",
+      "/texlive/texmf-dist/tex/latex/standalone/standalone.cfg",
+      "/texlive/texmf-dist/tex/latex/preview/preview.sty",
+      "/texlive/texmf-dist/tex/latex/base/article.cls",
+      "/texlive/texmf-dist/tex/latex/base/size10.clo",
+      "/texlive/texmf-dist/tex/latex/pgf/frontendlayer/tikz.sty",
+      "/texlive/texmf-dist/tex/latex/pgf/basiclayer/pgf.sty",
+      "/texlive/texmf-dist/tex/latex/pgf/utilities/pgfrcs.sty",
+      "/texlive/texmf-dist/tex/generic/pgf/utilities/pgfutil-common.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/utilities/pgfutil-latex.def",
+      "/texlive/texmf-dist/tex/generic/pgf/utilities/pgfrcs.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/pgf.revision.tex",
+      "/texlive/texmf-dist/tex/latex/pgf/basiclayer/pgfcore.sty",
+      "/texlive/texmf-dist/tex/latex/graphics/graphicx.sty",
+      "/texlive/texmf-dist/tex/latex/graphics/keyval.sty",
+      "/texlive/texmf-dist/tex/latex/graphics/graphics.sty",
+      "/texlive/texmf-dist/tex/latex/graphics/trig.sty",
+      "/texlive/texmf-dist/tex/latex/graphics-cfg/graphics.cfg",
+      "/texlive/texmf-dist/tex/latex/graphics-def/pdftex.def",
+      "/texlive/texmf-dist/tex/latex/pgf/systemlayer/pgfsys.sty",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsys.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/utilities/pgfkeys.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/utilities/pgfkeyslibraryfiltered.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgf.cfg",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsys-pdftex.def",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsys-common-pdf.def",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsyssoftpath.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsysprotocol.code.tex",
+      "/texlive/texmf-dist/tex/latex/xcolor/xcolor.sty",
+      "/texlive/texmf-dist/tex/latex/graphics-cfg/color.cfg",
+      "/texlive/texmf-dist/tex/latex/graphics/mathcolor.ltx",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcore.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmath.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathutil.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathparser.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.basic.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.trigonometric.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.random.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.comparison.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.base.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.round.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.misc.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.integerarithmetics.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathcalc.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfloat.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfint.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepoints.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepathconstruct.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepathusage.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorescopes.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoregraphicstate.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoretransformations.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorequick.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreobjects.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepathprocessing.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorearrows.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreshade.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreimage.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreexternal.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorelayers.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoretransparency.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepatterns.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorerdf.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/modules/pgfmoduleshapes.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/modules/pgfmoduleplot.code.tex",
+      "/texlive/texmf-dist/tex/latex/pgf/compatibility/pgfcomp-version-0-65.sty",
+      "/texlive/texmf-dist/tex/latex/pgf/compatibility/pgfcomp-version-1-18.sty",
+      "/texlive/texmf-dist/tex/latex/pgf/utilities/pgffor.sty",
+      "/texlive/texmf-dist/tex/latex/pgf/utilities/pgfkeys.sty",
+      "/texlive/texmf-dist/tex/latex/pgf/math/pgfmath.sty",
+      "/texlive/texmf-dist/tex/generic/pgf/utilities/pgffor.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/tikz.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryplothandlers.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/modules/pgfmodulematrix.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarytopaths.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarypositioning.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarycalc.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryfit.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryarrows.meta.code.tex",
+      "/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def",
+      "/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii",
+      "/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty",
+      "/texlive/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg",
+      "/texlive/texmf-dist/fonts/map/fontname/texfonts.map",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmr12.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmmi12.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmsy10.tfm",
+      "/texlive/texmf-var/fonts/map/pdftex/updmap/pdftex.map",
+      "main.aux",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb"
+     ]
+    },
+    "tikz-package": {
+     "init": {
+      "registrationMs": 295.71999999999997,
+      "totalMs": 681.24
+     },
+     "ownBuild": null,
+     "runs": [
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 225.64,
+       "resetMs": 168.9799999999999,
+       "stackLeak": 368,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 25,
+       "bytesLoaded": 1485614,
+       "requests": {
+        "count": 25,
+        "head": 0,
+        "get": 25,
+        "bytes": 1485614,
+        "ms": 45.05999999999949
+       },
+       "pdfBytes": 28041
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 130.92000000000007,
+       "resetMs": 107.62000000000012,
+       "stackLeak": 368,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 28041
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 123.5,
+       "resetMs": 114.46000000000004,
+       "stackLeak": 368,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 28041
+      }
+     ],
+     "emptyJobMs": 51.57999999999993,
+     "filesRead": [
+      "/texlive/texmf-dist/web2c/texmf.cnf",
+      "/home/web_user/fmt/tikz-package.fmt",
+      "main.tex",
+      "/texlive/texmf-dist/tex/latex/standalone/standalone.cls",
+      "/texlive/texmf-dist/tex/latex/tools/shellesc.sty",
+      "/texlive/texmf-dist/tex/generic/iftex/ifluatex.sty",
+      "/texlive/texmf-dist/tex/generic/iftex/iftex.sty",
+      "/texlive/texmf-dist/tex/latex/xkeyval/xkeyval.sty",
+      "/texlive/texmf-dist/tex/generic/xkeyval/xkeyval.tex",
+      "/texlive/texmf-dist/tex/generic/xkeyval/xkvutils.tex",
+      "/texlive/texmf-dist/tex/latex/standalone/standalone.cfg",
+      "/texlive/texmf-dist/tex/latex/preview/preview.sty",
+      "/texlive/texmf-dist/tex/latex/base/article.cls",
+      "/texlive/texmf-dist/tex/latex/base/size10.clo",
+      "/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def",
+      "/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii",
+      "/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty",
+      "/texlive/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg",
+      "/texlive/texmf-dist/fonts/map/fontname/texfonts.map",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmr12.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmmi12.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmsy10.tfm",
+      "/texlive/texmf-var/fonts/map/pdftex/updmap/pdftex.map",
+      "main.aux",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb"
+     ]
+    },
+    "tikz-preamble": {
+     "init": {
+      "registrationMs": 298.4,
+      "totalMs": 686.08
+     },
+     "ownBuild": null,
+     "runs": [
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 240.55999999999995,
+       "resetMs": 155.12,
+       "stackLeak": 368,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-preamble.fmt42.fls"
+       ],
+       "filesLoaded": 15,
+       "bytesLoaded": 1379764,
+       "requests": {
+        "count": 15,
+        "head": 0,
+        "get": 15,
+        "bytes": 1379764,
+        "ms": 50.22000000000003
+       },
+       "pdfBytes": 28041
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 126.45999999999981,
+       "resetMs": 115.65999999999985,
+       "stackLeak": 368,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-preamble.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 28041
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 118.75999999999999,
+       "resetMs": 116.51999999999998,
+       "stackLeak": 368,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-preamble.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 28041
+      }
+     ],
+     "emptyJobMs": 53.22000000000003,
+     "filesRead": [
+      "/texlive/texmf-dist/web2c/texmf.cnf",
+      "/home/web_user/fmt/tikz-preamble.fmt",
+      "main.tex",
+      "/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def",
+      "/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii",
+      "/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty",
+      "/texlive/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg",
+      "/texlive/texmf-dist/fonts/map/fontname/texfonts.map",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmr12.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmmi12.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmsy10.tfm",
+      "/texlive/texmf-var/fonts/map/pdftex/updmap/pdftex.map",
+      "main.aux",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb"
+     ]
+    },
+    "document": {
+     "init": {
+      "registrationMs": 274.84000000000003,
+      "totalMs": 663.4599999999999
+     },
+     "ownBuild": {
+      "exitCode": 0,
+      "crashed": null,
+      "runMs": 595.2,
+      "resetMs": 170.1199999999999,
+      "stackLeak": 400,
+      "leakedStreams": [],
+      "filesLoaded": 95,
+      "bytesLoaded": 2272209,
+      "requests": {
+       "count": 95,
+       "head": 0,
+       "get": 95,
+       "bytes": 2272209,
+       "ms": 147.72000000000037
+      },
+      "fmtBytes": 4366014,
+      "gzipBytes": 4296002
+     },
+     "runs": [
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 170.72000000000003,
+       "resetMs": 128.48000000000002,
+       "stackLeak": 352,
+       "leakedStreams": [
+        "/home/web_user/fmt/document.fmt42.fls"
+       ],
+       "filesLoaded": 11,
+       "bytesLoaded": 644245,
+       "requests": {
+        "count": 11,
+        "head": 0,
+        "get": 11,
+        "bytes": 644245,
+        "ms": 22.74000000000069
+       },
+       "pdfBytes": 28041
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 105.8599999999999,
+       "resetMs": 112.90000000000009,
+       "stackLeak": 352,
+       "leakedStreams": [
+        "/home/web_user/fmt/document.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 28041
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 112.86000000000013,
+       "resetMs": 110.84000000000015,
+       "stackLeak": 352,
+       "leakedStreams": [
+        "/home/web_user/fmt/document.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 28041
+      }
+     ],
+     "emptyJobMs": 51.19999999999982,
+     "filesRead": [
+      "/texlive/texmf-dist/web2c/texmf.cnf",
+      "/home/web_user/fmt/document.fmt",
+      "main.tex",
+      "/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def",
+      "/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii",
+      "/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty",
+      "/texlive/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg",
+      "/texlive/texmf-dist/fonts/map/fontname/texfonts.map",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmr12.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmmi12.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmsy10.tfm",
+      "/texlive/texmf-var/fonts/map/pdftex/updmap/pdftex.map",
+      "main.aux",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb"
+     ]
+    }
+   },
+   "motor-circuit": {
+    "pdflatex": {
+     "init": {
+      "registrationMs": 289.53999999999996,
+      "totalMs": 698.2
+     },
+     "ownBuild": null,
+     "runs": [
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 1228.24,
+       "resetMs": 134.51999999999998,
+       "stackLeak": 352,
+       "leakedStreams": [
+        "/home/web_user/fmt/pdflatex.fmt42.fls"
+       ],
+       "filesLoaded": 142,
+       "bytesLoaded": 5172322,
+       "requests": {
+        "count": 142,
+        "head": 0,
+        "get": 142,
+        "bytes": 5172322,
+        "ms": 292.9399999999995
+       },
+       "pdfBytes": 54169
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 766.48,
+       "resetMs": 107.92000000000007,
+       "stackLeak": 352,
+       "leakedStreams": [
+        "/home/web_user/fmt/pdflatex.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 54169
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 764.7400000000002,
+       "resetMs": 107.87999999999965,
+       "stackLeak": 352,
+       "leakedStreams": [
+        "/home/web_user/fmt/pdflatex.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 54169
+      }
+     ],
+     "emptyJobMs": 41.25999999999976,
+     "filesRead": [
+      "/texlive/texmf-dist/web2c/texmf.cnf",
+      "/home/web_user/fmt/pdflatex.fmt",
+      "main.tex",
+      "/texlive/texmf-dist/tex/latex/standalone/standalone.cls",
+      "/texlive/texmf-dist/tex/latex/tools/shellesc.sty",
+      "/texlive/texmf-dist/tex/generic/iftex/ifluatex.sty",
+      "/texlive/texmf-dist/tex/generic/iftex/iftex.sty",
+      "/texlive/texmf-dist/tex/latex/xkeyval/xkeyval.sty",
+      "/texlive/texmf-dist/tex/generic/xkeyval/xkeyval.tex",
+      "/texlive/texmf-dist/tex/generic/xkeyval/xkvutils.tex",
+      "/texlive/texmf-dist/tex/generic/xkeyval/keyval.tex",
+      "/texlive/texmf-dist/tex/latex/standalone/standalone.cfg",
+      "/texlive/texmf-dist/tex/latex/preview/preview.sty",
+      "/texlive/texmf-dist/tex/latex/base/article.cls",
+      "/texlive/texmf-dist/tex/latex/base/size10.clo",
+      "/texlive/texmf-dist/tex/latex/pgf/frontendlayer/tikz.sty",
+      "/texlive/texmf-dist/tex/latex/pgf/basiclayer/pgf.sty",
+      "/texlive/texmf-dist/tex/latex/pgf/utilities/pgfrcs.sty",
+      "/texlive/texmf-dist/tex/generic/pgf/utilities/pgfutil-common.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/utilities/pgfutil-latex.def",
+      "/texlive/texmf-dist/tex/generic/pgf/utilities/pgfrcs.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/pgf.revision.tex",
+      "/texlive/texmf-dist/tex/latex/pgf/basiclayer/pgfcore.sty",
+      "/texlive/texmf-dist/tex/latex/graphics/graphicx.sty",
+      "/texlive/texmf-dist/tex/latex/graphics/keyval.sty",
+      "/texlive/texmf-dist/tex/latex/graphics/graphics.sty",
+      "/texlive/texmf-dist/tex/latex/graphics/trig.sty",
+      "/texlive/texmf-dist/tex/latex/graphics-cfg/graphics.cfg",
+      "/texlive/texmf-dist/tex/latex/graphics-def/pdftex.def",
+      "/texlive/texmf-dist/tex/latex/pgf/systemlayer/pgfsys.sty",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsys.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/utilities/pgfkeys.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/utilities/pgfkeyslibraryfiltered.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgf.cfg",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsys-pdftex.def",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsys-common-pdf.def",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsyssoftpath.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsysprotocol.code.tex",
+      "/texlive/texmf-dist/tex/latex/xcolor/xcolor.sty",
+      "/texlive/texmf-dist/tex/latex/graphics-cfg/color.cfg",
+      "/texlive/texmf-dist/tex/latex/graphics/mathcolor.ltx",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcore.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmath.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathutil.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathparser.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.basic.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.trigonometric.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.random.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.comparison.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.base.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.round.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.misc.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.integerarithmetics.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathcalc.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfloat.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfint.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepoints.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepathconstruct.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepathusage.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorescopes.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoregraphicstate.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoretransformations.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorequick.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreobjects.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepathprocessing.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorearrows.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreshade.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreimage.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreexternal.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorelayers.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoretransparency.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepatterns.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorerdf.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/modules/pgfmoduleshapes.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/modules/pgfmoduleplot.code.tex",
+      "/texlive/texmf-dist/tex/latex/pgf/compatibility/pgfcomp-version-0-65.sty",
+      "/texlive/texmf-dist/tex/latex/pgf/compatibility/pgfcomp-version-1-18.sty",
+      "/texlive/texmf-dist/tex/latex/pgf/utilities/pgffor.sty",
+      "/texlive/texmf-dist/tex/latex/pgf/utilities/pgfkeys.sty",
+      "/texlive/texmf-dist/tex/latex/pgf/math/pgfmath.sty",
+      "/texlive/texmf-dist/tex/generic/pgf/utilities/pgffor.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/tikz.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryplothandlers.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/modules/pgfmodulematrix.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarytopaths.code.tex",
+      "/texlive/texmf-dist/tex/latex/siunitx/siunitx.sty",
+      "/texlive/texmf-dist/tex/latex/translations/translations.sty",
+      "/texlive/texmf-dist/tex/latex/etoolbox/etoolbox.sty",
+      "/texlive/texmf-dist/tex/generic/pdftexcmds/pdftexcmds.sty",
+      "/texlive/texmf-dist/tex/generic/infwarerr/infwarerr.sty",
+      "/texlive/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty",
+      "/texlive/texmf-dist/tex/latex/amsmath/amstext.sty",
+      "/texlive/texmf-dist/tex/latex/amsmath/amsgen.sty",
+      "/texlive/texmf-dist/tex/latex/tools/array.sty",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarypositioning.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryfit.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryarrows.meta.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryshapes.geometric.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/shapes/pgflibraryshapes.geometric.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarycalc.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarypatterns.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibrarypatterns.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarydecorations.pathmorphing.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarydecorations.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/modules/pgfmoduledecorations.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/decorations/pgflibrarydecorations.pathmorphing.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarydecorations.markings.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/decorations/pgflibrarydecorations.markings.code.tex",
+      "/texlive/texmf-dist/tex/latex/circuitikz/circuitikz.sty",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarybending.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/modules/pgfmodulebending.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/modules/pgfmodulenonlineartransformations.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibrarycurvilinear.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryfpu.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryfpu.code.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcirc.defines.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircutils.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircpath.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircshapes.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircmonopoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircbipoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcirctripoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircquadpoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircmultipoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcirclabel.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircvoltage.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcirccurrent.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircflow.tex",
+      "/texlive/texmf-dist/tex/latex/graphics/color.sty",
+      "/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def",
+      "/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii",
+      "/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty",
+      "/texlive/texmf-dist/tex/latex/grfext/grfext.sty",
+      "/texlive/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.sty",
+      "/texlive/texmf-dist/tex/latex/kvoptions/kvoptions.sty",
+      "/texlive/texmf-dist/tex/latex/kvsetkeys/kvsetkeys.sty",
+      "/texlive/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg",
+      "/texlive/texmf-dist/tex/latex/translations/translations-basic-dictionary-english.trsl",
+      "/texlive/texmf-var/fonts/map/pdftex/updmap/pdftex.map",
+      "main.aux",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb"
+     ]
+    },
+    "tikz-package": {
+     "init": {
+      "registrationMs": 254.14,
+      "totalMs": 611.28
+     },
+     "ownBuild": null,
+     "runs": [
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 848.16,
+       "resetMs": 160.84000000000015,
+       "stackLeak": 368,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 57,
+       "bytesLoaded": 3498198,
+       "requests": {
+        "count": 57,
+        "head": 0,
+        "get": 57,
+        "bytes": 3498198,
+        "ms": 134.98000000000093
+       },
+       "pdfBytes": 54173
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 687.6600000000001,
+       "resetMs": 130.32000000000016,
+       "stackLeak": 368,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 54173
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 569.1199999999999,
+       "resetMs": 107.40000000000009,
+       "stackLeak": 368,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 54173
+      }
+     ],
+     "emptyJobMs": 48.48000000000002,
+     "filesRead": [
+      "/texlive/texmf-dist/web2c/texmf.cnf",
+      "/home/web_user/fmt/tikz-package.fmt",
+      "main.tex",
+      "/texlive/texmf-dist/tex/latex/standalone/standalone.cls",
+      "/texlive/texmf-dist/tex/latex/tools/shellesc.sty",
+      "/texlive/texmf-dist/tex/generic/iftex/ifluatex.sty",
+      "/texlive/texmf-dist/tex/generic/iftex/iftex.sty",
+      "/texlive/texmf-dist/tex/latex/xkeyval/xkeyval.sty",
+      "/texlive/texmf-dist/tex/generic/xkeyval/xkeyval.tex",
+      "/texlive/texmf-dist/tex/generic/xkeyval/xkvutils.tex",
+      "/texlive/texmf-dist/tex/latex/standalone/standalone.cfg",
+      "/texlive/texmf-dist/tex/latex/preview/preview.sty",
+      "/texlive/texmf-dist/tex/latex/base/article.cls",
+      "/texlive/texmf-dist/tex/latex/base/size10.clo",
+      "/texlive/texmf-dist/tex/latex/siunitx/siunitx.sty",
+      "/texlive/texmf-dist/tex/latex/translations/translations.sty",
+      "/texlive/texmf-dist/tex/latex/etoolbox/etoolbox.sty",
+      "/texlive/texmf-dist/tex/generic/pdftexcmds/pdftexcmds.sty",
+      "/texlive/texmf-dist/tex/generic/infwarerr/infwarerr.sty",
+      "/texlive/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty",
+      "/texlive/texmf-dist/tex/latex/amsmath/amstext.sty",
+      "/texlive/texmf-dist/tex/latex/amsmath/amsgen.sty",
+      "/texlive/texmf-dist/tex/latex/tools/array.sty",
+      "/texlive/texmf-dist/tex/latex/circuitikz/circuitikz.sty",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarybending.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/modules/pgfmodulebending.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/modules/pgfmodulenonlineartransformations.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibrarycurvilinear.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryfpu.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryfpu.code.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcirc.defines.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircutils.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircpath.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircshapes.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircmonopoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircbipoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcirctripoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircquadpoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircmultipoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcirclabel.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircvoltage.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcirccurrent.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircflow.tex",
+      "/texlive/texmf-dist/tex/latex/graphics/color.sty",
+      "/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def",
+      "/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii",
+      "/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty",
+      "/texlive/texmf-dist/tex/latex/grfext/grfext.sty",
+      "/texlive/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.sty",
+      "/texlive/texmf-dist/tex/latex/kvoptions/kvoptions.sty",
+      "/texlive/texmf-dist/tex/latex/kvsetkeys/kvsetkeys.sty",
+      "/texlive/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg",
+      "/texlive/texmf-dist/tex/latex/translations/translations-basic-dictionary-english.trsl",
+      "/texlive/texmf-var/fonts/map/pdftex/updmap/pdftex.map",
+      "main.aux",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb"
+     ]
+    },
+    "tikz-preamble": {
+     "init": {
+      "registrationMs": 261.52,
+      "totalMs": 601.18
+     },
+     "ownBuild": null,
+     "runs": [
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 755.52,
+       "resetMs": 136.72000000000003,
+       "stackLeak": 368,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-preamble.fmt42.fls"
+       ],
+       "filesLoaded": 47,
+       "bytesLoaded": 3392348,
+       "requests": {
+        "count": 47,
+        "head": 0,
+        "get": 47,
+        "bytes": 3392348,
+        "ms": 132.79999999999984
+       },
+       "pdfBytes": 54173
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 566.6399999999999,
+       "resetMs": 115,
+       "stackLeak": 368,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-preamble.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 54173
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 607.98,
+       "resetMs": 106.72000000000025,
+       "stackLeak": 368,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-preamble.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 54173
+      }
+     ],
+     "emptyJobMs": 49.80000000000018,
+     "filesRead": [
+      "/texlive/texmf-dist/web2c/texmf.cnf",
+      "/home/web_user/fmt/tikz-preamble.fmt",
+      "main.tex",
+      "/texlive/texmf-dist/tex/latex/siunitx/siunitx.sty",
+      "/texlive/texmf-dist/tex/latex/translations/translations.sty",
+      "/texlive/texmf-dist/tex/latex/etoolbox/etoolbox.sty",
+      "/texlive/texmf-dist/tex/generic/pdftexcmds/pdftexcmds.sty",
+      "/texlive/texmf-dist/tex/generic/infwarerr/infwarerr.sty",
+      "/texlive/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty",
+      "/texlive/texmf-dist/tex/latex/amsmath/amstext.sty",
+      "/texlive/texmf-dist/tex/latex/amsmath/amsgen.sty",
+      "/texlive/texmf-dist/tex/latex/tools/array.sty",
+      "/texlive/texmf-dist/tex/latex/circuitikz/circuitikz.sty",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarybending.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/modules/pgfmodulebending.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/modules/pgfmodulenonlineartransformations.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibrarycurvilinear.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryfpu.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryfpu.code.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcirc.defines.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircutils.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircpath.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircshapes.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircmonopoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircbipoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcirctripoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircquadpoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircmultipoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcirclabel.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircvoltage.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcirccurrent.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircflow.tex",
+      "/texlive/texmf-dist/tex/latex/graphics/color.sty",
+      "/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def",
+      "/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii",
+      "/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty",
+      "/texlive/texmf-dist/tex/latex/grfext/grfext.sty",
+      "/texlive/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.sty",
+      "/texlive/texmf-dist/tex/latex/kvoptions/kvoptions.sty",
+      "/texlive/texmf-dist/tex/latex/kvsetkeys/kvsetkeys.sty",
+      "/texlive/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg",
+      "/texlive/texmf-dist/tex/latex/translations/translations-basic-dictionary-english.trsl",
+      "/texlive/texmf-var/fonts/map/pdftex/updmap/pdftex.map",
+      "main.aux",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb"
+     ]
+    },
+    "document": {
+     "init": {
+      "registrationMs": 258.81999999999994,
+      "totalMs": 614.74
+     },
+     "ownBuild": {
+      "exitCode": 0,
+      "crashed": null,
+      "runMs": 1038.7,
+      "resetMs": 143.57999999999993,
+      "stackLeak": 400,
+      "leakedStreams": [],
+      "filesLoaded": 134,
+      "bytesLoaded": 4428739,
+      "requests": {
+       "count": 134,
+       "head": 0,
+       "get": 134,
+       "bytes": 4428739,
+       "ms": 197.13999999999965
+      },
+      "fmtBytes": 8178144,
+      "gzipBytes": 8036654
+     },
+     "runs": [
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 384.1199999999999,
+       "resetMs": 108.66000000000031,
+       "stackLeak": 352,
+       "leakedStreams": [
+        "/home/web_user/fmt/document.fmt42.fls"
+       ],
+       "filesLoaded": 15,
+       "bytesLoaded": 766443,
+       "requests": {
+        "count": 15,
+        "head": 0,
+        "get": 15,
+        "bytes": 766443,
+        "ms": 27.479999999998654
+       },
+       "pdfBytes": 54173
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 301.5,
+       "resetMs": 107.29999999999973,
+       "stackLeak": 352,
+       "leakedStreams": [
+        "/home/web_user/fmt/document.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 54173
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 308.8600000000001,
+       "resetMs": 123.65999999999985,
+       "stackLeak": 352,
+       "leakedStreams": [
+        "/home/web_user/fmt/document.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 54173
+      }
+     ],
+     "emptyJobMs": 81.86000000000013,
+     "filesRead": [
+      "/texlive/texmf-dist/web2c/texmf.cnf",
+      "/home/web_user/fmt/document.fmt",
+      "main.tex",
+      "/texlive/texmf-dist/tex/latex/graphics/color.sty",
+      "/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def",
+      "/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii",
+      "/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty",
+      "/texlive/texmf-dist/tex/latex/grfext/grfext.sty",
+      "/texlive/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.sty",
+      "/texlive/texmf-dist/tex/latex/kvoptions/kvoptions.sty",
+      "/texlive/texmf-dist/tex/latex/kvsetkeys/kvsetkeys.sty",
+      "/texlive/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg",
+      "/texlive/texmf-dist/tex/latex/translations/translations-basic-dictionary-english.trsl",
+      "/texlive/texmf-var/fonts/map/pdftex/updmap/pdftex.map",
+      "main.aux",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb"
+     ]
+    }
+   },
+   "fm-plots": {
+    "pdflatex": {
+     "init": {
+      "registrationMs": 261.18000000000006,
+      "totalMs": 634.98
+     },
+     "ownBuild": null,
+     "runs": [
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 1715.5,
+       "resetMs": 131.5,
+       "stackLeak": 352,
+       "leakedStreams": [
+        "/home/web_user/fmt/pdflatex.fmt42.fls"
+       ],
+       "filesLoaded": 164,
+       "bytesLoaded": 5475883,
+       "requests": {
+        "count": 164,
+        "head": 0,
+        "get": 164,
+        "bytes": 5475883,
+        "ms": 252.62
+       },
+       "pdfBytes": 37904
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 1372.2800000000002,
+       "resetMs": 106.11999999999989,
+       "stackLeak": 352,
+       "leakedStreams": [
+        "/home/web_user/fmt/pdflatex.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 37904
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 1372.2600000000002,
+       "resetMs": 82.66000000000076,
+       "stackLeak": 352,
+       "leakedStreams": [
+        "/home/web_user/fmt/pdflatex.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 37904
+      }
+     ],
+     "emptyJobMs": 41.88000000000011,
+     "filesRead": [
+      "/texlive/texmf-dist/web2c/texmf.cnf",
+      "/home/web_user/fmt/pdflatex.fmt",
+      "main.tex",
+      "/texlive/texmf-dist/tex/latex/standalone/standalone.cls",
+      "/texlive/texmf-dist/tex/latex/tools/shellesc.sty",
+      "/texlive/texmf-dist/tex/generic/iftex/ifluatex.sty",
+      "/texlive/texmf-dist/tex/generic/iftex/iftex.sty",
+      "/texlive/texmf-dist/tex/latex/xkeyval/xkeyval.sty",
+      "/texlive/texmf-dist/tex/generic/xkeyval/xkeyval.tex",
+      "/texlive/texmf-dist/tex/generic/xkeyval/xkvutils.tex",
+      "/texlive/texmf-dist/tex/generic/xkeyval/keyval.tex",
+      "/texlive/texmf-dist/tex/latex/standalone/standalone.cfg",
+      "/texlive/texmf-dist/tex/latex/preview/preview.sty",
+      "/texlive/texmf-dist/tex/latex/base/article.cls",
+      "/texlive/texmf-dist/tex/latex/base/size10.clo",
+      "/texlive/texmf-dist/tex/latex/pgf/frontendlayer/tikz.sty",
+      "/texlive/texmf-dist/tex/latex/pgf/basiclayer/pgf.sty",
+      "/texlive/texmf-dist/tex/latex/pgf/utilities/pgfrcs.sty",
+      "/texlive/texmf-dist/tex/generic/pgf/utilities/pgfutil-common.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/utilities/pgfutil-latex.def",
+      "/texlive/texmf-dist/tex/generic/pgf/utilities/pgfrcs.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/pgf.revision.tex",
+      "/texlive/texmf-dist/tex/latex/pgf/basiclayer/pgfcore.sty",
+      "/texlive/texmf-dist/tex/latex/graphics/graphicx.sty",
+      "/texlive/texmf-dist/tex/latex/graphics/keyval.sty",
+      "/texlive/texmf-dist/tex/latex/graphics/graphics.sty",
+      "/texlive/texmf-dist/tex/latex/graphics/trig.sty",
+      "/texlive/texmf-dist/tex/latex/graphics-cfg/graphics.cfg",
+      "/texlive/texmf-dist/tex/latex/graphics-def/pdftex.def",
+      "/texlive/texmf-dist/tex/latex/pgf/systemlayer/pgfsys.sty",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsys.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/utilities/pgfkeys.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/utilities/pgfkeyslibraryfiltered.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgf.cfg",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsys-pdftex.def",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsys-common-pdf.def",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsyssoftpath.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsysprotocol.code.tex",
+      "/texlive/texmf-dist/tex/latex/xcolor/xcolor.sty",
+      "/texlive/texmf-dist/tex/latex/graphics-cfg/color.cfg",
+      "/texlive/texmf-dist/tex/latex/graphics/mathcolor.ltx",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcore.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmath.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathutil.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathparser.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.basic.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.trigonometric.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.random.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.comparison.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.base.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.round.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.misc.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.integerarithmetics.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathcalc.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfloat.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/math/pgfint.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepoints.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepathconstruct.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepathusage.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorescopes.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoregraphicstate.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoretransformations.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorequick.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreobjects.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepathprocessing.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorearrows.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreshade.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreimage.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreexternal.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorelayers.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoretransparency.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepatterns.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorerdf.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/modules/pgfmoduleshapes.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/modules/pgfmoduleplot.code.tex",
+      "/texlive/texmf-dist/tex/latex/pgf/compatibility/pgfcomp-version-0-65.sty",
+      "/texlive/texmf-dist/tex/latex/pgf/compatibility/pgfcomp-version-1-18.sty",
+      "/texlive/texmf-dist/tex/latex/pgf/utilities/pgffor.sty",
+      "/texlive/texmf-dist/tex/latex/pgf/utilities/pgfkeys.sty",
+      "/texlive/texmf-dist/tex/latex/pgf/math/pgfmath.sty",
+      "/texlive/texmf-dist/tex/generic/pgf/utilities/pgffor.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/tikz.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryplothandlers.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/modules/pgfmodulematrix.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarytopaths.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryshapes.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryshapes.geometric.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/shapes/pgflibraryshapes.geometric.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryshapes.misc.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/shapes/pgflibraryshapes.misc.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryshapes.symbols.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/shapes/pgflibraryshapes.symbols.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryshapes.arrows.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/shapes/pgflibraryshapes.arrows.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryshapes.callouts.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/shapes/pgflibraryshapes.callouts.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryshapes.multipart.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/shapes/pgflibraryshapes.multipart.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryarrows.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryarrows.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarypositioning.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarycalc.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryfit.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryarrows.meta.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarydecorations.markings.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarydecorations.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/modules/pgfmoduledecorations.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/decorations/pgflibrarydecorations.markings.code.tex",
+      "/texlive/texmf-dist/tex/latex/pgfplots/pgfplots.sty",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.revision.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsys-luatex.def",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotscore.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/sys/pgfplotssysgeneric.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/libs/pgfplotslibrary.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/oldpgfcompatib/pgfplotsoldpgfsupp_loader.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryfpu.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/oldpgfcompatib/pgfplotsoldpgfsupp_pgfutil-common-lists.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotsutil.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsliststructure.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsliststructureext.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsarray.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsmatrix.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/numtable/pgfplotstableshared.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsdeque.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotsbinary.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotsbinary.data.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotsutil.verb.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/libs/pgflibrarypgfplots.surfshading.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/sys/pgflibrarypgfplots.surfshading.pgfsys-pdftex.def",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotscolormap.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotscolor.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsstackedplots.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsplothandlers.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsmeshplothandler.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsmeshplotimage.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.scaling.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotscoordprocessing.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.errorbars.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.markers.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsticks.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.paths.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarydecorations.pathmorphing.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/decorations/pgflibrarydecorations.pathmorphing.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarydecorations.pathreplacing.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/decorations/pgflibrarydecorations.pathreplacing.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/libs/tikzlibrarypgfplots.contourlua.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryplotmarks.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryplotmarks.code.tex",
+      "/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def",
+      "/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii",
+      "/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty",
+      "/texlive/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg",
+      "/texlive/texmf-dist/fonts/map/fontname/texfonts.map",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmr12.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmr8.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmr6.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmmi12.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmmi8.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmmi6.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmsy10.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmsy8.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmsy6.tfm",
+      "/texlive/texmf-var/fonts/map/pdftex/updmap/pdftex.map",
+      "main.aux",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb"
+     ]
+    },
+    "tikz-package": {
+     "init": {
+      "registrationMs": 274.90000000000003,
+      "totalMs": 614.06
+     },
+     "ownBuild": null,
+     "runs": [
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 1474.98,
+       "resetMs": 141.53999999999996,
+       "stackLeak": 368,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 81,
+       "bytesLoaded": 3810465,
+       "requests": {
+        "count": 81,
+        "head": 0,
+        "get": 81,
+        "bytes": 3810465,
+        "ms": 129.6800000000012
+       },
+       "pdfBytes": 37904
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 1230.52,
+       "resetMs": 111.03999999999996,
+       "stackLeak": 368,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 37904
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 1194.3799999999997,
+       "resetMs": 107.80000000000018,
+       "stackLeak": 368,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 37904
+      }
+     ],
+     "emptyJobMs": 47.460000000000036,
+     "filesRead": [
+      "/texlive/texmf-dist/web2c/texmf.cnf",
+      "/home/web_user/fmt/tikz-package.fmt",
+      "main.tex",
+      "/texlive/texmf-dist/tex/latex/standalone/standalone.cls",
+      "/texlive/texmf-dist/tex/latex/tools/shellesc.sty",
+      "/texlive/texmf-dist/tex/generic/iftex/ifluatex.sty",
+      "/texlive/texmf-dist/tex/generic/iftex/iftex.sty",
+      "/texlive/texmf-dist/tex/latex/xkeyval/xkeyval.sty",
+      "/texlive/texmf-dist/tex/generic/xkeyval/xkeyval.tex",
+      "/texlive/texmf-dist/tex/generic/xkeyval/xkvutils.tex",
+      "/texlive/texmf-dist/tex/latex/standalone/standalone.cfg",
+      "/texlive/texmf-dist/tex/latex/preview/preview.sty",
+      "/texlive/texmf-dist/tex/latex/base/article.cls",
+      "/texlive/texmf-dist/tex/latex/base/size10.clo",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryshapes.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryshapes.misc.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/shapes/pgflibraryshapes.misc.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryshapes.symbols.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/shapes/pgflibraryshapes.symbols.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryshapes.arrows.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/shapes/pgflibraryshapes.arrows.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryshapes.callouts.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/shapes/pgflibraryshapes.callouts.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryshapes.multipart.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/shapes/pgflibraryshapes.multipart.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryarrows.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryarrows.code.tex",
+      "/texlive/texmf-dist/tex/latex/pgfplots/pgfplots.sty",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.revision.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsys-luatex.def",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotscore.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/sys/pgfplotssysgeneric.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/libs/pgfplotslibrary.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/oldpgfcompatib/pgfplotsoldpgfsupp_loader.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryfpu.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/oldpgfcompatib/pgfplotsoldpgfsupp_pgfutil-common-lists.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotsutil.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsliststructure.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsliststructureext.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsarray.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsmatrix.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/numtable/pgfplotstableshared.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsdeque.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotsbinary.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotsbinary.data.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotsutil.verb.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/libs/pgflibrarypgfplots.surfshading.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/sys/pgflibrarypgfplots.surfshading.pgfsys-pdftex.def",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotscolormap.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotscolor.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsstackedplots.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsplothandlers.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsmeshplothandler.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsmeshplotimage.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.scaling.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotscoordprocessing.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.errorbars.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.markers.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsticks.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.paths.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarydecorations.pathreplacing.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/decorations/pgflibrarydecorations.pathreplacing.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/libs/tikzlibrarypgfplots.contourlua.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryplotmarks.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryplotmarks.code.tex",
+      "/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def",
+      "/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii",
+      "/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty",
+      "/texlive/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg",
+      "/texlive/texmf-dist/fonts/map/fontname/texfonts.map",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmr12.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmr8.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmr6.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmmi12.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmmi8.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmmi6.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmsy10.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmsy8.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmsy6.tfm",
+      "/texlive/texmf-var/fonts/map/pdftex/updmap/pdftex.map",
+      "main.aux",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb"
+     ]
+    },
+    "tikz-preamble": {
+     "init": {
+      "registrationMs": 272.72,
+      "totalMs": 635.98
+     },
+     "ownBuild": null,
+     "runs": [
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 1460.9599999999998,
+       "resetMs": 163.46000000000004,
+       "stackLeak": 368,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-preamble.fmt42.fls"
+       ],
+       "filesLoaded": 71,
+       "bytesLoaded": 3704615,
+       "requests": {
+        "count": 71,
+        "head": 0,
+        "get": 71,
+        "bytes": 3704615,
+        "ms": 132.65999999999906
+       },
+       "pdfBytes": 37899
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 1289.88,
+       "resetMs": 106.98000000000002,
+       "stackLeak": 368,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-preamble.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 37899
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 1252.7600000000002,
+       "resetMs": 139.32000000000062,
+       "stackLeak": 368,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-preamble.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 37899
+      }
+     ],
+     "emptyJobMs": 52.720000000000255,
+     "filesRead": [
+      "/texlive/texmf-dist/web2c/texmf.cnf",
+      "/home/web_user/fmt/tikz-preamble.fmt",
+      "main.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryshapes.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryshapes.misc.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/shapes/pgflibraryshapes.misc.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryshapes.symbols.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/shapes/pgflibraryshapes.symbols.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryshapes.arrows.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/shapes/pgflibraryshapes.arrows.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryshapes.callouts.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/shapes/pgflibraryshapes.callouts.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryshapes.multipart.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/shapes/pgflibraryshapes.multipart.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryarrows.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryarrows.code.tex",
+      "/texlive/texmf-dist/tex/latex/pgfplots/pgfplots.sty",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.revision.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsys-luatex.def",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotscore.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/sys/pgfplotssysgeneric.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/libs/pgfplotslibrary.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/oldpgfcompatib/pgfplotsoldpgfsupp_loader.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryfpu.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/oldpgfcompatib/pgfplotsoldpgfsupp_pgfutil-common-lists.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotsutil.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsliststructure.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsliststructureext.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsarray.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsmatrix.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/numtable/pgfplotstableshared.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsdeque.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotsbinary.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotsbinary.data.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotsutil.verb.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/libs/pgflibrarypgfplots.surfshading.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/sys/pgflibrarypgfplots.surfshading.pgfsys-pdftex.def",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotscolormap.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotscolor.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsstackedplots.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsplothandlers.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsmeshplothandler.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsmeshplotimage.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.scaling.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotscoordprocessing.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.errorbars.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.markers.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsticks.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.paths.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarydecorations.pathreplacing.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/decorations/pgflibrarydecorations.pathreplacing.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/libs/tikzlibrarypgfplots.contourlua.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryplotmarks.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryplotmarks.code.tex",
+      "/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def",
+      "/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii",
+      "/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty",
+      "/texlive/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg",
+      "/texlive/texmf-dist/fonts/map/fontname/texfonts.map",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmr12.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmr8.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmr6.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmmi12.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmmi8.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmmi6.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmsy10.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmsy8.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmsy6.tfm",
+      "/texlive/texmf-var/fonts/map/pdftex/updmap/pdftex.map",
+      "main.aux",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb"
+     ]
+    },
+    "document": {
+     "init": {
+      "registrationMs": 279.92,
+      "totalMs": 643.2
+     },
+     "ownBuild": {
+      "exitCode": 0,
+      "crashed": null,
+      "runMs": 941.0399999999998,
+      "resetMs": 149.81999999999994,
+      "stackLeak": 400,
+      "leakedStreams": [],
+      "filesLoaded": 154,
+      "bytesLoaded": 4875683,
+      "requests": {
+       "count": 154,
+       "head": 0,
+       "get": 154,
+       "bytes": 4875683,
+       "ms": 233.099999999999
+      },
+      "fmtBytes": 6739701,
+      "gzipBytes": 6623061
+     },
+     "runs": [
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 1180.24,
+       "resetMs": 114.26000000000022,
+       "stackLeak": 352,
+       "leakedStreams": [
+        "/home/web_user/fmt/document.fmt42.fls"
+       ],
+       "filesLoaded": 16,
+       "bytesLoaded": 619536,
+       "requests": {
+        "count": 16,
+        "head": 0,
+        "get": 16,
+        "bytes": 619536,
+        "ms": 35.83999999999946
+       },
+       "pdfBytes": 37899
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 1088.1999999999998,
+       "resetMs": 107.90000000000055,
+       "stackLeak": 352,
+       "leakedStreams": [
+        "/home/web_user/fmt/document.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 37899
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 1044.12,
+       "resetMs": 80.79999999999927,
+       "stackLeak": 352,
+       "leakedStreams": [
+        "/home/web_user/fmt/document.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 37899
+      }
+     ],
+     "emptyJobMs": 67.27999999999975,
+     "filesRead": [
+      "/texlive/texmf-dist/web2c/texmf.cnf",
+      "/home/web_user/fmt/document.fmt",
+      "main.tex",
+      "/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def",
+      "/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii",
+      "/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty",
+      "/texlive/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg",
+      "/texlive/texmf-dist/fonts/map/fontname/texfonts.map",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmr12.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmr8.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmr6.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmmi12.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmmi8.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmmi6.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmsy10.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmsy8.tfm",
+      "/texlive/texmf-dist/fonts/tfm/public/cm/cmsy6.tfm",
+      "/texlive/texmf-var/fonts/map/pdftex/updmap/pdftex.map",
+      "main.aux",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb",
+      "/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb"
+     ]
+    }
+   }
+  }
+ }
+}

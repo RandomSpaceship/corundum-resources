@@ -76,20 +76,21 @@ const handlers = {
     };
   },
 
-  buildFormat() {
+  // No arguments: pdflatex.fmt. With `source`: a format on top of it (see engine.js).
+  buildFormat({ formatName, source, mylatexformat }) {
     const firstRequest = requests.length;
-    const result = engine.buildFormat();
+    const result = engine.buildFormat({ formatName, source, mylatexformat });
     return { ...summarise(result), requests: requestStats(firstRequest), fmt: result.fmt, log: result.log };
   },
 
-  loadFormat({ formatBytes }) {
-    engine.loadFormat(formatBytes);
+  loadFormat({ formatBytes, formatName }) {
+    engine.loadFormat(formatBytes, formatName);
     return {};
   },
 
-  compile({ texSource }) {
+  compile({ texSource, formatName }) {
     const firstRequest = requests.length;
-    const result = engine.compile(texSource);
+    const result = engine.compile(texSource, { formatName });
     return {
       ...summarise(result),
       requests: requestStats(firstRequest),

@@ -52,8 +52,10 @@ shape of `web/engine.js`.
 | `web/engine.js` | The engine wrapper. A classic script shared by the worker (`importScripts`) and Node tests (`require`). |
 | `web/worker.js` | Worker glue: XHR logging, message protocol (`init`, `buildFormat`, `loadFormat`, `compile`). |
 | `web/main.js`, `web/index.html` | The page: runs the measurement suite, checks results, renders tables and PDFs, uploads JSON. |
-| `tests/engine.test.cjs` | Node correctness tests (format build, compiles, reuse checks). Run by `nix flake check`. |
-| `testdocs/` | Test documents: `minimal`, `broken` (fails on purpose), and three of the maintainer's diagrams. |
+| `tests/engine.test.cjs` | Node tests: format build, compiles, reuse checks. Run by `nix flake check`. |
+| `tests/formats.test.cjs` | Node tests for TikZ formats: pages rendered with `pdftoppm` must match compiles without a format. |
+| `tests/helpers.cjs` | Shared test setup: engine creation, test documents, page rendering. |
+| `testdocs/` | Test documents and the TikZ format sources. See its [README](testdocs/README.md). |
 | `results/` | Raw results JSON from the runs quoted in `docs/findings.md`. |
 
 ## Key mechanisms (in `web/engine.js`)
@@ -76,8 +78,12 @@ shape of `web/engine.js`.
      and restores the header from a snapshot taken at startup. This is
      BusyTeX's technique. `resetMode: 'dirty'` zeroes only non-zero 64 KB
      blocks, and `'full'` zeroes everything, as upstream does.
-- **Formats.** `pdflatex.fmt` is built in the worker with the command from TeX
-  Live's `fmtutil.cnf`. A format must be built by the same engine that loads it.
+- **Formats.** `buildFormat()` makes `pdflatex.fmt` with the command from TeX
+  Live's `fmtutil.cnf`. With a `source`, it makes a format on top of
+  `pdflatex.fmt`: either a plain file that ends with `\dump`, or a document
+  through `mylatexformat.ltx`. A format only works with the engine that made
+  it. `toPreambleForm()` makes the form of a document that a `mylatexformat`
+  format with a full preamble needs.
 
 ## Running
 
@@ -91,7 +97,7 @@ The `run_browser.py` options:
 
 | Option | What |
 |---|---|
-| `--configs quick` / `all` | Run B with `ls-R` only, or the full matrix (A/B, with and without `ls-R`, full reset). |
+| `--configs quick` / `all` / `formats` | Run B with `ls-R` only, the full matrix (A/B, with and without `ls-R`, full reset), or the TikZ format comparison. |
 | `--memory` | Measure memory with `measureUserAgentSpecificMemory`. |
 | `--cache` | Allow HTTP caching. |
 | `--browser firefox --binary …` | Use another browser. |

@@ -140,8 +140,79 @@ From `new Worker()` to the first PDF with B (index fetched and registered, forma
 
 `performance.measureUserAgentSpecificMemory()` reports ~620 MB (B) to ~650 MB (A) for the page with one engine worker. It counts the full 512 MB wasm reservation, so it cannot show resident memory or the difference between reset modes. Resident memory still needs OS-level measurement (to do).
 
+### TikZ formats (2026-10-17)
+
+A format is TeX's own saved state: macro definitions, the command-name table, register values, font metrics and hyphenation patterns. `\dump` writes it. A later run reads it back in about 40–80 ms, instead of reading and running the source files again. A format is not a copy of wasm memory. It only works with the engine build that made it.
+
+We compared four format kinds. All of them are on top of `pdflatex.fmt`, and the wasm engine builds all of them in the worker:
+
+| Kind | Contents | How documents use it |
+|---|---|---|
+| `pdflatex` | LaTeX only (the reference) | unchanged |
+| `tikz-package` | `\RequirePackage{tikz}` and the libraries, before any class | unchanged |
+| `tikz-preamble` | a full preamble with the `standalone` class, made with `mylatexformat` | in the preamble form: `\endofdump`, then the document without `\documentclass` |
+| `document` | the preamble of one document, made with `mylatexformat` in the worker | unchanged |
+
+The shared formats hold TikZ and the libraries that the maintainer's diagrams use: `arrows.meta`, `positioning`, `calc`, `fit`, `shapes.geometric`, `patterns`, `decorations.markings` and `decorations.pathmorphing`. The sources are in [`testdocs/format-tikz-*.tex`](../spikes/browser-lazyfs/testdocs/).
+
+Conditions: as above, variant B with `ls-R`. Each document and format kind has a fresh worker, so the first compile is cold. Raw results: `results/*-formats.json`.
+
+**Format builds** (Chromium; Firefox is within 10%):
+
+| Format | Build | Requests | Size | Gzip |
+|---|---|---|---|---|
+| `pdflatex` | 7,855 ms | 162 | 3,357 KB | 3,312 KB |
+| `tikz-package` | 534 ms | 85 | 4,350 KB | 4,281 KB |
+| `tikz-preamble` | 417 ms | 17 | 4,423 KB | 4,353 KB |
+| `document` (built for each document) | 580–1,100 ms | | 4,195–7,986 KB | |
+
+pdfTeX compresses a format when it dumps it, so gzip saves almost nothing.
+
+**Compiles** (Chromium). "Cold" is the first compile in the worker. "Warm" is the mean of the second and third compiles.
+
+| Document | Format | Cold | Requests | Fetched | Warm |
+|---|---|---|---|---|---|
+| minimal | pdflatex | 458 ms | 90 | 2,677 KB | 223 ms |
+| | tikz-package | 200 ms | 19 | 1,379 KB | 108 ms |
+| | tikz-preamble | 172 ms | 9 | 1,276 KB | 94 ms |
+| | document (+581 ms build) | 109 ms | 6 | 561 KB | 80 ms |
+| control-loop | pdflatex | 498 ms | 100 | 2,829 KB | 267 ms |
+| | tikz-package | 257 ms | 25 | 1,451 KB | 126 ms |
+| | tikz-preamble | 213 ms | 15 | 1,347 KB | 119 ms |
+| | document (+598 ms build) | 139 ms | 11 | 629 KB | 105 ms |
+| motor-circuit | pdflatex | 1,092 ms | 142 | 5,051 KB | 749 ms |
+| | tikz-package | 761 ms | 57 | 3,416 KB | 601 ms |
+| | tikz-preamble | 765 ms | 47 | 3,313 KB | 584 ms |
+| | document (+1,102 ms build) | 371 ms | 15 | 748 KB | 311 ms |
+| fm-plots | pdflatex | 1,735 ms | 164 | 5,348 KB | 1,406 ms |
+| | tikz-package | 1,583 ms | 81 | 3,721 KB | 1,286 ms |
+| | tikz-preamble | 1,525 ms | 71 | 3,618 KB | 1,418 ms |
+| | document (+1,040 ms build) | 1,193 ms | 16 | 605 KB | 1,153 ms |
+
+Firefox 157 gives the same requests and times within about 15% (`results/20261017-015913-firefox-formats.json`).
+
+Results:
+
+- **A shared TikZ format halves a plain TikZ compile.** `control-loop` goes from 267 ms to 119–126 ms warm, and from 100 to 15–25 requests cold.
+- **The two shared kinds are nearly equal in speed.** The preamble format is about 10–30 ms faster, because the class is in the format too.
+- **A format of the document's own preamble gives the largest gain** when the preamble loads heavy packages. `motor-circuit` (circuitikz, siunitx) goes from 749 ms to 311 ms warm. The first compile pays for the build (about 1.1 s), so the gain starts at the second compile.
+- **pgfplots time is mostly the plot calculation.** `fm-plots` gains at most about 250 ms (its own format). The shared formats gain 0–120 ms warm, which is near the run-to-run noise.
+- **Format loading is cheap:** 40–80 ms for an empty job with any format. A snapshot of wasm memory after the load would save very little.
+
+Correctness, from the Node tests ([`tests/formats.test.cjs`](../spikes/browser-lazyfs/tests/formats.test.cjs)) with pages rendered by `pdftoppm`:
+
+- All three of the maintainer's diagrams give pixel-identical pages with all four format kinds. The PDF bytes differ, but the pages do not.
+- **A library in a shared format can change documents that do not load it.** `arrows.meta` changes the default `->` arrow tip. `minimal.tex` does not load `arrows.meta`, so its page changes with both shared formats. The maintainer's diagrams load `arrows.meta` themselves, so they do not change. A document's own format never has this problem.
+- **The preamble format skips the document's preamble.** Without `\endofdump`, TeX skips everything up to `\begin{document}`. Definitions there are lost: `control-loop` then fails on its own `\hborder` macro. This kind is only safe when quartz writes the document, as for a `tikz` block.
+
+What this means for quartz:
+
+1. Ship `pdflatex.fmt`, built at release time. Its build takes about 8 s and reads all the hyphenation patterns.
+2. A shared TikZ format is a good default. Keep its library list to libraries that do not change the output of other documents, or accept the change. `arrows.meta` is an example that does change output.
+3. A format for each preamble, built on the device, is the best case for repeated compiles of heavy preambles (circuitikz, pgfplots). Key the cache on the engine version, the bundle version and a hash of the preamble. Build the format after the first compile shows the result, so the first result does not wait for the build.
+
 ### Open items
 
 - Resident memory of the browser processes (and the full vs. dirty reset difference there).
 - WebKit runs (Epiphany is not installed).
-- Steps 4–8: TikZ format, hybrid preload, bundle sizing from the files actually read (the `filesRead` lists are in the results JSON).
+- Step 6: hybrid preload and bundle sizing from the files actually read (the `filesRead` lists are in the results JSON).

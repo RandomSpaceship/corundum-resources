@@ -48,7 +48,7 @@ def main():
     parser.add_argument("--site", required=True)
     parser.add_argument("--browser", default="chromium", choices=["chromium", "firefox"])
     parser.add_argument("--binary", help="browser executable (default: from PATH)")
-    parser.add_argument("--configs", default="quick", choices=["quick", "all"])
+    parser.add_argument("--configs", default="quick", choices=["quick", "all", "formats"])
     parser.add_argument("--memory", action="store_true")
     parser.add_argument("--cache", action="store_true", help="allow HTTP caching (default: every worker starts cold)")
     parser.add_argument("--results", default=str(HERE.parent / "results"))
@@ -99,6 +99,19 @@ def main():
             print(f"  {document_name:14} cold {cold_run['runMs']:6.0f} ms {cold_run['requests']['count']:4} req {cold_run['requests']['bytes'] / 1024:6.0f} KB"
                   f" | warm {', '.join(f'{run['runMs']:.0f}' for run in warm_runs)} ms | reset {cold_run['resetMs']:.0f} ms"
                   f" | worker start -> PDF {document_result['coldToPdfMs']:.0f} ms")
+    formats = results.get("formats")
+    if formats:
+        for format_name, build in formats["builds"].items():
+            print(f"format {format_name:14} built in {build['runMs']:6.0f} ms, {build['requests']['count']:3} req, "
+                  f"{build['fmtBytes'] / 1024:6.0f} KB ({(build['gzipBytes'] or 0) / 1024:5.0f} KB gzip)")
+        for document_name, kinds in formats["documents"].items():
+            for kind, kind_result in kinds.items():
+                cold_run, *warm_runs = kind_result["runs"]
+                own_build = kind_result["ownBuild"]
+                own = f"own format {own_build['runMs']:5.0f} ms {own_build['fmtBytes'] / 1024:5.0f} KB | " if own_build else ""
+                print(f"  {document_name:14} {kind:14} {own}cold {cold_run['runMs']:6.0f} ms {cold_run['requests']['count']:4} req "
+                      f"{cold_run['requests']['bytes'] / 1024:6.0f} KB | warm {', '.join(f'{run['runMs']:.0f}' for run in warm_runs)} ms"
+                      f" | empty job {kind_result['emptyJobMs']:.0f} ms")
     failed = [check for check in results["checks"] if not check["pass"]]
     print(f"\nchecks: {len(results['checks']) - len(failed)}/{len(results['checks'])} passed")
     for check in failed:
