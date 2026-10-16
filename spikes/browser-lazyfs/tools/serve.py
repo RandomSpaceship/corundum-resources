@@ -4,18 +4,26 @@ Serves the page (--web), the test documents (--testdocs) and the built site
 (--site: engine, index, TeX trees). It sends:
   - COOP/COEP, so the page is cross-origin isolated and Chromium allows
     performance.measureUserAgentSpecificMemory();
-  - Cache-Control: no-store (unless --cache), so every worker starts cold;
+  - Cache-Control: no-store, so every worker starts cold. With --cache, the
+    engine and TeX files (the site) may be cached for an hour; the page and
+    the test documents are never cached, so a reload always gets the
+    current page;
   - no compression and no Range support, like a plain file server.
 
 Every request is counted; GET /api/requests returns the counts (cross-check
 for the worker's own XHR log) and ?reset=1 clears them. POST /api/results
 saves a results JSON into --results; with --exit-after-results the server
 then exits, which is how tools/run_browser.py knows a run finished.
+
+GET /run/NAME[/CONFIGS] redirects to the page with the suite set to run and
+report as browser NAME, for short URLs on a phone: /run/pixel runs the hybrid
+suite, /run/pixel/formats the formats suite.
 """
 
 import argparse
 import json
 import os
+import re
 import socket
 import sys
 import threading
@@ -26,6 +34,9 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 SITE_PREFIXES = ("busytex/", "index/", "bundles/", "texlive/")
+SUITES = ("quick", "all", "formats", "hybrid", "reset")
+# Browser names go into result file names, so allow only these characters.
+SAFE_NAME = re.compile(r"[A-Za-z0-9_-]{1,40}")
 TYPES = {
     ".html": "text/html; charset=utf-8",
     ".js": "text/javascript",
@@ -60,7 +71,8 @@ def make_handler(args, stats, done):
             self.send_header("Cross-Origin-Opener-Policy", "same-origin")
             self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
             self.send_header("Cross-Origin-Resource-Policy", "same-origin")
-            self.send_header("Cache-Control", "max-age=3600" if args.cache else "no-store")
+            cacheable = args.cache and urlparse(self.path).path.lstrip("/").startswith(SITE_PREFIXES)
+            self.send_header("Cache-Control", "max-age=3600" if cacheable else "no-store")
             super().end_headers()
 
         def count(self):
@@ -79,15 +91,32 @@ def make_handler(args, stats, done):
                     if "reset" in parse_qs(url.query):
                         stats["requests"].clear()
                 return self.reply(200, body, "application/json")
+            if url.path.startswith("/run/"):
+                return self.redirect_to_suite(url.path[len("/run/"):].strip("/").split("/"))
             self.count()
             super().do_GET()
+
+        def redirect_to_suite(self, parts):
+            name, suite = parts[0], (parts[1] if len(parts) > 1 else "hybrid")
+            if not SAFE_NAME.fullmatch(name) or suite not in SUITES or len(parts) > 2:
+                return self.reply(400, f"use /run/NAME or /run/NAME/SUITE, with SUITE one of {', '.join(SUITES)}\n".encode(),
+                                  "text/plain; charset=utf-8")
+            if suite == "hybrid" and not args.cache:
+                return self.reply(400, b"the hybrid suite needs HTTP caching: restart the server with --cache\n",
+                                  "text/plain; charset=utf-8")
+            location = f"/?suite=1&report=1&browser={name}&configs={suite}" + ("&cache=1" if args.cache else "")
+            self.send_response(302)
+            self.send_header("Location", location)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
 
         def do_POST(self):
             if urlparse(self.path).path != "/api/results":
                 return self.reply(404, b"not found", "text/plain")
             body = self.rfile.read(int(self.headers["Content-Length"]))
             results = json.loads(body)
-            name = f"{time.strftime('%Y%m%d-%H%M%S')}-{results.get('meta', {}).get('browser', 'browser')}.json"
+            browser = str(results.get("meta", {}).get("browser", "browser"))
+            name = f"{time.strftime('%Y%m%d-%H%M%S')}-{browser if SAFE_NAME.fullmatch(browser) else 'browser'}.json"
             output_path = Path(args.results) / name
             output_path.parent.mkdir(parents=True, exist_ok=True)
             output_path.write_text(json.dumps(results, indent=1))

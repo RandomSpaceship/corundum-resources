@@ -116,6 +116,18 @@ The `run_browser.py` options:
 
 Results go to `results/` by default, or `--results DIR`.
 
+To test on a phone, start the server on all interfaces, with caching for the
+hybrid suite, and open the short URL on the phone:
+
+```sh
+nix run .#browser-lazyfs -- --host 0.0.0.0 --cache
+# on the phone: http://<address>:8040/run/<phone-name>         (hybrid suite)
+#               http://<address>:8040/run/<phone-name>/formats (another suite)
+```
+
+The results go to `results/`, named after the phone. The page and test
+documents are never cached, so a reload always gets the current page.
+
 For page development, serve the working tree's page against the built site:
 
 ```sh

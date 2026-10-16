@@ -147,7 +147,10 @@ let
     name = "serve-browser-lazyfs";
     runtimeInputs = [ python3 ];
     text = ''
-      exec python3 ${./.}/tools/serve.py --site ${site} "$@"
+      # Results go to the spike's results/ when run from the repo root, else ./results.
+      results=results
+      if [ -d spikes/browser-lazyfs/results ]; then results=spikes/browser-lazyfs/results; fi
+      exec python3 ${./.}/tools/serve.py --site ${site} --results "$results" "$@"
     '';
   };
   # Screen TikZ libraries and packages for changes to documents that do not
