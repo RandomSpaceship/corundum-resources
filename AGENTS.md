@@ -17,7 +17,8 @@ Work happens in phases (below). **Phase 1, the browser test, comes first.** Don'
 - The quartz app itself is developed on Windows. Don't assume access to it from here except through published artifacts.
 - `flake.nix` follows `nixos-26.05`; `flake.lock` pins the same revision as the dev machine, so the TeX Live trees are already in the local store. After a system update, run `nix flake update` here too. Avoid `nixpkgs-unstable` (large downloads) unless an up-to-date program is critical, and ask first.
 - Browser tests use the pinned nixpkgs Chromium. Firefox is the dev machine's install (from unstable, not pinned by this flake); the maintainer accepted that.
-- Scratch work (downloads, experiments, throwaway scripts) goes in the git-ignored `.scratch/`. Stage new files with `git add` so the flake can see them, but don't commit: the maintainer reviews and commits.
+- Scratch work (downloads, experiments, throwaway scripts) goes in the git-ignored `.scratch/`. Stage new files with `git add` so that the flake can see them.
+- Commit at the end of each stage of work, one commit for each stage where that is easy. Start every commit subject and PR title with `[AI] `, and start every GitHub comment with 🤖 (the `ai-contribution-tags` skill, adapted from Actual's rules). Write a body that tells what changed, why, and the results. Do not push: the maintainer pushes.
 - Common commands: `nix flake check` (tests), `nix run .#browser-lazyfs` (serve the spike page), `nix run .#browser-lazyfs-test` (headless browser suite), `nix develop`.
 
 ## Principles
