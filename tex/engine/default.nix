@@ -29,13 +29,23 @@
   bison,
   emscripten,
   nodejs,
+  # The TeX Live source release to build from. BusyTeX pins 2023.0; 2026.1
+  # builds with the same overrides and passes all tests (pdfTeX 1.40.29).
+  texliveSource ? "2026.1",
 }:
 let
-  # The versions BusyTeX's Makefile pins (URL_texlive, URL_expat, URL_fontconfig).
+  texliveHashes = {
+    # BusyTeX's pin (URL_texlive).
+    "2023.0" = "sha256-sU7Ixoc64E13zR3iObZg4w89bw6XRJruZ+MwDqSiWf0=";
+    "2026.1" = "sha256-HAyiOl+sjOAyPbEBcgxTnzJW3fnMDTDGqC85HP2k/gE=";
+  };
+
+  # The versions BusyTeX's Makefile pins (URL_texlive, URL_expat, URL_fontconfig),
+  # except that texliveSource can choose a newer TeX Live release.
   sources = {
     texlive = fetchurl {
-      url = "https://github.com/TeX-Live/texlive-source/archive/refs/heads/tags/texlive-2023.0.tar.gz";
-      hash = "sha256-sU7Ixoc64E13zR3iObZg4w89bw6XRJruZ+MwDqSiWf0=";
+      url = "https://github.com/TeX-Live/texlive-source/archive/refs/heads/tags/texlive-${texliveSource}.tar.gz";
+      hash = texliveHashes.${texliveSource};
     };
     expat = fetchurl {
       url = "https://github.com/libexpat/libexpat/releases/download/R_2_5_0/expat-2.5.0.tar.gz";
@@ -98,7 +108,7 @@ let
 
   native-tools = stdenv.mkDerivation {
     pname = "busytex-native-tools";
-    version = "2023.0";
+    version = texliveSource;
     dontUnpack = true;
     nativeBuildInputs = buildTools;
     buildPhase = ''
@@ -161,7 +171,7 @@ let
 
   wasm = stdenv.mkDerivation {
     pname = "busytex-pdftex-wasm";
-    version = "2023.0";
+    version = texliveSource;
     dontUnpack = true;
     # configure runs its test programs, compiled to JavaScript, with Node.
     nativeBuildInputs = buildTools ++ [

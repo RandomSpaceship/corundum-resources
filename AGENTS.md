@@ -19,7 +19,7 @@ Work happens in phases (below). **Phase 1, the browser test, comes first.** Don'
 - Browser tests use the pinned nixpkgs Chromium. Firefox is the dev machine's install (from unstable, not pinned by this flake); the maintainer accepted that.
 - Scratch work (downloads, experiments, throwaway scripts) goes in the git-ignored `.scratch/`. Stage new files with `git add` so that the flake can see them.
 - Commit at the end of each stage of work, one commit for each stage where that is easy. Start every commit subject and PR title with `[AI] `, and start every GitHub comment with 🤖 (the `ai-contribution-tags` skill, adapted from Actual's rules). Write a body that tells what changed, why, and the results. Do not push: the maintainer pushes.
-- Common commands: `nix flake check` (tests), `nix run .#browser-lazyfs` (serve the spike page), `nix run .#browser-lazyfs-test` (headless browser suite), `nix develop`.
+- Common commands: `nix flake check` (tests), `nix build .#engine` (the phase 2 engine), `nix run .#browser-lazyfs` / `.#browser-lazyfs-custom` (serve the spike page with the published / our engine), `nix run .#browser-lazyfs-test` / `.#browser-lazyfs-test-custom` (headless browser suite), `nix develop`.
 
 ## Principles
 
@@ -122,6 +122,10 @@ What has been settled, with the evidence in `docs/findings.md`:
 - **Resident memory:** the engine process uses about 350–500 MB with the dirty-block heap reset. BusyTeX's full reset makes all 512 MB resident and adds about 440 MB. Engine start (about 700 ms: lazy-file registration, heap check, wasm start) is now the largest fixed cost.
 - Test documents: three of the maintainer's real diagrams (`spikes/browser-lazyfs/testdocs/`). `fm-plots` had blank lines inside `\begin{axis}[…]` options, which pdfLaTeX rejects; check whether the Obsidian plugin strips blank lines (matters for compatibility).
 
+### Phase 2 status: complete (2026-10-17)
+
+`tex/engine/default.nix` builds a pdfTeX-only engine with Nix: BusyTeX unforked (flake input), TeX Live 2026.1 source (pdfTeX 1.40.29), nixpkgs Emscripten 5.0.6, no patches, only `make` overrides (each one is listed with its reason in `docs/findings.md`, phase 2). `busytex.wasm` is 1.4 MB (503 KB gzipped) instead of 30 MB. Memory starts at 64 MB and grows; no assertions. All tests pass, and every test document renders pixel-identically to the published build. The spike's `-custom` outputs use this engine. Next: phase 3.
+
 ## Later phases (outline; refine after phase 1)
 
 2. **Custom BusyTeX build in Nix:** a flake output that builds BusyTeX from a pinned upstream commit (a non-flake flake input, `flake = false`, locked in `flake.lock`; the sources that BusyTeX's Makefile downloads become pinned fetches in Nix) with overrides: pdfTeX only, a smaller initial memory with `-sALLOW_MEMORY_GROWTH=1`, no assertions, current TeX Live. Verify it links with only `make` variable overrides. Record the size against the published build. From phase 1: also export the allocator's break pointer (e.g. `emscripten_get_sbrk_ptr`), so the heap reset can zero exactly the used range, and keep `stackSave`/`stackRestore` exported.
@@ -151,9 +155,10 @@ Things phase 1 and the review of `obsidian-swiftlatex-render` raised for quartz 
 - `README.md`: overview, layout and commands for humans.
 - `spikes/`: throwaway experiments. Their results go in `docs/findings.md`, not just in code.
   - `spikes/browser-lazyfs/`: phase 1. Its `README.md` explains the architecture; `default.nix` lists its Nix outputs. `web/engine.js` (engine wrapper, shared by the worker and Node tests), `web/worker.js`, `web/main.js` (measurement suite), `tools/` (index builder, server, headless runner), `tests/` (Node tests, run by `nix flake check`), `testdocs/`, `results/` (raw JSON behind the findings).
+- `tex/engine/`: the pdfTeX-only BusyTeX build (phase 2): `sources`, `native-tools`, `wasm`.
 - `docs/findings.md`: measurements and conclusions, dated, with versions and conditions.
 - `.scratch/`: git-ignored scratch space.
-- Planned: `tex/` (engine, bundle and format builds, phases 2–5) and `js/` (the wrapper library, phase 6).
+- Planned: more of `tex/` (bundle and format builds, phases 3–5) and `js/` (the wrapper library, phase 6).
 
 ## Related repo: quartz
 

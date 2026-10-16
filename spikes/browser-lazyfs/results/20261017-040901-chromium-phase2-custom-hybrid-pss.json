@@ -1,0 +1,2133 @@
+{
+ "meta": {
+  "browser": "chromium",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+  "date": "2026-10-16T18:08:30.519Z",
+  "crossOriginIsolated": true,
+  "httpCache": true,
+  "hardwareConcurrency": 16,
+  "deviceMemory": 16,
+  "configs": "hybrid"
+ },
+ "configs": [],
+ "checks": [
+  {
+   "config": "hybrid",
+   "what": "read minimal: compiles",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "config": "hybrid",
+   "what": "read minimal: all compiles give byte-identical PDFs",
+   "pass": true
+  },
+  {
+   "config": "hybrid",
+   "what": "read minimal: warm compiles make no requests",
+   "pass": true
+  },
+  {
+   "config": "hybrid",
+   "what": "read minimal: the HTTP-cached worker reads the same files",
+   "pass": true,
+   "detail": {
+    "cold": 0,
+    "cached": 0
+   }
+  },
+  {
+   "config": "hybrid",
+   "what": "read control-loop: compiles",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "config": "hybrid",
+   "what": "read control-loop: all compiles give byte-identical PDFs",
+   "pass": true
+  },
+  {
+   "config": "hybrid",
+   "what": "read control-loop: warm compiles make no requests",
+   "pass": true
+  },
+  {
+   "config": "hybrid",
+   "what": "read control-loop: the HTTP-cached worker reads the same files",
+   "pass": true,
+   "detail": {
+    "cold": 0,
+    "cached": 0
+   }
+  },
+  {
+   "config": "hybrid",
+   "what": "read motor-circuit: compiles",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "config": "hybrid",
+   "what": "read motor-circuit: all compiles give byte-identical PDFs",
+   "pass": true
+  },
+  {
+   "config": "hybrid",
+   "what": "read motor-circuit: warm compiles make no requests",
+   "pass": true
+  },
+  {
+   "config": "hybrid",
+   "what": "read motor-circuit: the HTTP-cached worker reads the same files",
+   "pass": true,
+   "detail": {
+    "cold": 17,
+    "cached": 17
+   }
+  },
+  {
+   "config": "hybrid",
+   "what": "read fm-plots: compiles",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "config": "hybrid",
+   "what": "read fm-plots: all compiles give byte-identical PDFs",
+   "pass": true
+  },
+  {
+   "config": "hybrid",
+   "what": "read fm-plots: warm compiles make no requests",
+   "pass": true
+  },
+  {
+   "config": "hybrid",
+   "what": "read fm-plots: the HTTP-cached worker reads the same files",
+   "pass": true,
+   "detail": {
+    "cold": 33,
+    "cached": 33
+   }
+  },
+  {
+   "config": "hybrid",
+   "what": "full minimal: compiles",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "config": "hybrid",
+   "what": "full minimal: all compiles give byte-identical PDFs",
+   "pass": true
+  },
+  {
+   "config": "hybrid",
+   "what": "full minimal: warm compiles make no requests",
+   "pass": true
+  },
+  {
+   "config": "hybrid",
+   "what": "full minimal: the HTTP-cached worker reads the same files",
+   "pass": true,
+   "detail": {
+    "cold": 0,
+    "cached": 0
+   }
+  },
+  {
+   "config": "hybrid",
+   "what": "full control-loop: compiles",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "config": "hybrid",
+   "what": "full control-loop: all compiles give byte-identical PDFs",
+   "pass": true
+  },
+  {
+   "config": "hybrid",
+   "what": "full control-loop: warm compiles make no requests",
+   "pass": true
+  },
+  {
+   "config": "hybrid",
+   "what": "full control-loop: the HTTP-cached worker reads the same files",
+   "pass": true,
+   "detail": {
+    "cold": 0,
+    "cached": 0
+   }
+  },
+  {
+   "config": "hybrid",
+   "what": "full motor-circuit: compiles",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "config": "hybrid",
+   "what": "full motor-circuit: all compiles give byte-identical PDFs",
+   "pass": true
+  },
+  {
+   "config": "hybrid",
+   "what": "full motor-circuit: warm compiles make no requests",
+   "pass": true
+  },
+  {
+   "config": "hybrid",
+   "what": "full motor-circuit: the HTTP-cached worker reads the same files",
+   "pass": true,
+   "detail": {
+    "cold": 17,
+    "cached": 17
+   }
+  },
+  {
+   "config": "hybrid",
+   "what": "full fm-plots: compiles",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "config": "hybrid",
+   "what": "full fm-plots: all compiles give byte-identical PDFs",
+   "pass": true
+  },
+  {
+   "config": "hybrid",
+   "what": "full fm-plots: warm compiles make no requests",
+   "pass": true
+  },
+  {
+   "config": "hybrid",
+   "what": "full fm-plots: the HTTP-cached worker reads the same files",
+   "pass": true,
+   "detail": {
+    "cold": 33,
+    "cached": 33
+   }
+  }
+ ],
+ "marks": [
+  [
+   1792174110523,
+   "start hybrid read minimal cold"
+  ],
+  [
+   1792174111638,
+   "end hybrid read minimal cold"
+  ],
+  [
+   1792174111638,
+   "start hybrid read minimal httpCached"
+  ],
+  [
+   1792174112268,
+   "end hybrid read minimal httpCached"
+  ],
+  [
+   1792174112269,
+   "start hybrid read control-loop cold"
+  ],
+  [
+   1792174113338,
+   "end hybrid read control-loop cold"
+  ],
+  [
+   1792174113338,
+   "start hybrid read control-loop httpCached"
+  ],
+  [
+   1792174113983,
+   "end hybrid read control-loop httpCached"
+  ],
+  [
+   1792174113985,
+   "start hybrid read motor-circuit cold"
+  ],
+  [
+   1792174116522,
+   "end hybrid read motor-circuit cold"
+  ],
+  [
+   1792174116522,
+   "start hybrid read motor-circuit httpCached"
+  ],
+  [
+   1792174117722,
+   "end hybrid read motor-circuit httpCached"
+  ],
+  [
+   1792174117725,
+   "start hybrid read fm-plots cold"
+  ],
+  [
+   1792174122951,
+   "end hybrid read fm-plots cold"
+  ],
+  [
+   1792174122951,
+   "start hybrid read fm-plots httpCached"
+  ],
+  [
+   1792174125278,
+   "end hybrid read fm-plots httpCached"
+  ],
+  [
+   1792174125281,
+   "start hybrid full minimal cold"
+  ],
+  [
+   1792174126496,
+   "end hybrid full minimal cold"
+  ],
+  [
+   1792174126496,
+   "start hybrid full minimal httpCached"
+  ],
+  [
+   1792174127400,
+   "end hybrid full minimal httpCached"
+  ],
+  [
+   1792174127400,
+   "start hybrid full control-loop cold"
+  ],
+  [
+   1792174128762,
+   "end hybrid full control-loop cold"
+  ],
+  [
+   1792174128762,
+   "start hybrid full control-loop httpCached"
+  ],
+  [
+   1792174129643,
+   "end hybrid full control-loop httpCached"
+  ],
+  [
+   1792174129644,
+   "start hybrid full motor-circuit cold"
+  ],
+  [
+   1792174132555,
+   "end hybrid full motor-circuit cold"
+  ],
+  [
+   1792174132555,
+   "start hybrid full motor-circuit httpCached"
+  ],
+  [
+   1792174134021,
+   "end hybrid full motor-circuit httpCached"
+  ],
+  [
+   1792174134023,
+   "start hybrid full fm-plots cold"
+  ],
+  [
+   1792174139244,
+   "end hybrid full fm-plots cold"
+  ],
+  [
+   1792174139244,
+   "start hybrid full fm-plots httpCached"
+  ],
+  [
+   1792174141420,
+   "end hybrid full fm-plots httpCached"
+  ]
+ ],
+ "hybrid": {
+  "config": {
+   "variant": "B",
+   "lsR": true,
+   "resetMode": "dirty"
+  },
+  "results": {
+   "read": {
+    "minimal": {
+     "cold": {
+      "init": {
+       "bundleFetch": {
+        "ms": 56.05500000715256,
+        "bytes": 10352514
+       },
+       "preload": {
+        "ms": 7.370000004768372,
+        "files": 81,
+        "bytes": 10352514
+       },
+       "registration": {
+        "ms": 545.1999999880791,
+        "files": 32996,
+        "dirs": 4053,
+        "bytes": 658796581
+       },
+       "instantiateMs": 17.184999972581863,
+       "heapCheckMs": 0.5300000011920929,
+       "totalMs": 664.5349999964237
+      },
+      "run": {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 166.59000000357628,
+       "resetMs": 28.594999998807907,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 9389
+      },
+      "toPdfMs": 831.125
+     },
+     "warm": [
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 116.26500001549721,
+       "resetMs": 7.174999982118607,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 9389
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 107.62000000476837,
+       "resetMs": 7.104999989271164,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 9389
+      }
+     ],
+     "httpCached": {
+      "init": {
+       "bundleFetch": {
+        "ms": 23.269999980926514,
+        "bytes": 10352514
+       },
+       "preload": {
+        "ms": 5.930000007152557,
+        "files": 81,
+        "bytes": 10352514
+       },
+       "registration": {
+        "ms": 351.044999986887,
+        "files": 32996,
+        "dirs": 4053,
+        "bytes": 658796581
+       },
+       "instantiateMs": 10.23999997973442,
+       "heapCheckMs": 0.48000001907348633,
+       "totalMs": 414.30500000715256
+      },
+      "run": {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 174.04499998688698,
+       "resetMs": 30.725000023841858,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 9389
+      },
+      "toPdfMs": 588.3499999940395
+     },
+     "lazyFilesRead": []
+    },
+    "control-loop": {
+     "cold": {
+      "init": {
+       "bundleFetch": {
+        "ms": 33.21500000357628,
+        "bytes": 10352514
+       },
+       "preload": {
+        "ms": 5.694999992847443,
+        "files": 81,
+        "bytes": 10352514
+       },
+       "registration": {
+        "ms": 368.169999986887,
+        "files": 32996,
+        "dirs": 4053,
+        "bytes": 658796581
+       },
+       "instantiateMs": 12.319999992847443,
+       "heapCheckMs": 0.48000001907348633,
+       "totalMs": 442.6449999809265
+      },
+      "run": {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 238.1449999809265,
+       "resetMs": 33.889999985694885,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 28041
+      },
+      "toPdfMs": 680.789999961853
+     },
+     "warm": [
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 144.1550000011921,
+       "resetMs": 6.950000017881393,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 28041
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 158.96000000834465,
+       "resetMs": 14.78999999165535,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 28041
+      }
+     ],
+     "httpCached": {
+      "init": {
+       "bundleFetch": {
+        "ms": 23.304999977350235,
+        "bytes": 10352514
+       },
+       "preload": {
+        "ms": 5.604999989271164,
+        "files": 81,
+        "bytes": 10352514
+       },
+       "registration": {
+        "ms": 339.8949999809265,
+        "files": 32996,
+        "dirs": 4053,
+        "bytes": 658796581
+       },
+       "instantiateMs": 10.61999997496605,
+       "heapCheckMs": 0.48500001430511475,
+       "totalMs": 402.55000001192093
+      },
+      "run": {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 199.90999999642372,
+       "resetMs": 30.285000026226044,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 28041
+      },
+      "toPdfMs": 602.4600000083447
+     },
+     "lazyFilesRead": []
+    },
+    "motor-circuit": {
+     "cold": {
+      "init": {
+       "bundleFetch": {
+        "ms": 30.62999999523163,
+        "bytes": 10352514
+       },
+       "preload": {
+        "ms": 5.444999992847443,
+        "files": 81,
+        "bytes": 10352514
+       },
+       "registration": {
+        "ms": 376.9200000166893,
+        "files": 32996,
+        "dirs": 4053,
+        "bytes": 658796581
+       },
+       "instantiateMs": 10.790000021457672,
+       "heapCheckMs": 0.47999998927116394,
+       "totalMs": 458.13499999046326
+      },
+      "run": {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 693.9549999833107,
+       "resetMs": 27.71500000357628,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 17,
+       "bytesLoaded": 1660209,
+       "requests": {
+        "count": 17,
+        "head": 0,
+        "get": 17,
+        "bytes": 1660209,
+        "ms": 31.65499997138977
+       },
+       "pdfBytes": 54176
+      },
+      "toPdfMs": 1152.089999973774
+     },
+     "warm": [
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 704.419999986887,
+       "resetMs": 10.025000005960464,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 54176
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 621.7450000047684,
+       "resetMs": 8.590000003576279,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 54176
+      }
+     ],
+     "httpCached": {
+      "init": {
+       "bundleFetch": {
+        "ms": 31.854999989271164,
+        "bytes": 10352514
+       },
+       "preload": {
+        "ms": 5.870000004768372,
+        "files": 81,
+        "bytes": 10352514
+       },
+       "registration": {
+        "ms": 356.03999999165535,
+        "files": 32996,
+        "dirs": 4053,
+        "bytes": 658796581
+       },
+       "instantiateMs": 10.58500000834465,
+       "heapCheckMs": 0.5,
+       "totalMs": 425.46000000834465
+      },
+      "run": {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 732.7700000107288,
+       "resetMs": 26.649999976158142,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 17,
+       "bytesLoaded": 1660209,
+       "requests": {
+        "count": 17,
+        "head": 0,
+        "get": 17,
+        "bytes": 1660209,
+        "ms": 26.680000007152557
+       },
+       "pdfBytes": 54176
+      },
+      "toPdfMs": 1158.2300000190735
+     },
+     "lazyFilesRead": [
+      "/texlive/texmf-dist/tex/latex/siunitx/siunitx.sty",
+      "/texlive/texmf-dist/tex/latex/translations/translations.sty",
+      "/texlive/texmf-dist/tex/latex/circuitikz/circuitikz.sty",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcirc.defines.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircutils.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircpath.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircshapes.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircmonopoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircbipoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcirctripoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircquadpoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircmultipoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcirclabel.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircvoltage.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcirccurrent.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircflow.tex",
+      "/texlive/texmf-dist/tex/latex/translations/translations-basic-dictionary-english.trsl"
+     ]
+    },
+    "fm-plots": {
+     "cold": {
+      "init": {
+       "bundleFetch": {
+        "ms": 31.780000001192093,
+        "bytes": 10352514
+       },
+       "preload": {
+        "ms": 5.969999998807907,
+        "files": 81,
+        "bytes": 10352514
+       },
+       "registration": {
+        "ms": 365.955000013113,
+        "files": 32996,
+        "dirs": 4053,
+        "bytes": 658796581
+       },
+       "instantiateMs": 16.305000007152557,
+       "heapCheckMs": 0.5800000131130219,
+       "totalMs": 449.0300000011921
+      },
+      "run": {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 1465.0100000202656,
+       "resetMs": 26.975000023841858,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 33,
+       "bytesLoaded": 1876365,
+       "requests": {
+        "count": 33,
+        "head": 0,
+        "get": 33,
+        "bytes": 1876365,
+        "ms": 50.14499995112419
+       },
+       "pdfBytes": 37904
+      },
+      "toPdfMs": 1914.0400000214577
+     },
+     "warm": [
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 1579.050000011921,
+       "resetMs": 13.530000001192093,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 37904
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 1667.2150000035763,
+       "resetMs": 11.129999995231628,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 37904
+      }
+     ],
+     "httpCached": {
+      "init": {
+       "bundleFetch": {
+        "ms": 37.125,
+        "bytes": 10352514
+       },
+       "preload": {
+        "ms": 7.194999992847443,
+        "files": 81,
+        "bytes": 10352514
+       },
+       "registration": {
+        "ms": 501.56999999284744,
+        "files": 32996,
+        "dirs": 4053,
+        "bytes": 658796581
+       },
+       "instantiateMs": 13.805000007152557,
+       "heapCheckMs": 0.7400000095367432,
+       "totalMs": 593.3049999773502
+      },
+      "run": {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 1684.0150000154972,
+       "resetMs": 29.724999994039536,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 33,
+       "bytesLoaded": 1876365,
+       "requests": {
+        "count": 33,
+        "head": 0,
+        "get": 33,
+        "bytes": 1876365,
+        "ms": 65.22000008821487
+       },
+       "pdfBytes": 37904
+      },
+      "toPdfMs": 2277.3199999928474
+     },
+     "lazyFilesRead": [
+      "/texlive/texmf-dist/tex/latex/pgfplots/pgfplots.sty",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.revision.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotscore.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/sys/pgfplotssysgeneric.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/libs/pgfplotslibrary.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/oldpgfcompatib/pgfplotsoldpgfsupp_loader.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/oldpgfcompatib/pgfplotsoldpgfsupp_pgfutil-common-lists.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotsutil.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsliststructure.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsliststructureext.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsarray.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsmatrix.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/numtable/pgfplotstableshared.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsdeque.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotsbinary.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotsbinary.data.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotsutil.verb.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/libs/pgflibrarypgfplots.surfshading.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/sys/pgflibrarypgfplots.surfshading.pgfsys-pdftex.def",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotscolormap.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotscolor.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsstackedplots.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsplothandlers.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsmeshplothandler.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsmeshplotimage.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.scaling.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotscoordprocessing.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.errorbars.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.markers.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsticks.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.paths.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/libs/tikzlibrarypgfplots.contourlua.code.tex"
+     ]
+    }
+   },
+   "full": {
+    "minimal": {
+     "cold": {
+      "init": {
+       "bundleFetch": {
+        "ms": 295.3449999988079,
+        "bytes": 95271586
+       },
+       "preload": {
+        "ms": 86.62999999523163,
+        "files": 6079,
+        "bytes": 95271586
+       },
+       "registration": {
+        "ms": 312.0750000178814,
+        "files": 26998,
+        "dirs": 3451,
+        "bytes": 573877509
+       },
+       "instantiateMs": 14.754999995231628,
+       "heapCheckMs": 0.5300000011920929,
+       "totalMs": 734.4900000095367
+      },
+      "run": {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 181.69999998807907,
+       "resetMs": 36.81999999284744,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 9389
+      },
+      "toPdfMs": 916.1899999976158
+     },
+     "warm": [
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 118.95500001311302,
+       "resetMs": 9.245000004768372,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 9389
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 108.39500001072884,
+       "resetMs": 9.25,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 9389
+      }
+     ],
+     "httpCached": {
+      "init": {
+       "bundleFetch": {
+        "ms": 196.35499998927116,
+        "bytes": 95271586
+       },
+       "preload": {
+        "ms": 86.98999997973442,
+        "files": 6079,
+        "bytes": 95271586
+       },
+       "registration": {
+        "ms": 304.4099999964237,
+        "files": 26998,
+        "dirs": 3451,
+        "bytes": 573877509
+       },
+       "instantiateMs": 12.48999997973442,
+       "heapCheckMs": 0.5250000059604645,
+       "totalMs": 624.2249999940395
+      },
+      "run": {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 220.0300000011921,
+       "resetMs": 35.90500000119209,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 9389
+      },
+      "toPdfMs": 844.2549999952316
+     },
+     "lazyFilesRead": []
+    },
+    "control-loop": {
+     "cold": {
+      "init": {
+       "bundleFetch": {
+        "ms": 307.06999999284744,
+        "bytes": 95271586
+       },
+       "preload": {
+        "ms": 93.33500000834465,
+        "files": 6079,
+        "bytes": 95271586
+       },
+       "registration": {
+        "ms": 325.2849999964237,
+        "files": 26998,
+        "dirs": 3451,
+        "bytes": 573877509
+       },
+       "instantiateMs": 18.21500000357628,
+       "heapCheckMs": 0.5600000023841858,
+       "totalMs": 772.8199999928474
+      },
+      "run": {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 217.90999999642372,
+       "resetMs": 29.855000019073486,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 28041
+      },
+      "toPdfMs": 990.7299999892712
+     },
+     "warm": [
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 146.87000000476837,
+       "resetMs": 9.355000019073486,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 28041
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 149.31999999284744,
+       "resetMs": 8.299999982118607,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 28041
+      }
+     ],
+     "httpCached": {
+      "init": {
+       "bundleFetch": {
+        "ms": 194.17500001192093,
+        "bytes": 95271586
+       },
+       "preload": {
+        "ms": 85.79499998688698,
+        "files": 6079,
+        "bytes": 95271586
+       },
+       "registration": {
+        "ms": 284.59999999403954,
+        "files": 26998,
+        "dirs": 3451,
+        "bytes": 573877509
+       },
+       "instantiateMs": 12.925000011920929,
+       "heapCheckMs": 0.625,
+       "totalMs": 600.9799999892712
+      },
+      "run": {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 222.42500001192093,
+       "resetMs": 31.485000014305115,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 28041
+      },
+      "toPdfMs": 823.4050000011921
+     },
+     "lazyFilesRead": []
+    },
+    "motor-circuit": {
+     "cold": {
+      "init": {
+       "bundleFetch": {
+        "ms": 273.75,
+        "bytes": 95271586
+       },
+       "preload": {
+        "ms": 90.45999997854233,
+        "files": 6079,
+        "bytes": 95271586
+       },
+       "registration": {
+        "ms": 313.375,
+        "files": 26998,
+        "dirs": 3451,
+        "bytes": 573877509
+       },
+       "instantiateMs": 13.5,
+       "heapCheckMs": 0.625,
+       "totalMs": 715.455000013113
+      },
+      "run": {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 802.0149999856949,
+       "resetMs": 31.44999998807907,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 17,
+       "bytesLoaded": 1660209,
+       "requests": {
+        "count": 17,
+        "head": 0,
+        "get": 17,
+        "bytes": 1660209,
+        "ms": 36.10999998450279
+       },
+       "pdfBytes": 54176
+      },
+      "toPdfMs": 1517.469999998808
+     },
+     "warm": [
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 663.0949999988079,
+       "resetMs": 9.925000011920929,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 54176
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 658.6850000023842,
+       "resetMs": 9.865000009536743,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 54176
+      }
+     ],
+     "httpCached": {
+      "init": {
+       "bundleFetch": {
+        "ms": 194.2650000154972,
+        "bytes": 95271586
+       },
+       "preload": {
+        "ms": 89.96000000834465,
+        "files": 6079,
+        "bytes": 95271586
+       },
+       "registration": {
+        "ms": 292.8649999797344,
+        "files": 26998,
+        "dirs": 3451,
+        "bytes": 573877509
+       },
+       "instantiateMs": 13.389999985694885,
+       "heapCheckMs": 0.48500001430511475,
+       "totalMs": 620.8499999940395
+      },
+      "run": {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 793.7599999904633,
+       "resetMs": 26.975000023841858,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 17,
+       "bytesLoaded": 1660209,
+       "requests": {
+        "count": 17,
+        "head": 0,
+        "get": 17,
+        "bytes": 1660209,
+        "ms": 29.905000030994415
+       },
+       "pdfBytes": 54176
+      },
+      "toPdfMs": 1414.6099999845028
+     },
+     "lazyFilesRead": [
+      "/texlive/texmf-dist/tex/latex/siunitx/siunitx.sty",
+      "/texlive/texmf-dist/tex/latex/translations/translations.sty",
+      "/texlive/texmf-dist/tex/latex/circuitikz/circuitikz.sty",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcirc.defines.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircutils.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircpath.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircshapes.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircmonopoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircbipoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcirctripoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircquadpoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircmultipoles.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcirclabel.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircvoltage.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcirccurrent.tex",
+      "/texlive/texmf-dist/tex/generic/circuitikz/pgfcircflow.tex",
+      "/texlive/texmf-dist/tex/latex/translations/translations-basic-dictionary-english.trsl"
+     ]
+    },
+    "fm-plots": {
+     "cold": {
+      "init": {
+       "bundleFetch": {
+        "ms": 278.9050000011921,
+        "bytes": 95271586
+       },
+       "preload": {
+        "ms": 93.35999998450279,
+        "files": 6079,
+        "bytes": 95271586
+       },
+       "registration": {
+        "ms": 305.27500000596046,
+        "files": 26998,
+        "dirs": 3451,
+        "bytes": 573877509
+       },
+       "instantiateMs": 13.4549999833107,
+       "heapCheckMs": 0.5250000059604645,
+       "totalMs": 722.5649999976158
+      },
+      "run": {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 1552.8499999940395,
+       "resetMs": 30.75499999523163,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 33,
+       "bytesLoaded": 1876365,
+       "requests": {
+        "count": 33,
+        "head": 0,
+        "get": 33,
+        "bytes": 1876365,
+        "ms": 60.92500001192093
+       },
+       "pdfBytes": 37904
+      },
+      "toPdfMs": 2275.4149999916553
+     },
+     "warm": [
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 1481.6649999916553,
+       "resetMs": 8.63500002026558,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 37904
+      },
+      {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 1393.955000013113,
+       "resetMs": 9.129999995231628,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 0,
+       "bytesLoaded": 0,
+       "requests": {
+        "count": 0,
+        "head": 0,
+        "get": 0,
+        "bytes": 0,
+        "ms": 0
+       },
+       "pdfBytes": 37904
+      }
+     ],
+     "httpCached": {
+      "init": {
+       "bundleFetch": {
+        "ms": 210.25499999523163,
+        "bytes": 95271586
+       },
+       "preload": {
+        "ms": 92.78999999165535,
+        "files": 6079,
+        "bytes": 95271586
+       },
+       "registration": {
+        "ms": 298.68000000715256,
+        "files": 26998,
+        "dirs": 3451,
+        "bytes": 573877509
+       },
+       "instantiateMs": 17.594999998807907,
+       "heapCheckMs": 0.48000001907348633,
+       "totalMs": 642.4950000047684
+      },
+      "run": {
+       "exitCode": 0,
+       "crashed": null,
+       "runMs": 1474.9899999797344,
+       "resetMs": 28.429999977350235,
+       "stackLeak": 464,
+       "leakedStreams": [
+        "/home/web_user/fmt/tikz-package.fmt42.fls"
+       ],
+       "filesLoaded": 33,
+       "bytesLoaded": 1876365,
+       "requests": {
+        "count": 33,
+        "head": 0,
+        "get": 33,
+        "bytes": 1876365,
+        "ms": 57.66000011563301
+       },
+       "pdfBytes": 37904
+      },
+      "toPdfMs": 2117.484999984503
+     },
+     "lazyFilesRead": [
+      "/texlive/texmf-dist/tex/latex/pgfplots/pgfplots.sty",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.revision.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotscore.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/sys/pgfplotssysgeneric.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/libs/pgfplotslibrary.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/oldpgfcompatib/pgfplotsoldpgfsupp_loader.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/oldpgfcompatib/pgfplotsoldpgfsupp_pgfutil-common-lists.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotsutil.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsliststructure.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsliststructureext.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsarray.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsmatrix.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/numtable/pgfplotstableshared.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsdeque.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotsbinary.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotsbinary.data.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotsutil.verb.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/libs/pgflibrarypgfplots.surfshading.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/sys/pgflibrarypgfplots.surfshading.pgfsys-pdftex.def",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotscolormap.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/util/pgfplotscolor.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsstackedplots.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsplothandlers.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsmeshplothandler.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsmeshplotimage.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.scaling.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotscoordprocessing.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.errorbars.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.markers.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplotsticks.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.paths.code.tex",
+      "/texlive/texmf-dist/tex/generic/pgfplots/libs/tikzlibrarypgfplots.contourlua.code.tex"
+     ]
+    }
+   }
+  }
+ },
+ "pss": {
+  "method": "sum of /proc/<pid>/smaps_rollup Pss over the browser process tree, every 50 ms",
+  "peakTotalKB": 768662,
+  "peakProcessKB": 376924,
+  "segments": {
+   "hybrid read minimal cold": {
+    "peakTotalKB": 683929,
+    "peakProcessKB": 274709
+   },
+   "hybrid read minimal httpCached": {
+    "peakTotalKB": 667592,
+    "peakProcessKB": 258425
+   },
+   "hybrid read control-loop cold": {
+    "peakTotalKB": 688734,
+    "peakProcessKB": 277962
+   },
+   "hybrid read control-loop httpCached": {
+    "peakTotalKB": 617110,
+    "peakProcessKB": 206234
+   },
+   "hybrid read motor-circuit cold": {
+    "peakTotalKB": 695724,
+    "peakProcessKB": 284422
+   },
+   "hybrid read motor-circuit httpCached": {
+    "peakTotalKB": 628050,
+    "peakProcessKB": 218666
+   },
+   "hybrid read fm-plots cold": {
+    "peakTotalKB": 695118,
+    "peakProcessKB": 286524
+   },
+   "hybrid read fm-plots httpCached": {
+    "peakTotalKB": 625855,
+    "peakProcessKB": 219978
+   },
+   "hybrid full minimal cold": {
+    "peakTotalKB": 758140,
+    "peakProcessKB": 367476
+   },
+   "hybrid full minimal httpCached": {
+    "peakTotalKB": 695424,
+    "peakProcessKB": 304756
+   },
+   "hybrid full control-loop cold": {
+    "peakTotalKB": 760388,
+    "peakProcessKB": 369636
+   },
+   "hybrid full control-loop httpCached": {
+    "peakTotalKB": 746620,
+    "peakProcessKB": 355848
+   },
+   "hybrid full motor-circuit cold": {
+    "peakTotalKB": 767192,
+    "peakProcessKB": 375088
+   },
+   "hybrid full motor-circuit httpCached": {
+    "peakTotalKB": 705680,
+    "peakProcessKB": 313588
+   },
+   "hybrid full fm-plots cold": {
+    "peakTotalKB": 768662,
+    "peakProcessKB": 376924
+   },
+   "hybrid full fm-plots httpCached": {
+    "peakTotalKB": 701760,
+    "peakProcessKB": 310356
+   }
+  },
+  "samples": [
+   [
+    1792174110090,
+    1444,
+    1444
+   ],
+   [
+    1792174110374,
+    303409,
+    143060
+   ],
+   [
+    1792174110731,
+    489793,
+    175458
+   ],
+   [
+    1792174111081,
+    545172,
+    179197
+   ],
+   [
+    1792174111377,
+    613337,
+    204085
+   ],
+   [
+    1792174111671,
+    570604,
+    180368
+   ],
+   [
+    1792174111968,
+    584508,
+    180368
+   ],
+   [
+    1792174112266,
+    667592,
+    258425
+   ],
+   [
+    1792174112562,
+    587027,
+    181089
+   ],
+   [
+    1792174112896,
+    614614,
+    203970
+   ],
+   [
+    1792174113199,
+    686506,
+    275698
+   ],
+   [
+    1792174113508,
+    589850,
+    181172
+   ],
+   [
+    1792174113801,
+    604650,
+    193774
+   ],
+   [
+    1792174114091,
+    591806,
+    181276
+   ],
+   [
+    1792174114404,
+    590442,
+    181276
+   ],
+   [
+    1792174114698,
+    619030,
+    207902
+   ],
+   [
+    1792174114986,
+    629246,
+    218126
+   ],
+   [
+    1792174115289,
+    695326,
+    284198
+   ],
+   [
+    1792174115595,
+    695138,
+    284234
+   ],
+   [
+    1792174115915,
+    690830,
+    280294
+   ],
+   [
+    1792174116205,
+    690614,
+    280234
+   ],
+   [
+    1792174116510,
+    689298,
+    280302
+   ],
+   [
+    1792174116812,
+    590058,
+    181182
+   ],
+   [
+    1792174117118,
+    616762,
+    207886
+   ],
+   [
+    1792174117427,
+    626926,
+    217562
+   ],
+   [
+    1792174117723,
+    683782,
+    274398
+   ],
+   [
+    1792174118026,
+    588966,
+    180388
+   ],
+   [
+    1792174118325,
+    616222,
+    207644
+   ],
+   [
+    1792174118629,
+    625478,
+    216884
+   ],
+   [
+    1792174118915,
+    625530,
+    216936
+   ],
+   [
+    1792174119212,
+    625706,
+    217112
+   ],
+   [
+    1792174119503,
+    625714,
+    217120
+   ],
+   [
+    1792174119793,
+    694826,
+    286232
+   ],
+   [
+    1792174120085,
+    694718,
+    286268
+   ],
+   [
+    1792174120384,
+    691752,
+    284419
+   ],
+   [
+    1792174120739,
+    690371,
+    283748
+   ],
+   [
+    1792174121138,
+    690371,
+    283748
+   ],
+   [
+    1792174121515,
+    686500,
+    279902
+   ],
+   [
+    1792174121876,
+    686567,
+    279944
+   ],
+   [
+    1792174122232,
+    686567,
+    279944
+   ],
+   [
+    1792174122583,
+    686567,
+    279944
+   ],
+   [
+    1792174122922,
+    686363,
+    279464
+   ],
+   [
+    1792174123279,
+    585275,
+    179118
+   ],
+   [
+    1792174123642,
+    601861,
+    195360
+   ],
+   [
+    1792174123998,
+    618123,
+    212272
+   ],
+   [
+    1792174124309,
+    619071,
+    213220
+   ],
+   [
+    1792174124617,
+    619103,
+    213252
+   ],
+   [
+    1792174124937,
+    619283,
+    213432
+   ],
+   [
+    1792174125261,
+    625855,
+    219978
+   ],
+   [
+    1792174125588,
+    707016,
+    316356
+   ],
+   [
+    1792174125905,
+    661268,
+    270604
+   ],
+   [
+    1792174126231,
+    713976,
+    323312
+   ],
+   [
+    1792174126549,
+    562956,
+    180347
+   ],
+   [
+    1792174126861,
+    662456,
+    271788
+   ],
+   [
+    1792174127183,
+    663108,
+    272440
+   ],
+   [
+    1792174127517,
+    587848,
+    196072
+   ],
+   [
+    1792174127854,
+    663880,
+    273128
+   ],
+   [
+    1792174128167,
+    664244,
+    273492
+   ],
+   [
+    1792174128477,
+    760176,
+    369424
+   ],
+   [
+    1792174128788,
+    562672,
+    180347
+   ],
+   [
+    1792174129103,
+    664140,
+    273368
+   ],
+   [
+    1792174129408,
+    662268,
+    271496
+   ],
+   [
+    1792174129720,
+    577392,
+    185540
+   ],
+   [
+    1792174130037,
+    664491,
+    273686
+   ],
+   [
+    1792174130347,
+    665252,
+    274420
+   ],
+   [
+    1792174130664,
+    692912,
+    300836
+   ],
+   [
+    1792174130970,
+    703036,
+    310932
+   ],
+   [
+    1792174131279,
+    766740,
+    374636
+   ],
+   [
+    1792174131598,
+    766816,
+    374712
+   ],
+   [
+    1792174131906,
+    767168,
+    375064
+   ],
+   [
+    1792174132215,
+    767098,
+    375004
+   ],
+   [
+    1792174132516,
+    767192,
+    375088
+   ],
+   [
+    1792174132822,
+    666368,
+    274280
+   ],
+   [
+    1792174133128,
+    667688,
+    275600
+   ],
+   [
+    1792174133447,
+    693632,
+    301540
+   ],
+   [
+    1792174133759,
+    704148,
+    312056
+   ],
+   [
+    1792174134066,
+    569244,
+    181309
+   ],
+   [
+    1792174134383,
+    666972,
+    274792
+   ],
+   [
+    1792174134691,
+    668116,
+    275936
+   ],
+   [
+    1792174135001,
+    695080,
+    302876
+   ],
+   [
+    1792174135302,
+    701904,
+    309728
+   ],
+   [
+    1792174135612,
+    701920,
+    309764
+   ],
+   [
+    1792174135919,
+    702032,
+    309944
+   ],
+   [
+    1792174136230,
+    702108,
+    310180
+   ],
+   [
+    1792174136538,
+    768172,
+    376724
+   ],
+   [
+    1792174136845,
+    768128,
+    376680
+   ],
+   [
+    1792174137155,
+    768128,
+    376680
+   ],
+   [
+    1792174137467,
+    768128,
+    376680
+   ],
+   [
+    1792174137796,
+    768128,
+    376680
+   ],
+   [
+    1792174138111,
+    768372,
+    376924
+   ],
+   [
+    1792174138415,
+    768344,
+    376896
+   ],
+   [
+    1792174138727,
+    768344,
+    376896
+   ],
+   [
+    1792174139032,
+    768662,
+    376896
+   ],
+   [
+    1792174139358,
+    602880,
+    210042
+   ],
+   [
+    1792174139679,
+    667948,
+    276246
+   ],
+   [
+    1792174139991,
+    684168,
+    292466
+   ],
+   [
+    1792174140310,
+    700357,
+    309061
+   ],
+   [
+    1792174140610,
+    695176,
+    309482
+   ],
+   [
+    1792174140906,
+    695220,
+    309504
+   ],
+   [
+    1792174141205,
+    693444,
+    309684
+   ],
+   [
+    1792174141529,
+    575033,
+    183275
+   ],
+   [
+    1792174141856,
+    625189,
+    187575
+   ]
+  ]
+ }
+}

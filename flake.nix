@@ -20,7 +20,13 @@
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
+      # The engine from TeX Live 2026.1 source (the default in tex/engine).
       engine = pkgs.callPackage ./tex/engine { busytexSrc = busytex; };
+      # The same build from BusyTeX's own pin, TeX Live 2023.0 source.
+      engine-texlive2023 = pkgs.callPackage ./tex/engine {
+        busytexSrc = busytex;
+        texliveSource = "2023.0";
+      };
       browser-lazyfs = pkgs.callPackage ./spikes/browser-lazyfs { };
       browser-lazyfs-custom = pkgs.callPackage ./spikes/browser-lazyfs {
         engine = engine.wasm;
@@ -44,6 +50,7 @@
         engine = engine.wasm;
         engine-native-tools = engine.native-tools;
         site-custom = browser-lazyfs-custom.site;
+        engine-texlive2023 = engine-texlive2023.wasm;
       };
 
       apps.${system} = {

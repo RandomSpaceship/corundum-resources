@@ -13,8 +13,10 @@ mobile.
 
 ## Status
 
-Phase 1 (a browser test of lazy file loading) is almost complete, in
-[`spikes/browser-lazyfs/`](spikes/browser-lazyfs/). Nothing is released yet.
+Phase 1 (a browser test of lazy file loading, in
+[`spikes/browser-lazyfs/`](spikes/browser-lazyfs/)) and phase 2 (our own
+pdfTeX-only engine build, in [`tex/engine/`](tex/engine/)) are complete.
+Nothing is released yet.
 
 ## Terms
 
@@ -45,11 +47,12 @@ Phase 1 (a browser test of lazy file loading) is almost complete, in
 | [`flake.nix`](flake.nix), `flake.lock` | All toolchains and builds, pinned. nixpkgs follows `nixos-26.05`. The lock pins the exact revision. |
 | [`spikes/`](spikes/) | Throwaway experiments. Their results go into `docs/findings.md`. |
 | [`spikes/browser-lazyfs/`](spikes/browser-lazyfs/) | Phase 1: the published BusyTeX engine in a browser worker, with TeX files loaded on first read. See its [README](spikes/browser-lazyfs/README.md). |
+| [`tex/engine/`](tex/engine/) | Phase 2: the pdfTeX-only engine, built from BusyTeX's scripts and TeX Live source with Nix. |
 | [`docs/findings.md`](docs/findings.md) | Measurements and conclusions, with dates, versions and conditions. |
 | `AGENTS.md`, `CLAUDE.md` | Instructions for contributors and AI agents. |
 | `.scratch/` | Local scratch space, ignored by git (downloads, experiments). |
 
-Later phases add `tex/` (the engine, bundle and format builds) and `js/` (the
+Later phases add more of `tex/` (the bundle and format builds) and `js/` (the
 wrapper library that quartz imports). See `AGENTS.md`.
 
 ## Use
@@ -57,7 +60,9 @@ wrapper library that quartz imports). See `AGENTS.md`.
 Everything runs through Nix, with flakes enabled:
 
 ```sh
-nix flake check                    # tests: engine (Node) and the shared format's contents
+nix flake check                    # tests: both engines (Node) and the shared format's contents
+nix build .#engine                 # build our engine (about 20 minutes the first time)
+nix run .#browser-lazyfs-custom    # serve the spike page with our engine
 nix run .#browser-lazyfs           # serve the spike page on http://127.0.0.1:8040/
 nix run .#browser-lazyfs-test      # run the measurement suite in headless Chromium
 nix run .#browser-lazyfs-screen    # find TikZ libraries that change other documents
