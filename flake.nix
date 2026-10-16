@@ -38,6 +38,12 @@
           program = "${browser-lazyfs.serve}/bin/serve-browser-lazyfs";
           meta.description = "Serve the browser-lazyfs spike page";
         };
+        # Screen TikZ libraries for changes to documents that do not load them.
+        browser-lazyfs-screen = {
+          type = "app";
+          program = "${browser-lazyfs.screen-libraries}/bin/screen-libraries";
+          meta.description = "Screen TikZ libraries for side effects on other documents";
+        };
         # Run the measurement suite in headless Chromium (arguments go to tools/run_browser.py).
         browser-lazyfs-test = {
           type = "app";
@@ -49,6 +55,7 @@
       # `nix flake check`: engine correctness tests in Node.
       checks.${system} = {
         browser-lazyfs-engine = browser-lazyfs.engine-tests;
+        browser-lazyfs-format-contents = browser-lazyfs.format-contents-check;
       };
 
       # Tools for working on the spike by hand: Node for the tests, Chromium for

@@ -280,8 +280,27 @@ What this means for the standard bundle:
 2. Put the formats in the bundle. They are most of its size (7.8 of 10.2 MB), and they save the most time.
 3. Use more representative documents than these four before the final list, and decide the final default library list first (phase 4).
 
+### Decisions on the shared format (2026-10-17)
+
+The maintainer decided the contents of the shared TikZ format for now
+([`testdocs/format-contents.json`](../spikes/browser-lazyfs/testdocs/format-contents.json)):
+
+- TikZ, with the libraries of the maintainer's diagrams: `positioning`, `calc`, `fit`, `shapes.geometric`, `patterns`, `decorations.markings` and `decorations.pathmorphing`.
+- `amsmath`, `amssymb` and `mathtools`.
+- Not `arrows.meta` or `bending`: they change other documents.
+
+The evidence, from `nix run .#browser-lazyfs-screen` (native pdfLaTeX, probe pages rendered by `pdftoppm`):
+
+- Of 44 common TikZ libraries, only `arrows.meta` and `bending` change pages that do not load them. Both change the default arrow tips.
+- `amsmath`, `amssymb`, `amsfonts`, `mathtools`, `xcolor` and `siunitx` change nothing on the math probe page.
+- TikZ itself is the expensive part: about 4.1 MB of format, and about 170 ms for each compile without a format (native). Each library adds 2–5 ms to a compile that loads it, and 20–30 KB to the format. The format's real gain is TikZ itself, so the library list is a small choice.
+
+The probe pages cover ordinary TikZ and math only. A "same" result is evidence, not proof. `nix flake check` now fails if `format-contents.json` holds an entry that changes a probe page.
+
+With this format (Chromium, `results/20261017-023946-chromium-hybrid-decided-format.json`): the format is 4.5 MB, and the "read" bundle is 10.4 MB (8.5 MB gzipped). `minimal` and `control-loop` make no lazy requests, and their first PDF comes 0.84–0.86 s after worker start. For `motor-circuit` and `fm-plots`, the compile times are within 5% of the earlier run, and the first PDF comes 3–11% sooner (run-to-run noise). The standard tree now also holds the `fontname` package: kpathsea reads its `texfonts.map` (3.5 KB) on font lookups, and without it every cold compile made one lazy request.
+
 ### Open items
 
 - WebKit runs (Epiphany is not installed).
 - The cost of lazy requests over quartz's Tauri custom URL scheme (WebView2 on Windows, and the mobile webviews).
-- The final default library list for the TikZ format, and from it the standard bundle contents (phase 4).
+- A larger set of representative documents, to build the standard bundle's file list from and to check the shared format against.

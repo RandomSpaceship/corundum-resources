@@ -330,6 +330,36 @@
     };
   }
 
+  // The source of a shared TikZ format, from testdocs/format-contents.json.
+  //   kind 'package':  TikZ, the packages and the libraries, loaded before
+  //                    any class. Build without mylatexformat. Documents
+  //                    compile unchanged.
+  //   kind 'preamble': a full preamble with the standalone class. Build with
+  //                    mylatexformat. Documents need toPreambleForm().
+  function formatSource(contents, kind) {
+    const packages = contents.packages.length ? contents.packages.join(',') : null;
+    const libraries = contents.tikzLibraries.length ? contents.tikzLibraries.join(',') : null;
+    if (kind === 'package') {
+      return [
+        '\\RequirePackage{tikz}',
+        packages && `\\RequirePackage{${packages}}`,
+        libraries && `\\usetikzlibrary{${libraries}}`,
+        '\\dump',
+      ].filter(Boolean).join('\n') + '\n';
+    }
+    if (kind === 'preamble') {
+      return [
+        '\\documentclass{standalone}',
+        '\\usepackage{tikz}',
+        packages && `\\usepackage{${packages}}`,
+        libraries && `\\usetikzlibrary{${libraries}}`,
+        '\\begin{document}',
+        '\\end{document}',
+      ].filter(Boolean).join('\n') + '\n';
+    }
+    throw new Error(`unknown format kind: ${kind}`);
+  }
+
   // The form of a document for a mylatexformat-made format that already holds
   // the class and the standard preamble: TeX skips the lines up to
   // \endofdump, and the document's own preamble lines (without its
@@ -339,7 +369,7 @@
     return ['% standard preamble: in the format', '\\endofdump', ...body].join('\n');
   }
 
-  const api = { createEngine, registerIndex, preloadBundle, createIndexedLazyFile, engineEnvironment, resetHeap, toPreambleForm, HEAP_HEADER_BYTES };
+  const api = { createEngine, registerIndex, preloadBundle, createIndexedLazyFile, engineEnvironment, resetHeap, toPreambleForm, formatSource, HEAP_HEADER_BYTES };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalScope.BusytexEngine = api;
 })(typeof self !== 'undefined' ? self : globalThis);

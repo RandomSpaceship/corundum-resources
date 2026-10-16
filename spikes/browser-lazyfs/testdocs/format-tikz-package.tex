@@ -1,8 +1,0 @@
-% Source of the "package" TikZ format. Run with -ini on top of pdflatex.fmt.
-% It loads TikZ and its libraries before any \documentclass, so documents
-% compile unchanged: their class loads as usual, and \usepackage{tikz} does
-% nothing because the package is already loaded.
-% The libraries are the ones the maintainer's test diagrams use.
-\RequirePackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc,fit,shapes.geometric,patterns,decorations.markings,decorations.pathmorphing}
-\dump

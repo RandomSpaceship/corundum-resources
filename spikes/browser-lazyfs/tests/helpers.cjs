@@ -29,6 +29,7 @@ function newEngine(options = {}) {
 }
 
 const readDocument = (name) => fs.readFileSync(path.join(DOCUMENTS_DIRECTORY, name + '.tex'), 'utf8');
+const formatContents = JSON.parse(fs.readFileSync(path.join(DOCUMENTS_DIRECTORY, 'format-contents.json')));
 
 const tail = (text) => (text || '').slice(-1500);
 function assertCompiled(result, what) {
@@ -51,4 +52,4 @@ function renderFirstPage(pdfBytes) {
   }
 }
 
-module.exports = { engineApi, newEngine, readDocument, tail, assertCompiled, renderFirstPage };
+module.exports = { engineApi, newEngine, readDocument, formatContents, tail, assertCompiled, renderFirstPage };

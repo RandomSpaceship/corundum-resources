@@ -10,9 +10,11 @@
 // differ, so the tests compare rendered pixels (pdftoppm).
 const { test, before } = require('node:test');
 const assert = require('node:assert/strict');
-const { engineApi, newEngine, readDocument, tail, assertCompiled, renderFirstPage } = require('./helpers.cjs');
+const { engineApi, newEngine, readDocument, formatContents, tail, assertCompiled, renderFirstPage } = require('./helpers.cjs');
 
 const MAINTAINER_DOCUMENTS = ['control-loop', 'motor-circuit', 'fm-plots'];
+// Pages that load no TikZ libraries or extra packages (see testdocs/README.md).
+const PROBE_PAGES = ['minimal', 'probe-tikz', 'probe-math'];
 
 let engine;
 const referencePages = {};
@@ -32,9 +34,9 @@ function compilePage(texSource, formatName, what) {
 before(async () => {
   engine = await newEngine();
   buildFormatOrFail({});
-  buildFormatOrFail({ formatName: 'tikz-package', source: readDocument('format-tikz-package') });
-  buildFormatOrFail({ formatName: 'tikz-preamble', source: readDocument('format-tikz-preamble'), mylatexformat: true });
-  for (const name of ['minimal', ...MAINTAINER_DOCUMENTS]) {
+  buildFormatOrFail({ formatName: 'tikz-package', source: engineApi.formatSource(formatContents, 'package') });
+  buildFormatOrFail({ formatName: 'tikz-preamble', source: engineApi.formatSource(formatContents, 'preamble'), mylatexformat: true });
+  for (const name of [...PROBE_PAGES, ...MAINTAINER_DOCUMENTS]) {
     referencePages[name] = compilePage(readDocument(name), 'pdflatex', `${name} (reference)`);
   }
 });
@@ -57,13 +59,15 @@ for (const name of MAINTAINER_DOCUMENTS) {
   });
 }
 
-// The maintainer's documents load arrows.meta themselves. minimal.tex does
-// not, and arrows.meta changes the default `->` tip. A shared format that
-// preloads a library thus changes documents that do not ask for it.
-test('a library in a shared format changes documents that do not load it (arrows.meta)', () => {
-  const page = compilePage(readDocument('minimal'), 'tikz-package', 'minimal');
-  assert.ok(!page.equals(referencePages.minimal), 'expected a different page; the library list may have changed');
-});
+// The shared format must not change documents that do not load its libraries
+// and packages. format-contents.json leaves out arrows.meta and bending for
+// this reason: they change the default arrow tips.
+for (const name of PROBE_PAGES) {
+  test(`${name}: the shared format does not change a page that loads none of its contents`, () => {
+    const page = compilePage(readDocument(name), 'tikz-package', name);
+    assert.ok(page.equals(referencePages[name]), 'rendered page differs');
+  });
+}
 
 test('a format of a document\'s own preamble does not change it', () => {
   buildFormatOrFail({ formatName: 'document', source: readDocument('minimal'), mylatexformat: true });

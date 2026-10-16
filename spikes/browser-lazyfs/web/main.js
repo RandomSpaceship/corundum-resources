@@ -204,12 +204,12 @@ async function describeFormatBuild(build) {
   return { ...slim(build), gzipBytes: build.fmt ? await gzipBytes(build.fmt) : null };
 }
 
-async function runFormats(texSources, checks, pdfs) {
+async function runFormats(texSources, formatContents, checks, pdfs) {
   const config = { variant: 'B', lsR: true, resetMode: 'dirty' };
   const check = (what, pass, detail) => checks.push({ config: 'formats', what, pass: !!pass, detail });
   const sharedSources = {
-    'tikz-package': { source: texSources['format-tikz-package'], mylatexformat: false },
-    'tikz-preamble': { source: texSources['format-tikz-preamble'], mylatexformat: true },
+    'tikz-package': { source: BusytexEngine.formatSource(formatContents, 'package'), mylatexformat: false },
+    'tikz-preamble': { source: BusytexEngine.formatSource(formatContents, 'preamble'), mylatexformat: true },
   };
 
   // 1. Build pdflatex.fmt and the shared TikZ formats in one worker.
@@ -405,7 +405,7 @@ function renderChecks(checks) {
 async function runSuite(configSet) {
   element('log').textContent = '';
   const texSources = {};
-  for (const documentName of [...DOCUMENTS, 'broken', 'format-tikz-package', 'format-tikz-preamble']) {
+  for (const documentName of [...DOCUMENTS, 'broken']) {
     texSources[documentName] = await (await fetch(`testdocs/${documentName}.tex`)).text();
   }
   const results = {
@@ -425,7 +425,9 @@ async function runSuite(configSet) {
   };
   const pdfs = {};
   try {
-    if (configSet === 'formats') results.formats = await runFormats(texSources, results.checks, pdfs);
+    // The shared format's contents, the same file the Node tests and Nix use.
+    const formatContents = await (await fetch('testdocs/format-contents.json')).json();
+    if (configSet === 'formats') results.formats = await runFormats(texSources, formatContents, results.checks, pdfs);
     else if (configSet === 'hybrid') results.hybrid = await runHybrid(texSources, results.checks, pdfs);
     else for (const config of CONFIGS[configSet]) results.configs.push(await runConfig(config, texSources, results.checks, pdfs));
   } catch (error) {

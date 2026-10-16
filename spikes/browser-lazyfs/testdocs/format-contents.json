@@ -1,0 +1,17 @@
+{
+  "_comment": "Contents of the shared TikZ format. Edit this file to change the list: engine.js formatSource() makes the format sources from it. Decided with the maintainer on 2026-10-17: the libraries of the maintainer's diagrams, without the ones that change other documents (see excludedTikzLibraries), plus the math packages of the standard bundle.",
+  "packages": ["amsmath", "amssymb", "mathtools"],
+  "tikzLibraries": [
+    "positioning",
+    "calc",
+    "fit",
+    "shapes.geometric",
+    "patterns",
+    "decorations.markings",
+    "decorations.pathmorphing"
+  ],
+  "excludedTikzLibraries": {
+    "arrows.meta": "changes the default arrow tips of documents that do not load it",
+    "bending": "changes the default arrow tips of documents that do not load it"
+  }
+}

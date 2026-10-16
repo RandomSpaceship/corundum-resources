@@ -1,6 +1,6 @@
 // Build the inputs of the hybrid test with the wasm engine, in Node:
 //   <out>/fmt/pdflatex.fmt       LaTeX format
-//   <out>/fmt/tikz-package.fmt   TikZ format (testdocs/format-tikz-package.tex)
+//   <out>/fmt/tikz-package.fmt   TikZ format (testdocs/format-contents.json)
 //   <out>/files-read.json        for each test document, the files that a
 //                                compile with tikz-package.fmt reads
 //
@@ -12,7 +12,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const [site, documentsDirectory, outputDirectory] = process.argv.slice(2);
-const { createEngine } = require(path.join(__dirname, '..', 'web', 'engine.js'));
+const { createEngine, formatSource } = require(path.join(__dirname, '..', 'web', 'engine.js'));
 const busytex = require(path.join(site, 'busytex', 'busytex.js'));
 const indexFiles = JSON.parse(fs.readFileSync(path.join(site, 'index', 'index.json'))).files;
 const DOCUMENTS = ['minimal', 'control-loop', 'motor-circuit', 'fm-plots'];
@@ -43,7 +43,7 @@ function check(result, what) {
   check(baseBuild, 'pdflatex.fmt');
   const tikzBuild = builder.buildFormat({
     formatName: 'tikz-package',
-    source: fs.readFileSync(path.join(documentsDirectory, 'format-tikz-package.tex'), 'utf8'),
+    source: formatSource(JSON.parse(fs.readFileSync(path.join(documentsDirectory, 'format-contents.json'))), 'package'),
   });
   check(tikzBuild, 'tikz-package.fmt');
   fs.writeFileSync(path.join(outputDirectory, 'fmt', 'pdflatex.fmt'), baseBuild.fmt);

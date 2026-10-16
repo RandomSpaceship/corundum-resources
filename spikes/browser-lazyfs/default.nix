@@ -10,6 +10,8 @@
 #   bundles         the preloaded standard bundles "full" and "read"
 #   site            site-base plus the bundles: what the server serves
 #   engine-tests    Node correctness tests (tests/), used as a flake check
+#   screen-libraries      `nix run .#browser-lazyfs-screen`: which libraries change other documents
+#   format-contents-check flake check: format-contents.json holds none of those
 #   serve           `nix run .#browser-lazyfs`: the page and site on a local server
 #   browser-test    `nix run .#browser-lazyfs-test`: the suite in headless Chromium
 # See README.md in this directory for how the pieces fit together.
@@ -42,7 +44,8 @@ let
   };
 
   # The standard bundle quartz would ship preloaded (see AGENTS.md).
-  # mylatexformat is only needed to dump the TikZ format.
+  # mylatexformat is only needed to dump the TikZ format. fontname holds
+  # texfonts.map, which kpathsea reads on font lookups.
   texmf-standard = texliveBasic.withPackages (
     ps: with ps; [
       pgf
@@ -52,6 +55,7 @@ let
       mathtools
       amsfonts
       mylatexformat
+      fontname
     ]
   );
 
@@ -146,6 +150,32 @@ let
       exec python3 ${./.}/tools/serve.py --site ${site} "$@"
     '';
   };
+  # Screen TikZ libraries and packages for changes to documents that do not
+  # load them (tools/screen_libraries.py), with native pdfLaTeX.
+  screen-libraries = writeShellApplication {
+    name = "screen-libraries";
+    runtimeInputs = [
+      python3
+      texmf-lazy
+      poppler-utils
+    ];
+    text = ''
+      exec python3 ${./tools/screen_libraries.py} --docs ${./testdocs} "$@"
+    '';
+  };
+
+  # Check: nothing in testdocs/format-contents.json changes the probe pages.
+  format-contents-check =
+    runCommand "browser-lazyfs-format-contents-check"
+      {
+        nativeBuildInputs = [ screen-libraries ];
+      }
+      ''
+        export HOME=$TMPDIR
+        screen-libraries --format-contents
+        touch $out
+      '';
+
   browser-test = writeShellApplication {
     name = "test-browser-lazyfs";
     runtimeInputs = [ python3 ];
@@ -169,6 +199,8 @@ in
     bundles
     site
     engine-tests
+    format-contents-check
+    screen-libraries
     serve
     browser-test
     ;

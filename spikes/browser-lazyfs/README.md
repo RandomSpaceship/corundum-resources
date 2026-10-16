@@ -49,6 +49,7 @@ shape of `web/engine.js`.
 | `tools/make_index.py` | Walks the TeX trees, writes `index.json`, `ls-R` and `stats.json`. |
 | `tools/prepare_hybrid.cjs` | Runs the wasm engine in Node: builds the formats and lists the files that each test document reads. |
 | `tools/make_bundle.py` | Packs the preloaded bundles "full" and "read" (a blob and a manifest each). |
+| `tools/screen_libraries.py` | Finds TikZ libraries and packages that change documents that do not load them (native pdfLaTeX and `pdftoppm`). |
 | `tools/serve.py` | Local HTTP server: routes, headers, request counter, results upload. |
 | `tools/run_browser.py` | Starts the server and a headless browser, waits for results, prints a summary. |
 | `web/engine.js` | The engine wrapper. A classic script shared by the worker (`importScripts`) and Node tests (`require`). |
@@ -100,6 +101,7 @@ shape of `web/engine.js`.
 nix flake check                                   # Node tests
 nix run .#browser-lazyfs                          # page on http://127.0.0.1:8040/
 nix run .#browser-lazyfs-test -- --configs all    # headless Chromium, full matrix
+nix run .#browser-lazyfs-screen                   # screen TikZ libraries for side effects
 ```
 
 The `run_browser.py` options:
