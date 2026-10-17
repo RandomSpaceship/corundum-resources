@@ -134,6 +134,15 @@ nix run .#browser-lazyfs -- --host 0.0.0.0 --cache
 #               http://<address>:8040/run/<phone-name>/formats (another suite)
 ```
 
+For the phase 3 scopes suite, serve the TeX resources' site instead:
+`nix run .#tex-serve -- --host 0.0.0.0`, then open
+`http://<address>:8040/run/<phone-name>/scopes`.
+
+The phone must reach port 8040 of the WSL instance. The easiest way is USB:
+on Windows, run `adb reverse tcp:8040 tcp:8040`, and use `localhost` as the
+address on the phone. Over Wi-Fi, Windows must forward the port to the WSL
+address (`netsh interface portproxy`), and its firewall must allow it.
+
 The results go to `results/`, named after the phone. The page and test
 documents are never cached, so a reload always gets the current page.
 

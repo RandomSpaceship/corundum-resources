@@ -34,7 +34,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 SITE_PREFIXES = ("busytex/", "index/", "bundles/", "bundle/", "archives/", "texlive/")
-SUITES = ("quick", "all", "formats", "hybrid", "reset")
+SUITES = ("quick", "all", "formats", "hybrid", "reset", "scopes")
 # Browser names go into result file names, so allow only these characters.
 SAFE_NAME = re.compile(r"[A-Za-z0-9_-]{1,40}")
 TYPES = {
