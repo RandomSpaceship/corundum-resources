@@ -4,6 +4,8 @@ Instructions for AI coding agents and human contributors who work on **quartz-re
 
 ## What this repo is
 
+[`docs/overview.md`](docs/overview.md) is the entry point: the parts, how a compile works, and the status of each phase.
+
 quartz-resources ([GitHub](https://github.com/RandomSpaceship/quartz-resources)) builds and publishes the **external resources** of the [quartz](https://github.com/RandomSpaceship/quartz) note-taking app. These are large files with slow builds and heavy toolchains, so quartz does not build them itself. quartz downloads the published files and pins each one by version and hash.
 
 The first resource is the **LaTeX/TikZ engine**: pdfTeX compiled to WebAssembly (with [BusyTeX](https://github.com/busytex/busytex)), a bundle of TeX files, and a precompiled format. quartz uses it to show TikZ diagrams on desktop and on Android. More resources can follow.
@@ -185,7 +187,7 @@ Phase 1 and the review of `obsidian-swiftlatex-render` raised these points for q
 ## Repo layout
 
 - `flake.nix`, `flake.lock`: pinned toolchains, dev shells, build outputs.
-- `README.md`: overview, layout and commands for humans.
+- `README.md`: terms, layout and commands for humans. `docs/overview.md`: how it works (keep it up to date with the phases).
 - `.github/workflows/check.yml`: runs `nix flake check` on GitHub Actions.
 - `spikes/`: throwaway experiments. Their results go in `docs/findings/`, not only in code.
   - `spikes/browser-lazyfs/`: phase 1. Its `README.md` explains the architecture, and `default.nix` lists its Nix outputs. `web/engine.js` is the engine wrapper, shared by the worker, the Node tests and `tex/`. Also `web/worker.js`, `web/main.js` (measurement suite), `tools/` (index builder, server, headless runner), `tests/` (Node tests) and `results/` (raw JSON behind the findings).
