@@ -32,6 +32,7 @@ The work has phases (see below). Phases 1, 2 and 3 are complete. Phase 5 (SVG ou
   - `nix build .#tex-release`: all release files with `manifest.json` (phase 3). Also `.#tex-index`, `.#tex-bundle` and `.#tex-archives`.
   - `nix run .#tex-serve` and `nix run .#tex-browser-test -- --configs scopes`: the spike page on the phase 3 resources.
   - `nix run .#browser-lazyfs` and `.#browser-lazyfs-custom`: the spike page with the published engine or our engine. `.#browser-lazyfs-test` and `.#browser-lazyfs-test-custom` run its suite in headless Chromium.
+  - `nix build .#tex-reference`: the reference set for quartz's PDF to SVG converter, with `compare_svg.py` (phase 5).
   - `nix develop`: a shell with Python, Node, Chromium, `pdftoppm` and native TeX Live.
 
 ## Principles
@@ -183,6 +184,7 @@ Phase 1 and the review of `obsidian-swiftlatex-render` raised these points for q
   - `tex/engine/`: the pdfTeX-only BusyTeX build (phase 2).
   - `tex/texlive/`, `tex/index/`, `tex/bundle/`, `tex/archives/`, `tex/release/`: the TeX resources and the release files (phase 3).
   - `tex/tests/`: the Node tests and `check_release.py`. `tex/testdocs/`: the test documents. `tex/tools/`: manual tools.
+  - `tex/reference/`: the reference set and the comparison tool for SVG converters (phase 5).
 - `docs/findings.md`: a list of the findings files. `docs/findings/`: measurements and conclusions, one file for each phase or test, with dates, versions and conditions.
 - `docs/index-format.md`, `docs/index.schema.json`, `docs/release-manifest.schema.json`: the formats of the release files.
 - `docs/quartz-sync-xhr/`: raw JSON from the synchronous XHR test in quartz.

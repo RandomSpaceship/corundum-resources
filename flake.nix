@@ -52,6 +52,11 @@
         inherit texliveInputs;
         documents = ./tex/testdocs;
       };
+      tex-reference = pkgs.callPackage ./tex/reference {
+        inherit texliveInputs;
+        site = tex-tests.site;
+        documents = ./tex/testdocs;
+      };
       browser-lazyfs = pkgs.callPackage ./spikes/browser-lazyfs { };
       # The spike's page and runner, serving the phase 3 site.
       browser-lazyfs-tex = pkgs.callPackage ./spikes/browser-lazyfs {
@@ -90,6 +95,8 @@
         tex-bundle = tex-bundle.bundle;
         inherit tex-archives tex-release;
         tex-site = tex-tests.site;
+        # Phase 5: the reference set for quartz's PDF to SVG converter.
+        tex-reference = tex-reference.reference;
       };
 
       apps.${system} = {
@@ -142,6 +149,7 @@
         browser-lazyfs-format-contents = browser-lazyfs.format-contents-check;
         tex-resources = tex-tests.tests;
         tex-release = tex-tests.release-check;
+        tex-reference = tex-reference.check;
       };
 
       # Tools for working on the spike by hand: Node for the tests, Chromium for

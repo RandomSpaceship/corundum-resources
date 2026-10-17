@@ -15,6 +15,7 @@ for quartz. [`docs/findings.md`](../docs/findings.md) has the measurements
 | [`archives/`](archives/) | `tex-archives` | The package archives of a release: the common packages, and `medium.tar.xz` for offline use. |
 | [`release/`](release/) | `tex-release` | All files of a release, with `manifest.json`. It adds the `releaseArchive` entries to the index files. |
 | [`tests/`](tests/) | `tex-site`, checks `tex-resources` and `tex-release` | The site that the tests and the browser page use, the Node tests, and `check_release.py` (schemas, hashes, archive contents). |
+| [`reference/`](reference/) | `tex-reference`, check `tex-reference` | The reference set for quartz's PDF to SVG converter (phase 5): the engine's PDFs, page images, text, SVGs from `pdftocairo` and `dvisvgm`, and `compare_svg.py`. |
 | [`testdocs/`](testdocs/) | | The test documents, shared with the spike. |
 | [`tools/`](tools/) | | `check_mirror_download.py`: a manual test of real downloads from a TeX Live mirror. |
 
@@ -42,6 +43,10 @@ engine/ + bundle/ + index/ + archives/ ── release/ ── all release files 
   `bundle/bundle-documents.json`.
 - **Run the tests by hand:** `TEX_SITE=$(nix build --print-out-paths .#tex-site)
   node --test tex/tests/resources.test.cjs` (needs `pdftoppm`, `tar` and `xz`).
+- **Check an SVG converter:** `nix build .#tex-reference`, write
+  `<document>.svg` for each PDF in `result/pdf/` into a folder, then
+  `uv run result/compare_svg.py --reference result --svgs FOLDER --renderer chromium --renderer-path CHROME`.
+  Use `--renderer resvg` for SVGs without embedded fonts.
 - **Measure in a browser:** `nix run .#tex-browser-test -- --configs scopes --pss`,
   or `nix run .#tex-serve` and open the page.
 
