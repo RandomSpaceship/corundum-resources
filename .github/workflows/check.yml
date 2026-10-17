@@ -1,0 +1,33 @@
+# Runs all tests (`nix flake check`) on each push and pull request.
+#
+# The TeX trees come from the Nix binary cache (cache.nixos.org), not from
+# the TeX Live mirrors. Our engine is not in that cache, so each run builds it
+# (about 4 minutes on 16 cores; longer on GitHub's runners).
+name: check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  flake-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      # The runner has about 14 GB of free disk. The TeX trees and the engine
+      # build need several GB, so remove large tools that this job does not use.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Run all checks
+        run: nix flake check --print-build-logs
