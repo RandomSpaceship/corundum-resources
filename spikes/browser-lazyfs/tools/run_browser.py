@@ -118,6 +118,7 @@ def main():
     parser.add_argument("--cache", action="store_true", help="allow HTTP caching (default: every worker starts cold; always on for hybrid)")
     parser.add_argument("--pss", action="store_true", help="sample the browser's resident memory (PSS) every 50 ms")
     parser.add_argument("--results", default=str(HERE.parent / "results"))
+    parser.add_argument("--testdocs", help="the test documents (default: the server's default, tex/testdocs)")
     parser.add_argument("--timeout", type=int, default=1800)
     args = parser.parse_args()
     # The hybrid suite measures HTTP-cached workers, and cache keys keep its cold workers cold.
@@ -130,6 +131,8 @@ def main():
                   "--results", args.results, "--exit-after-results"]
     if args.cache:
         server_cmd.append("--cache")
+    if args.testdocs:
+        server_cmd += ["--testdocs", args.testdocs]
     server = subprocess.Popen(server_cmd)
     time.sleep(0.5)
 

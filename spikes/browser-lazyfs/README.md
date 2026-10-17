@@ -21,7 +21,7 @@ shape of `web/engine.js`.
  site ─ links all of the above ─────────┤        ▼
                                         │   engine.js              (lazy files, env, heap reset,
  tools/serve.py ─ serves site + web/ ◀──┘        │                  format build, compile)
-   + testdocs/ over HTTP                         ▼
+   + tex/testdocs/ over HTTP                     ▼
                                             busytex.js/.wasm       (pdfTeX, kpathsea, MEMFS)
                          sync XHR, one per file on first read
                     ◀──────────────────────────────────────────
@@ -31,7 +31,7 @@ shape of `web/engine.js`.
    and whether the file is in the standard bundle. It also writes our own
    `ls-R`, so kpathsea's file database matches the index exactly.
 2. **The server** serves the site from the Nix store, and `web/` and
-   `testdocs/` from the working tree, so page edits need no rebuild. It sends
+   `tex/testdocs/` from the working tree, so page edits need no rebuild. It sends
    COOP/COEP headers (cross-origin isolation, for the memory API) and
    `Cache-Control: no-store`, so every worker starts cold.
 3. **The worker** loads the engine and registers every indexed file in
@@ -59,7 +59,7 @@ shape of `web/engine.js`.
 | `tests/formats.test.cjs` | Node tests for TikZ formats: pages rendered with `pdftoppm` must match compiles without a format. |
 | `tests/hybrid.test.cjs` | Node tests for the hybrid mode: with a bundle, a document loads only the files outside it. |
 | `tests/helpers.cjs` | Shared test setup: engine creation, test documents, page rendering. |
-| `testdocs/` | Test documents and the TikZ format sources. See its [README](testdocs/README.md). |
+| `../../tex/testdocs/` | Test documents and the TikZ format sources (shared with `tex/`). See its [README](../../tex/testdocs/README.md). |
 | `results/` | Raw results JSON from the runs quoted in `docs/findings.md`. |
 
 ## Key mechanisms (in `web/engine.js`)

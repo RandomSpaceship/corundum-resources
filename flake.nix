@@ -34,7 +34,7 @@
         engine = engine.wasm;
         index = tex-index;
         inherit texliveInputs;
-        documents = ./spikes/browser-lazyfs/testdocs;
+        documents = ./tex/testdocs;
       };
       tex-archives = pkgs.callPackage ./tex/archives {
         index = tex-index;
@@ -47,7 +47,7 @@
         bundle = tex-bundle.bundle;
         archives = tex-archives;
         inherit texliveInputs;
-        documents = ./spikes/browser-lazyfs/testdocs;
+        documents = ./tex/testdocs;
       };
       browser-lazyfs = pkgs.callPackage ./spikes/browser-lazyfs { };
       # The spike's page and runner, serving the phase 3 site.

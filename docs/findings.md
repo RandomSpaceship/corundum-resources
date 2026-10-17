@@ -59,7 +59,7 @@ over localhost. The details follow in the sections below.
 | TeX tree | TeX Live 2025 (r78234) from nixpkgs `nixos-26.05` @ `7993f34`: `texliveMedium` + `collection-latexextra`, `collection-pictures`, `collection-bibtexextra` |
 | Index | 33,075 files, 661 MB (`tex/`, `fonts/`, `web2c/` of `texmf-dist` and `texmf-var`; native `.fmt` files excluded). `index.json` 2.5 MB, 284 KB gzipped. Generated `ls-R` 689 KB |
 | Standard bundle (per AGENTS.md) | `texliveBasic` + `pgf`, `standalone`, `xcolor`, `amsmath`, `mathtools`, `amsfonts`, `mylatexformat`: 6,069 of the indexed files, 87 MB |
-| Test documents | [`testdocs/`](../spikes/browser-lazyfs/testdocs/): `minimal`, and three of the maintainer's diagrams: `control-loop` (TikZ), `motor-circuit` (circuitikz + siunitx), `fm-plots` (pgfplots) |
+| Test documents | [`testdocs/`](../tex/testdocs/): `minimal`, and three of the maintainer's diagrams: `control-loop` (TikZ), `motor-circuit` (circuitikz + siunitx), `fm-plots` (pgfplots) |
 
 **The 2023 engine works with the TeX Live 2025 tree.** It builds `pdflatex.fmt`
 from it and compiles all test documents; no fallback to a 2023 tree was needed.
@@ -196,7 +196,7 @@ We compared four format kinds. All of them are on top of `pdflatex.fmt`, and the
 | `tikz-preamble` | a full preamble with the `standalone` class, made with `mylatexformat` | in the preamble form: `\endofdump`, then the document without `\documentclass` |
 | `document` | the preamble of one document, made with `mylatexformat` in the worker | unchanged |
 
-The shared formats hold TikZ and the libraries that the maintainer's diagrams use: `arrows.meta`, `positioning`, `calc`, `fit`, `shapes.geometric`, `patterns`, `decorations.markings` and `decorations.pathmorphing`. The sources are in [`testdocs/format-tikz-*.tex`](../spikes/browser-lazyfs/testdocs/).
+The shared formats hold TikZ and the libraries that the maintainer's diagrams use: `arrows.meta`, `positioning`, `calc`, `fit`, `shapes.geometric`, `patterns`, `decorations.markings` and `decorations.pathmorphing`. The sources are in [`testdocs/format-tikz-*.tex`](../tex/testdocs/).
 
 Conditions: as above, variant B with `ls-R`. Each document and format kind has a fresh worker, so the first compile is cold. Raw results: `results/*-formats.json`.
 
@@ -326,7 +326,7 @@ What this means for the standard bundle:
 ### Decisions on the shared format (2026-10-17)
 
 The maintainer decided the contents of the shared TikZ format for now
-([`testdocs/format-contents.json`](../spikes/browser-lazyfs/testdocs/format-contents.json)):
+([`testdocs/format-contents.json`](../tex/testdocs/format-contents.json)):
 
 - TikZ, with the libraries of the maintainer's diagrams: `positioning`, `calc`, `fit`, `shapes.geometric`, `patterns`, `decorations.markings` and `decorations.pathmorphing`.
 - `amsmath`, `amssymb` and `mathtools`.

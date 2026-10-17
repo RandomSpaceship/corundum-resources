@@ -147,7 +147,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--site", required=True, help="output of `nix build .#site`")
     parser.add_argument("--web", default=str(here / "web"))
-    parser.add_argument("--testdocs", default=str(here / "testdocs"))
+    parser.add_argument("--testdocs", default=str(here.parent.parent / "tex" / "testdocs"))
     parser.add_argument("--results", default="results")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8040)

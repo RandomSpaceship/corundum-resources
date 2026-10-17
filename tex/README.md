@@ -33,7 +33,7 @@ index/ + bundle/ + full tree ── archives/ ── common/*.tar.xz, medium.tar
   `texlive/package-sets.json`. `nix flake check` then rebuilds and tests
   everything.
 - **Add a document to the bundle:** put it in
-  `spikes/browser-lazyfs/testdocs/` and add its name to
+  [`testdocs/`](testdocs/) and add its name to
   `bundle/bundle-documents.json`.
 - **Run the tests by hand:** `TEX_SITE=$(nix build --print-out-paths .#tex-site)
   node --test tex/tests/resources.test.cjs` (needs `pdftoppm`, `tar` and `xz`).

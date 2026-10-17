@@ -8,7 +8,7 @@ const path = require('node:path');
 
 const SITE = process.env.BROWSER_LAZYFS_SITE;
 if (!SITE) throw new Error('set BROWSER_LAZYFS_SITE to the output of `nix build .#site`');
-const DOCUMENTS_DIRECTORY = path.join(__dirname, '..', 'testdocs');
+const DOCUMENTS_DIRECTORY = process.env.BROWSER_LAZYFS_DOCUMENTS || path.join(__dirname, '..', '..', '..', 'tex', 'testdocs');
 const engineApi = require(path.join(__dirname, '..', 'web', 'engine.js'));
 const busytex = require(path.join(SITE, 'busytex', 'busytex.js'));
 const indexFiles = JSON.parse(fs.readFileSync(path.join(SITE, 'index', 'index.json'))).files;

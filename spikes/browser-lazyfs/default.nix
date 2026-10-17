@@ -38,6 +38,9 @@
   texliveMedium,
 }:
 let
+  # The test documents (shared with the TeX resources of tex/).
+  testdocs = ../../tex/testdocs;
+
   # Latest published BusyTeX WebAssembly release (TeX Live 2023, Emscripten 3.1.43).
   # Its texmf.cnf is not used: the engine reads TeX Live 2025's own from the tree.
   busytexTag = "build_wasm_4499aa69fd3cf77ad86a47287d9a5193cf5ad993_7936974349_1";
@@ -116,7 +119,7 @@ let
       }
       ''
         export HOME=$TMPDIR
-        node ${./.}/tools/prepare_hybrid.cjs ${site-base} ${./testdocs} $out
+        node ${./.}/tools/prepare_hybrid.cjs ${site-base} ${testdocs} $out
       '';
 
   # The preloaded standard bundles, "full" and "read" (tools/make_bundle.py).
@@ -150,7 +153,7 @@ let
         ];
       }
       ''
-        export HOME=$TMPDIR BROWSER_LAZYFS_SITE=${site}
+        export HOME=$TMPDIR BROWSER_LAZYFS_SITE=${site} BROWSER_LAZYFS_DOCUMENTS=${testdocs}
         ${if referenceSite == null then "" else "export BROWSER_LAZYFS_REFERENCE_SITE=${referenceSite}"}
         node --test ${./.}/tests/*.test.cjs
         touch $out
@@ -163,7 +166,7 @@ let
       # Results go to the spike's results/ when run from the repo root, else ./results.
       results=results
       if [ -d spikes/browser-lazyfs/results ]; then results=spikes/browser-lazyfs/results; fi
-      exec python3 ${./.}/tools/serve.py --site ${site} --results "$results" "$@"
+      exec python3 ${./.}/tools/serve.py --site ${site} --testdocs ${testdocs} --results "$results" "$@"
     '';
   };
   # Screen TikZ libraries and packages for changes to documents that do not
@@ -176,11 +179,11 @@ let
       poppler-utils
     ];
     text = ''
-      exec python3 ${./tools/screen_libraries.py} --docs ${./testdocs} "$@"
+      exec python3 ${./tools/screen_libraries.py} --docs ${testdocs} "$@"
     '';
   };
 
-  # Check: nothing in testdocs/format-contents.json changes the probe pages.
+  # Check: nothing in tex/testdocs/format-contents.json changes the probe pages.
   format-contents-check =
     runCommand "browser-lazyfs-format-contents-check"
       {
@@ -199,7 +202,7 @@ let
       # Results go to the spike's results/ when run from the repo root, else ./results.
       results=results
       if [ -d spikes/browser-lazyfs/results ]; then results=spikes/browser-lazyfs/results; fi
-      exec python3 ${./.}/tools/run_browser.py --site ${site} --binary ${chromium}/bin/chromium \
+      exec python3 ${./.}/tools/run_browser.py --site ${site} --testdocs ${testdocs} --binary ${chromium}/bin/chromium \
         --results "$results" "$@"
     '';
   };

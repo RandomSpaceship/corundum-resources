@@ -13,7 +13,7 @@ const { createPackageSource } = require('./package-source.cjs');
 
 const SITE = process.env.TEX_SITE;
 if (!SITE) throw new Error('set TEX_SITE to the output of `nix build .#tex-site`');
-const DOCUMENTS = process.env.TEX_DOCUMENTS || path.join(__dirname, '..', '..', 'spikes', 'browser-lazyfs', 'testdocs');
+const DOCUMENTS = process.env.TEX_DOCUMENTS || path.join(__dirname, '..', 'testdocs');
 const engineApi = require(process.env.ENGINE_WRAPPER || path.join(__dirname, '..', '..', 'spikes', 'browser-lazyfs', 'web', 'engine.js'));
 const busytex = require(path.join(SITE, 'busytex', 'busytex.js'));
 const index = JSON.parse(fs.readFileSync(path.join(SITE, 'index', 'index.json')));
