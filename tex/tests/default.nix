@@ -26,6 +26,7 @@ let
     "bundle.tar" = "${release}/bundle.tar";
     "index" = "${release}/index";
     "archives" = "${release}/archives";
+    "js" = "${release}/js";
     "texlive/texmf-dist" = "${texliveInputs.full}/share/texmf";
   };
 

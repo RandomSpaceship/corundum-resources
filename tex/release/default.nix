@@ -8,6 +8,7 @@
   bundle,
   index,
   archives,
+  js,
   release ? "development",
 }:
 runCommand "tex-release"
@@ -16,5 +17,5 @@ runCommand "tex-release"
   }
   ''
     python3 ${./make_release.py} --engine ${engine} --bundle ${bundle} --index ${index} \
-      --archives ${archives} --release ${release} --out $out
+      --archives ${archives} --js ${js} --release ${release} --out $out
   ''

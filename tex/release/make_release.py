@@ -14,9 +14,11 @@ Writes into --out (docs/index-format.md describes each file):
                                 the generated files of each scope
   archives/common/<package>.r<revision>.tar.xz, archives/medium.tar.xz
                                 the package archives (tex/archives)
+  js/client.js, js/worker.js, js/types/*.d.ts
+                                the wrapper library (js/)
 
   python3 make_release.py --engine ENGINE --bundle BUNDLE --index INDEX \
-      --archives ARCHIVES --release NAME --out OUT
+      --archives ARCHIVES --js JS --release NAME --out OUT
 """
 
 import argparse
@@ -45,6 +47,7 @@ def main():
     parser.add_argument("--bundle", required=True)
     parser.add_argument("--index", required=True)
     parser.add_argument("--archives", required=True)
+    parser.add_argument("--js", required=True, help="the output of nix build .#tex-js")
     parser.add_argument("--release", required=True, help="the release name, for example tex-2025.1")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
@@ -58,6 +61,12 @@ def main():
     archives = json.loads((archives_dir / "archives.json").read_text())
     shutil.copytree(archives_dir / "common", out / "archives" / "common")
     copy(archives_dir / "medium.tar.xz", out / "archives" / "medium.tar.xz")
+    # The library for quartz. core.cjs is for Node tools only.
+    js_dir = Path(args.js)
+    for name in ("client.js", "worker.js"):
+        copy(js_dir / name, out / "js" / name)
+    for declaration in sorted((js_dir / "types").glob("*.d.ts")):
+        copy(declaration, out / "js" / "types" / declaration.name)
 
     # The index files, with a releaseArchive entry for each hosted package.
     texlive = None

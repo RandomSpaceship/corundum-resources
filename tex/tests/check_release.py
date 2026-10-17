@@ -13,6 +13,8 @@ consistency of its files. A flake check (tex-release) runs it.
 - Each generated file is in the release, with the indexed size.
 - bundle.tar is a plain ustar file, and holds only indexed files and
   pdflatex.fmt.
+- The library (js/client.js, js/worker.js, js/types/client.d.ts) is in
+  the release.
 
   python3 check_release.py --release RELEASE --schemas DOCS
 """
@@ -127,6 +129,11 @@ def main():
                 path = release / "index" / "generated" / scope / tree / relative_path
                 if not path.is_file() or path.stat().st_size != size:
                     problem(f"generated/{scope}/{tree}/{relative_path}: missing or wrong size")
+
+    # The library.
+    for relative_path in ("js/client.js", "js/worker.js", "js/types/client.d.ts"):
+        if relative_path not in manifest["files"]:
+            problem(f"{relative_path} is not in the release")
 
     # The bundle.
     dist = indexes["medium"]["trees"]["texmf-dist"].lstrip("/")

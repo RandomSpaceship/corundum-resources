@@ -19,7 +19,11 @@ runCommand "tex-js"
     ];
   }
   ''
-    cp -r ${./.}/. source
+    # Only the sources: a change to the tests must not build the library
+    # (and so the bundle and the archives) again.
+    mkdir source
+    cp -r ${./src} source/src
+    cp ${./tsconfig.json} source/tsconfig.json
     chmod -R u+w source
     cd source
     tsc --noEmit -p .

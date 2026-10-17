@@ -48,6 +48,7 @@
         bundle = tex-bundle.bundle;
         index = tex-index;
         archives = tex-archives;
+        js = tex-js;
       };
       tex-tests = pkgs.callPackage ./tex/tests {
         release = tex-release;

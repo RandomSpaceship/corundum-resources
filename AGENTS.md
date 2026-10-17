@@ -149,6 +149,7 @@ quartz converts the PDF to SVG in Rust, so this repo builds no converter. `tex/r
    - It builds the directory table directly from the index's package objects (phase 3 found that the named-key index is slower to turn into a file list).
    - It is part of each release, and `manifest.json` pins it with the engine and the bundle.
    - The spike keeps its own `web/engine.js` for its measurements. `tex/` uses the library.
+   - Done (2026-10-18): the core, the client and the worker, in the release with the type declarations. Node tests and a Chromium test (20 checks) pass. Still to do: measurements with the library, and quartz's integration.
 7. **Release pipeline:** GitHub Actions builds everything, attaches the source archives, and publishes a versioned release. `tex/release` already writes the files and `manifest.json`. Still to decide: how the release paths map to GitHub asset names.
 8. **Mobile measurements:** memory and compile time in a real Android WebView (Pixel 9). iOS is not planned (best effort).
 
@@ -200,7 +201,7 @@ Phase 1 and the review of `obsidian-swiftlatex-render` raised these points for q
 - `docs/index-format.md`, `docs/index.schema.json`, `docs/release-manifest.schema.json`: the formats of the release files.
 - `docs/quartz-sync-xhr/`: raw JSON from the synchronous XHR test in quartz.
 - `.scratch/`: git-ignored scratch space.
-- `js/`: the wrapper library (phase 6), in TypeScript. `nix build .#tex-js` checks and bundles it. `core.cjs` (the synchronous engine, scope table and log parsing) is for Node: the tests, the bundle trace and the reference set use it.
+- `js/`: the wrapper library (phase 6), in TypeScript. `js/README.md` has the API for quartz. `js/tests/` has the browser test of the client (check `tex-js-browser`). `nix build .#tex-js` checks and bundles it. `core.cjs` (the synchronous engine, scope table and log parsing) is for Node: the tests, the bundle trace and the reference set use it.
 
 ## Related repo: quartz
 

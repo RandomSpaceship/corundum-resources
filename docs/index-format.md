@@ -23,6 +23,7 @@ database revision 78234).
 | `index/generated/<scope>/<tree>/<path>` | The generated files of each index file (`ls-R`, `pdftex.map`, `language.dat`). |
 | `archives/common/<package>.r<revision>.tar.xz` | Archives of the common packages. |
 | `archives/medium.tar.xz` | All files of the medium packages, for offline use. |
+| `js/client.js`, `js/worker.js`, `js/types/` | The wrapper library: the API for quartz, the engine's worker, and the TypeScript declarations. See [`js/README.md`](../js/README.md). |
 
 quartz ships (or downloads once) the engine, the bundle, the index files and
 the generated files. It downloads TeX packages when the engine reads a file
