@@ -30,6 +30,10 @@
       # Phase 3: the TeX resources.
       texliveInputs = pkgs.callPackage ./tex/texlive { };
       tex-index = pkgs.callPackage ./tex/index { inherit texliveInputs; };
+      tex-archives = pkgs.callPackage ./tex/archives {
+        index = tex-index;
+        inherit texliveInputs;
+      };
       tex-bundle = pkgs.callPackage ./tex/bundle {
         engine = engine.wasm;
         index = tex-index;
@@ -66,6 +70,7 @@
         inherit tex-index;
         tex-bundle-trace = tex-bundle.trace;
         tex-bundle = tex-bundle.bundle;
+        inherit tex-archives;
       };
 
       apps.${system} = {

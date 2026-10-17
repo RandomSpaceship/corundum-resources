@@ -1,0 +1,87 @@
+"""Pack the TeX package archives that a release publishes.
+
+  common/<package>.r<revision>.tar.xz
+                one archive for each common package (index flag "common")
+  medium.tar.xz all files of the medium layer, in one archive, for offline use
+  manifest.json each archive with its SHA-256, size, packages and file count
+
+Each archive holds the package's files as the index lists them, at their
+paths under texmf-dist (for example "texmf-dist/tex/latex/pgfplots/..."). The
+archives are repacks of nixpkgs' unpacked packages, so they are not
+byte-identical to TeX Live's archives, and the manifest's SHA-256 values
+verify them. The output is reproducible: sorted entries, fixed time stamps and
+owners, and xz with a fixed block size.
+
+  python3 make_archives.py --index INDEX --tree FULL_TREE --out OUT
+"""
+
+import argparse
+import hashlib
+import json
+import subprocess
+import tarfile
+from collections import defaultdict
+from pathlib import Path
+
+DIST_MOUNT = "/texlive/texmf-dist/"
+XZ = ["xz", "--format=xz", "-9", "--threads=8", "--block-size=16MiB", "--check=crc64", "--stdout"]
+
+
+def write_tar(relative_paths, tree, handle):
+    """A tar of the files, in path order, with fixed metadata."""
+    with tarfile.open(fileobj=handle, mode="w|", format=tarfile.PAX_FORMAT) as archive:
+        for relative_path in sorted(relative_paths):
+            source = tree / relative_path
+            info = tarfile.TarInfo("texmf-dist/" + relative_path)
+            info.size = source.stat().st_size
+            info.mtime = 0
+            info.mode = 0o644
+            with open(source, "rb") as data:
+                archive.addfile(info, data)
+
+
+def write_archive(path, relative_paths, tree):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "wb") as output:
+        compressor = subprocess.Popen(XZ, stdin=subprocess.PIPE, stdout=output)
+        write_tar(relative_paths, tree, compressor.stdin)
+        compressor.stdin.close()
+        if compressor.wait() != 0:
+            raise SystemExit(f"xz failed for {path}")
+    digest = hashlib.sha256()
+    with open(path, "rb") as data:
+        for chunk in iter(lambda: data.read(1 << 20), b""):
+            digest.update(chunk)
+    return {"sha256": digest.hexdigest(), "bytes": path.stat().st_size, "files": len(relative_paths),
+            "fileBytes": sum((tree / relative_path).stat().st_size for relative_path in relative_paths)}
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--index", required=True, help="index.json (tex/index)")
+    parser.add_argument("--tree", required=True, help="share/texmf of the full tree")
+    parser.add_argument("--out", required=True)
+    args = parser.parse_args()
+    index = json.loads(Path(args.index).read_text())
+    tree, out = Path(args.tree), Path(args.out)
+
+    files_of_package = defaultdict(list)
+    for path, _, package_number in index["files"]:
+        files_of_package[package_number].append(path.removeprefix(DIST_MOUNT))
+
+    manifest = {"texlive": index["texlive"], "common": {}, "medium": None}
+    for package_number, (name, revision, _, _, _, common) in enumerate(index["packages"]):
+        if common:
+            file_name = f"common/{name}.r{revision}.tar.xz"
+            manifest["common"][name] = dict(write_archive(out / file_name, files_of_package[package_number], tree),
+                                            path=file_name, revision=revision)
+
+    medium_numbers = [number for number, row in enumerate(index["packages"]) if row[4] == "medium"]
+    medium_paths = [relative_path for number in medium_numbers for relative_path in files_of_package[number]]
+    manifest["medium"] = dict(write_archive(out / "medium.tar.xz", medium_paths, tree),
+                              path="medium.tar.xz", packages=len(medium_numbers))
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=2))
+
+
+if __name__ == "__main__":
+    main()
