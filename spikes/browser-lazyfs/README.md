@@ -2,7 +2,7 @@
 
 Can the published BusyTeX WebAssembly engine compile TikZ documents in a
 browser worker while fetching only the TeX files each document reads, and what
-does that cost? Results and conclusions: [`docs/findings.md`](../../docs/findings.md).
+does that cost? Results and conclusions: [`docs/findings/phase-1-browser-lazyfs.md`](../../docs/findings/phase-1-browser-lazyfs.md).
 
 This is throwaway code. What carries forward is what we learn, and probably the
 shape of `web/engine.js`.

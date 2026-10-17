@@ -204,7 +204,7 @@ in the full scope's extra packages. If it finds a name:
 
 Keep the full scope for the device from then on. In the full scope, each
 compile takes about 100 ms more on a desktop, because pdfTeX and kpathsea read
-a larger `ls-R` and `pdftex.map`. See `docs/findings.md`, phase 3.
+a larger `ls-R` and `pdftex.map`. See [`findings/phase-3-tex-resources.md`](findings/phase-3-tex-resources.md).
 
 ### Offline use
 

@@ -2,7 +2,7 @@
 #
 # BusyTeX (the `busytex` flake input) is used unforked. Its Makefile is driven
 # with make variable overrides and its own targets. Nothing in its sources or
-# in TeX Live is patched. See docs/findings.md (phase 2) for each override and
+# in TeX Live is patched. See docs/findings/phase-2-engine.md for each override and
 # why it is needed.
 #
 #   sources       the source archives BusyTeX's Makefile would download

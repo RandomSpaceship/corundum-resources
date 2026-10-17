@@ -15,7 +15,7 @@ each scope ("medium" and "full"), and writes into --out:
                 scopes: kpathsea's file lists (ls-R), and the texmf-var files
                 that pdfTeX reads (pdftex.map, language.dat). The list is
                 "generatedFiles" in package-sets.json.
-  stats.json    counts and sizes, for docs/findings.md.
+  stats.json    counts and sizes, for docs/findings/phase-3-tex-resources.md.
 
   python3 make_index.py --tlpdb texlive.tlpdb.xz --package-sets package-sets.json \
       --scope medium=TREE --scope full=TREE --out OUT

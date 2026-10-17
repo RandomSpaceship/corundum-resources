@@ -53,7 +53,7 @@ yet.
 | [`spikes/browser-lazyfs/`](spikes/browser-lazyfs/) | Phase 1: the published BusyTeX engine in a browser worker, with TeX files loaded on first read. See its [README](spikes/browser-lazyfs/README.md). |
 | [`tex/engine/`](tex/engine/) | Phase 2: the pdfTeX-only engine, built from BusyTeX's scripts and TeX Live source with Nix. |
 | [`tex/`](tex/) | Phase 3: the scopes, the file index, the bundle and the package archives. See its [README](tex/README.md). |
-| [`docs/findings.md`](docs/findings.md) | Measurements and conclusions, with dates, versions and conditions. |
+| [`docs/findings.md`](docs/findings.md), [`docs/findings/`](docs/findings/) | Measurements and conclusions, one file for each phase, with dates, versions and conditions. `findings.md` lists them. |
 | [`docs/index-format.md`](docs/index-format.md) | The formats of the index, bundle and archives, for quartz (a proposal). |
 | `AGENTS.md`, `CLAUDE.md` | Instructions for contributors and AI agents. |
 | `.scratch/` | Local scratch space, ignored by git (downloads, experiments). |

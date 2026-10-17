@@ -8,8 +8,8 @@
 #
 # Both trees come from nixpkgs' TeX Live, so the files come from the Nix
 # binary cache and not from the TeX Live mirrors. The pinned nixpkgs has the
-# frozen TeX Live 2025 (tlnet-final); docs/findings.md, "TeX Live source of the
-# TeX files", has the check.
+# frozen TeX Live 2025 (tlnet-final); docs/findings/texlive-source.md has the
+# check.
 { lib, texlive }:
 let
   sets = lib.importJSON ./package-sets.json;
