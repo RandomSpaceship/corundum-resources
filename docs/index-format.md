@@ -60,6 +60,7 @@ All hashes are SHA-512, as 128 lowercase hex digits.
       "archiveBytes": 718196,
       "sha512": "872356a5…",
       "releaseArchive": { "file": "archives/common/pgf.r78116.tar.xz", "bytes": 714116, "sha512": "…" },
+      "depends": ["atveryend", "fp", "graphics", "pdftexcmds", "xcolor"],
       "files": { "tex/latex/pgf/basiclayer/pgf.sty": 1090, "…": 0 }
     }
   },
@@ -82,6 +83,7 @@ not in `index-medium.json`.
 | `packages.<name>.archiveBytes` | The size of TeX Live's archive of the package. |
 | `packages.<name>.sha512` | The SHA-512 of TeX Live's archive, from `texlive.tlpdb`. |
 | `packages.<name>.releaseArchive` | Only if the release hosts the package: the archive's path in the release, its size and its SHA-512. This archive is not byte-identical to TeX Live's archive. |
+| `packages.<name>.depends` | Optional. The packages that this package needs: TeX Live's `depend` entries, without collections and without packages that the index does not have. Only the direct dependencies, so the reader computes the closure. Each name is in the same index file or in `index-medium.json`. |
 | `packages.<name>.files` | The package's files that pdfTeX can read, by path relative to `texmf-dist`, with their sizes. |
 | `generated` | The generated files of this file's scope, by tree and path, with their sizes. Each file is at `index/generated/<scope>/<tree>/<path>` in the release. |
 

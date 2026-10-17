@@ -94,6 +94,13 @@
             "sha512": { "$ref": "#/$defs/sha512" }
           }
         },
+        "depends": {
+          "description": "The packages that this package needs (TeX Live's depend entries, without collections and without packages that the index does not have). Only the direct dependencies: the reader computes the closure. Each name is in the same index file, or in index-medium.json.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1,
+          "uniqueItems": true
+        },
         "files": {
           "description": "The package's files that the engine can read, relative to the texmf-dist tree.",
           "$ref": "#/$defs/fileSizes",

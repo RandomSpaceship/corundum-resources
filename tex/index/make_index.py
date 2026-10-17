@@ -188,12 +188,22 @@ def main():
         if any(in_medium) and not all(in_medium):
             problems.append(f"package {name} is only partly in the medium tree")
         package = packages[name]
-        scope_packages["medium" if all(in_medium) else "full-extra"][name] = {
+        entry = {
             "revision": package["revision"],
             "archiveBytes": package["containerBytes"],
             "sha512": package["sha512"],
             "files": dict(sorted(files_of_package[name].items())),
         }
+        # Direct dependencies that the index has. Collections and packages
+        # without engine files (for example binaries) are left out.
+        depends = sorted({dependency for dependency in package["depends"] if dependency in files_of_package and dependency != name})
+        if depends:
+            entry["depends"] = depends
+        scope_packages["medium" if all(in_medium) else "full-extra"][name] = entry
+    for name, entry in scope_packages["medium"].items():
+        for dependency in entry.get("depends", []):
+            if dependency not in scope_packages["medium"]:
+                problems.append(f"medium package {name} depends on {dependency}, which is not in the medium scope")
     if problems:
         raise SystemExit("\n".join(problems[:20]))
 

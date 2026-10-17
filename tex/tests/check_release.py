@@ -3,7 +3,8 @@ consistency of its files. A flake check (tex-release) runs it.
 
 - index-medium.json and index-full-extra.json match docs/index.schema.json,
   and manifest.json matches docs/release-manifest.schema.json.
-- No package is in both index files.
+- No package is in both index files. Each depends entry names a package of
+  the same index file or of index-medium.json.
 - manifest.json lists every other file of the release, with the correct size
   and SHA-512.
 - Each releaseArchive entry agrees with the manifest. Each release archive
@@ -84,6 +85,12 @@ def main():
     both = set(indexes["medium"]["packages"]) & set(indexes["full-extra"]["packages"])
     if both:
         problem(f"packages in both index files: {sorted(both)[:5]}")
+    for scope, index in indexes.items():
+        known = set(index["packages"]) | set(indexes["medium"]["packages"])
+        for name, package in index["packages"].items():
+            unknown = [dependency for dependency in package.get("depends", []) if dependency not in known]
+            if unknown:
+                problem(f"index-{scope}.json: {name} depends on packages that are not in the index: {unknown}")
     if indexes["medium"]["texlive"] != indexes["full-extra"]["texlive"] or indexes["medium"]["texlive"] != manifest["upstream"]["texliveData"]:
         problem("the index files and the manifest disagree on the TeX Live release")
 
