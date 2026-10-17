@@ -107,6 +107,38 @@ test('scope switch: the check reads wrapped logs, pgfplots libraries, and ignore
   assert.equal(engineApi.unwrapTexLog('a'.repeat(79) + '\nb\nc'), 'a'.repeat(79) + 'b\nc');
 });
 
+// The text of page 1, as a reader copies it (pdftotext).
+function copiedText(pdfBytes) {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'text-'));
+  try {
+    fs.writeFileSync(path.join(directory, 'page.pdf'), pdfBytes);
+    return childProcess.execFileSync('pdftotext', [path.join(directory, 'page.pdf'), '-'], { encoding: 'utf8' });
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+test('copied text: pdflatex.fmt maps glyphs to Unicode, and glyphtounicode-cmex adds the large math symbols', async () => {
+  const { engine } = await newEngine({ scope: 'medium' });
+  const document = readDocument('copied-text');
+  const plain = engine.compile(document);
+  assertCompiled(plain, 'copied-text');
+  const plainText = copiedText(plain.pdf);
+  // LaTeX reads glyphtounicode.tex into the format, so these need nothing.
+  for (const expected of ['office', 'efficient', 'fluff', '\u2014', '\u201Cquotes\u201D', '\u03B1', '\u03B2', '\u2264', '\u2192', '\u221E']) {
+    assert.ok(plainText.includes(expected), `copied text has ${expected}: ${plainText}`);
+  }
+  assert.ok(!plainText.includes('\u2211'), 'without glyphtounicode-cmex, the large sum is not a sum sign');
+  const withCmex = engine.compile(document.replace('\\begin{document}', '\\input{glyphtounicode-cmex}\n\\begin{document}'));
+  assertCompiled(withCmex, 'copied-text with glyphtounicode-cmex');
+  const cmexText = copiedText(withCmex.pdf);
+  // Each size of a large symbol has its own variation selector (U+FE01 to U+FE04).
+  for (const expected of ['\u2211', '(', ')', '\u222B']) {
+    assert.ok(cmexText.includes(expected), `copied text with glyphtounicode-cmex has ${expected}: ${cmexText}`);
+  }
+  assert.ok(renderFirstPage(withCmex.pdf).equals(renderFirstPage(plain.pdf)), 'glyphtounicode-cmex does not change the page');
+});
+
 test('lazy directories: the documents give the same PDFs, and only a few directories are made', async () => {
   for (const scope of ['medium', 'full']) {
     const { engine: eager } = await newEngine({ scope });
