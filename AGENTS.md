@@ -8,7 +8,7 @@ quartz-resources ([GitHub](https://github.com/RandomSpaceship/quartz-resources))
 
 The first resource is the **LaTeX/TikZ engine**: pdfTeX compiled to WebAssembly (with [BusyTeX](https://github.com/busytex/busytex)), a bundle of TeX files, and a precompiled format. quartz uses it to show TikZ diagrams on desktop and on Android. More resources can follow.
 
-The work has phases (see below). Phases 1, 2 and 3 are complete. Phase 5 (SVG output) is in progress.
+The work has phases (see below). Phases 1, 2, 3 and 5 are complete. The next phase is 6 (the wrapper library).
 
 ## Environment
 
@@ -90,6 +90,7 @@ The quartz repo's [`AGENTS.md`](https://github.com/RandomSpaceship/quartz/blob/m
   - Bitmap output is not permitted: it breaks zoom and text.
   - Selectable text in the diagram SVGs is good to have, but not necessary.
   - **Embedded PDFs** (quartz, not this repo) must have selectable text and follow the theme. pdf.js is the first choice (text layer, `pageColors`).
+  - The recommended converter is hayro-svg (pure Rust, MIT or Apache-2.0). Phase 5 has the reason.
 
 ## Phase 1: browser test of lazy file loading (complete, 2026-10-17)
 
@@ -125,15 +126,19 @@ What phase 1 settled:
 
 Not done in phase 3: a package stand-in in the browser server. The browser suite serves files from the full tree. The Node tests cover package installs.
 
+## Phase 5: SVG output (complete, 2026-10-18)
+
+quartz converts the PDF to SVG in Rust, so this repo builds no converter. `tex/reference/` has the reference set and the comparison tool. Results: [`docs/findings/phase-5-svg-output.md`](docs/findings/phase-5-svg-output.md).
+- `nix build .#tex-reference`: for each test document, the engine's PDF, a 600 dpi page image, the page text, and SVGs from `pdftocairo` and `dvisvgm`.
+- `compare_svg.py` (uv or Nix) compares quartz's SVGs with the page images, and reports size, text, how black is written, and shared ids. Use `--renderer chromium` for decisions. The check `tex-reference` makes sure that a correct converter gives 0.0 %.
+- **hayro-svg is the recommended converter for quartz.** In the hayro of Typst 0.14.2, 6 of 7 documents match the PDF exactly in Chromium. A hatching pattern has gaps. The other good converters are GPL or AGPL, and quartz is MIT.
+- quartz must give each inline SVG its own id prefix, and can change hayro's `#000000` to `currentColor` for the theme.
+- **Copied text:** `pdflatex.fmt` already maps glyphs to Unicode. For large math symbols, quartz should put `\input{glyphtounicode-cmex}` in the `tikz` preamble. `pdflatex.fmt` stays LaTeX's standard format.
+
 ## Later phases
 
 4. **Format file:** phase 3 did `pdflatex.fmt` (in the bundle). The shared TikZ format belongs to quartz. The screening tool and its check stay here. Still to do: a test that a format built on the device is the same as one built in Node.
-5. **SVG output (in progress):** quartz converts the PDF in Rust, so this repo builds no converter. The work here:
-   - a reference set: for each test document, the engine's PDF, reference SVGs from native `pdftocairo` and `dvisvgm`, PNGs, and the expected text;
-   - a comparison tool (Python, also with uv on Windows) that checks quartz's SVGs against the reference set;
-   - a test of copied text (`glyphtounicode`), and a decision on where it belongs;
-   - a survey of the Rust PDF → SVG crates, as a findings file.
-6. **JS wrapper library:** the small, typed API that quartz imports (load the engine, supply files, compile → SVG or errors). It runs in a worker.
+6. **JS wrapper library:** the small, typed API that quartz imports (load the engine, supply files, compile → PDF or errors; quartz converts the PDF to SVG). It runs in a worker.
    - Keep it independent of Tauri. quartz supplies the file-fetching layer.
    - It owns the lazy file node, the lazy directories, the scope switch and the cleanup after each run (stack pointer, open files, heap reset). It must restart the worker if the engine aborts.
    - quartz passes in the scheme's base URL, because it differs by platform: `http://<scheme>.localhost/` on Windows and Android, `<scheme>://localhost/` on macOS, iOS and Linux.
