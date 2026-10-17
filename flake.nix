@@ -156,6 +156,11 @@
         tex-resources = tex-tests.tests;
         tex-release = tex-tests.release-check;
         tex-reference = tex-reference.check;
+        tex-js-browser = pkgs.callPackage ./js/tests {
+          js = tex-js;
+          site = tex-tests.site;
+          documents = ./tex/testdocs;
+        };
       };
 
       # Tools for working on the spike by hand: Node for the tests, Chromium for
