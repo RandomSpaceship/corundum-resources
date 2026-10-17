@@ -1,27 +1,37 @@
 """Pack the TeX package archives that a release publishes.
 
   common/<package>.r<revision>.tar.xz
-                one archive for each common package (index flag "common")
+                one archive for each common package: the "common" list of
+                package-sets.json with its dependencies, and every package
+                that has a file in the bundle (on a miss, quartz downloads the
+                whole package, so these are the likely ones)
   medium.tar.xz all files of the medium layer, in one archive, for offline use
   manifest.json each archive with its SHA-256, size, packages and file count
 
 Each archive holds the package's files as the index lists them, at their
-paths under texmf-dist (for example "texmf-dist/tex/latex/pgfplots/..."). The
+paths relative to texmf-dist (for example "tex/latex/pgfplots/..."), as in
+TeX Live's own archives, so one unpack step serves both. The
 archives are repacks of nixpkgs' unpacked packages, so they are not
 byte-identical to TeX Live's archives, and the manifest's SHA-256 values
 verify them. The output is reproducible: sorted entries, fixed time stamps and
 owners, and xz with a fixed block size.
 
-  python3 make_archives.py --index INDEX --tree FULL_TREE --out OUT
+  python3 make_archives.py --index INDEX --tlpdb TLPDB --package-sets SETS \
+      --bundle-stats BUNDLE_STATS --tree FULL_TREE --out OUT
 """
 
 import argparse
 import hashlib
 import json
 import subprocess
+import sys
 import tarfile
 from collections import defaultdict
 from pathlib import Path
+
+# make_index.py reads texlive.tlpdb (PYTHONPATH in Nix builds).
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "index"))
+from make_index import dependency_closure, read_tlpdb  # noqa: E402
 
 DIST_MOUNT = "/texlive/texmf-dist/"
 XZ = ["xz", "--format=xz", "-9", "--threads=8", "--block-size=16MiB", "--check=crc64", "--stdout"]
@@ -32,7 +42,7 @@ def write_tar(relative_paths, tree, handle):
     with tarfile.open(fileobj=handle, mode="w|", format=tarfile.PAX_FORMAT) as archive:
         for relative_path in sorted(relative_paths):
             source = tree / relative_path
-            info = tarfile.TarInfo("texmf-dist/" + relative_path)
+            info = tarfile.TarInfo(relative_path)
             info.size = source.stat().st_size
             info.mtime = 0
             info.mode = 0o644
@@ -59,6 +69,9 @@ def write_archive(path, relative_paths, tree):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--index", required=True, help="index.json (tex/index)")
+    parser.add_argument("--tlpdb", required=True, help="texlive.tlpdb.xz, for the dependencies")
+    parser.add_argument("--package-sets", required=True)
+    parser.add_argument("--bundle-stats", required=True, help="stats.json of tex/bundle")
     parser.add_argument("--tree", required=True, help="share/texmf of the full tree")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
@@ -69,12 +82,16 @@ def main():
     for path, _, package_number in index["files"]:
         files_of_package[package_number].append(path.removeprefix(DIST_MOUNT))
 
+    packages, _ = read_tlpdb(args.tlpdb)
+    listed = dependency_closure(json.loads(Path(args.package_sets).read_text())["common"], packages)
+    bundle_packages = set(json.loads(Path(args.bundle_stats).read_text())["packages"])
     manifest = {"texlive": index["texlive"], "common": {}, "medium": None}
-    for package_number, (name, revision, _, _, _, common) in enumerate(index["packages"]):
-        if common:
+    for package_number, (name, revision, _, _, _) in enumerate(index["packages"]):
+        if name in listed or name in bundle_packages:
             file_name = f"common/{name}.r{revision}.tar.xz"
             manifest["common"][name] = dict(write_archive(out / file_name, files_of_package[package_number], tree),
-                                            path=file_name, revision=revision)
+                                            path=file_name, revision=revision,
+                                            listed=name in listed, inBundle=name in bundle_packages)
 
     medium_numbers = [number for number, row in enumerate(index["packages"]) if row[4] == "medium"]
     medium_paths = [relative_path for number in medium_numbers for relative_path in files_of_package[number]]

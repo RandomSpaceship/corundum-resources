@@ -1,7 +1,7 @@
 // Page side of the spike: runs the measurement suite against engine workers.
 //
 // URL parameters (used by tools/run_browser.py):
-//   suite=1     run on load        configs=quick|all|formats|hybrid|reset
+//   suite=1     run on load        configs=quick|all|formats|hybrid|reset|scopes
 //   memory=1    measure memory     report=1  POST results to the server
 //   browser=…   name for the results file
 const params = new URLSearchParams(location.search);
@@ -366,6 +366,11 @@ function renderFormats(formats) {
 }
 
 function render(results) {
+  if (results.scopes) {
+    renderScopes(results.scopes);
+    renderChecks(results.checks);
+    return;
+  }
   if (results.hybrid) {
     renderHybrid(results.hybrid);
     renderChecks(results.checks);
@@ -394,6 +399,66 @@ function render(results) {
   renderChecks(results.checks);
 }
 
+// The scopes suite (phase 3, needs the tex/ site: index version 2 and the
+// bundle of tex/bundle): for each scope, with and without lazy directories,
+// cold workers that preload the bundle and register the scope's files, then
+// compile minimal (cold and warm) and chessboard (outside the medium scope).
+// Each worker runs between marks, so run_browser.py --pss gives the memory of
+// each configuration.
+const SCOPE_RUNS = 3;
+// The medium scope loads index-medium.json, the full scope index.json.
+const SCOPE_CONFIGS = [
+  { scope: 'medium', lazyDirectories: false },
+  { scope: 'medium', lazyDirectories: true },
+  { scope: 'full', lazyDirectories: false },
+  { scope: 'full', lazyDirectories: true },
+];
+async function runScopes(texSources, checks) {
+  const results = {};
+  for (const { scope, lazyDirectories } of SCOPE_CONFIGS) {
+    const name = scope + (lazyDirectories ? '+lazydirs' : '');
+    results[name] = [];
+    for (let i = 0; i < SCOPE_RUNS; i++) {
+      const label = `scope ${name} ${i + 1}`;
+      mark(`start ${label}`);
+      const initStart = now();
+      const engine = new EngineWorker(`${scope}-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+      const init = await engine.call('init', { variant: 'B', lsR: true, resetMode: 'dirty', bundleName: 'resources', scope, lazyDirectories,
+        indexName: scope === 'medium' ? 'index-medium' : 'index' });
+      init.pageMs = now() - initStart;
+      const cold = await engine.call('compile', { texSource: texSources.minimal });
+      const toPdfMs = now() - initStart;
+      const warm = await engine.call('compile', { texSource: texSources.minimal });
+      const chess = await engine.call('compile', { texSource: texSources.chessboard });
+      mark(`end ${label}`);
+      engine.terminate();
+      checks.push({ config: label, what: 'minimal compiles', pass: cold.exitCode === 0 && warm.exitCode === 0 });
+      checks.push({ config: label, what: scope === 'full' ? 'chessboard compiles' : 'chessboard fails (outside the medium scope)',
+        pass: (chess.exitCode === 0) === (scope === 'full') });
+      results[name].push({ init, cold: slim(cold), warm: slim(warm), chess: slim(chess), toPdfMs });
+      log(label, `index ${Math.round(init.indexBytes / 1024)} KB in ${Math.round(init.indexMs)} ms,`,
+        `register ${init.registration.files} files / ${init.registration.dirs} dirs in ${Math.round(init.registration.ms)} ms,`,
+        `init ${Math.round(init.pageMs)} ms, minimal cold ${Math.round(cold.runMs)} ms (${cold.requests.count} req), warm ${Math.round(warm.runMs)} ms,`,
+        `chessboard ${chess.exitCode === 0 ? Math.round(chess.runMs) + ' ms, ' + chess.requests.count + ' req' : 'failed'}`);
+    }
+  }
+  return results;
+}
+
+function renderScopes(scopes) {
+  const rows = [];
+  for (const [scope, runs] of Object.entries(scopes)) {
+    for (const run of runs) {
+      rows.push(`<tr><td>${scope}</td><td>${Math.round(run.init.indexBytes / 1024)}</td><td>${Math.round(run.init.indexMs)}</td>
+        <td>${run.init.registration.files}</td><td>${Math.round(run.init.registration.ms)}</td><td>${Math.round(run.init.pageMs)}</td>
+        <td>${Math.round(run.cold.runMs)}</td><td>${Math.round(run.warm.runMs)}</td><td>${Math.round(run.toPdfMs)}</td>
+        <td>${run.chess.exitCode === 0 ? Math.round(run.chess.runMs) : 'fails'}</td></tr>`);
+    }
+  }
+  element('summary').innerHTML = `<table><tr><th>scope</th><th>index KB</th><th>index ms</th><th>files</th><th>register ms</th>
+    <th>init ms</th><th>minimal cold</th><th>warm</th><th>start → PDF</th><th>chessboard ms</th></tr>${rows.join('')}</table>`;
+}
+
 function renderChecks(checks) {
   const failed = checks.filter((check) => !check.pass);
   element('checks').innerHTML = `<p class="${failed.length ? 'fail' : 'pass'}">${checks.length - failed.length}/${checks.length} passed</p>`
@@ -405,7 +470,7 @@ function renderChecks(checks) {
 async function runSuite(configSet) {
   element('log').textContent = '';
   const texSources = {};
-  for (const documentName of [...DOCUMENTS, 'broken']) {
+  for (const documentName of [...DOCUMENTS, 'broken', ...(configSet === 'scopes' ? ['chessboard'] : [])]) {
     texSources[documentName] = await (await fetch(`testdocs/${documentName}.tex`)).text();
   }
   const results = {
@@ -429,6 +494,7 @@ async function runSuite(configSet) {
     const formatContents = await (await fetch('testdocs/format-contents.json')).json();
     if (configSet === 'formats') results.formats = await runFormats(texSources, formatContents, results.checks, pdfs);
     else if (configSet === 'hybrid') results.hybrid = await runHybrid(texSources, results.checks, pdfs);
+    else if (configSet === 'scopes') results.scopes = await runScopes(texSources, results.checks);
     else for (const config of CONFIGS[configSet]) results.configs.push(await runConfig(config, texSources, results.checks, pdfs));
   } catch (error) {
     results.error = String(error.stack || error);

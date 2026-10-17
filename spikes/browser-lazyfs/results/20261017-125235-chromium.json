@@ -1,0 +1,963 @@
+{
+ "meta": {
+  "browser": "chromium",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+  "date": "2026-10-17T02:52:21.808Z",
+  "crossOriginIsolated": true,
+  "httpCache": false,
+  "hardwareConcurrency": 16,
+  "deviceMemory": 16,
+  "configs": "scopes"
+ },
+ "configs": [],
+ "checks": [
+  {
+   "config": "scope medium 1",
+   "what": "minimal compiles",
+   "pass": true
+  },
+  {
+   "config": "scope medium 1",
+   "what": "chessboard fails (outside the medium scope)",
+   "pass": true
+  },
+  {
+   "config": "scope medium 2",
+   "what": "minimal compiles",
+   "pass": true
+  },
+  {
+   "config": "scope medium 2",
+   "what": "chessboard fails (outside the medium scope)",
+   "pass": true
+  },
+  {
+   "config": "scope medium 3",
+   "what": "minimal compiles",
+   "pass": true
+  },
+  {
+   "config": "scope medium 3",
+   "what": "chessboard fails (outside the medium scope)",
+   "pass": true
+  },
+  {
+   "config": "scope full 1",
+   "what": "minimal compiles",
+   "pass": true
+  },
+  {
+   "config": "scope full 1",
+   "what": "chessboard compiles",
+   "pass": true
+  },
+  {
+   "config": "scope full 2",
+   "what": "minimal compiles",
+   "pass": true
+  },
+  {
+   "config": "scope full 2",
+   "what": "chessboard compiles",
+   "pass": true
+  },
+  {
+   "config": "scope full 3",
+   "what": "minimal compiles",
+   "pass": true
+  },
+  {
+   "config": "scope full 3",
+   "what": "chessboard compiles",
+   "pass": true
+  }
+ ],
+ "marks": [
+  [
+   1792205541809,
+   "start scope medium 1"
+  ],
+  [
+   1792205542822,
+   "end scope medium 1"
+  ],
+  [
+   1792205542822,
+   "start scope medium 2"
+  ],
+  [
+   1792205543742,
+   "end scope medium 2"
+  ],
+  [
+   1792205543742,
+   "start scope medium 3"
+  ],
+  [
+   1792205544671,
+   "end scope medium 3"
+  ],
+  [
+   1792205544671,
+   "start scope full 1"
+  ],
+  [
+   1792205548014,
+   "end scope full 1"
+  ],
+  [
+   1792205548014,
+   "start scope full 2"
+  ],
+  [
+   1792205551625,
+   "end scope full 2"
+  ],
+  [
+   1792205551625,
+   "start scope full 3"
+  ],
+  [
+   1792205555048,
+   "end scope full 3"
+  ]
+ ],
+ "scopes": {
+  "medium": [
+   {
+    "init": {
+     "scriptsMs": 6.685000002384186,
+     "indexMs": 89.74000000953674,
+     "indexFetchMs": 33.03999999165535,
+     "indexBytes": 13932503,
+     "indexFiles": 27316,
+     "bundleFetch": {
+      "ms": 17.819999992847443,
+      "bytes": 10172622
+     },
+     "preload": {
+      "ms": 6.4000000059604645,
+      "files": 233,
+      "bytes": 10172622
+     },
+     "instantiateMs": 15.430000007152557,
+     "heapCheckMs": 0.4699999988079071,
+     "headerBytes": 983040,
+     "registration": {
+      "ms": 310.9399999976158,
+      "files": 27084,
+      "dirs": 3680,
+      "bytes": 473892295
+     },
+     "heapBytes": 67108864,
+     "totalMs": 449.0149999856949,
+     "pageMs": 454.7049999833107
+    },
+    "cold": {
+     "exitCode": 0,
+     "crashed": null,
+     "runMs": 252.94999998807907,
+     "resetMs": 32.21999999880791,
+     "stackLeak": 448,
+     "leakedStreams": [
+      "/home/web_user/fmt/pdflatex.fmt42.fls"
+     ],
+     "filesLoaded": 3,
+     "bytesLoaded": 961860,
+     "requests": {
+      "count": 3,
+      "head": 0,
+      "get": 3,
+      "bytes": 961860,
+      "ms": 6.700000017881393
+     },
+     "pdfBytes": 9387
+    },
+    "warm": {
+     "exitCode": 0,
+     "crashed": null,
+     "runMs": 198.49000000953674,
+     "resetMs": 6.144999980926514,
+     "stackLeak": 448,
+     "leakedStreams": [
+      "/home/web_user/fmt/pdflatex.fmt42.fls"
+     ],
+     "filesLoaded": 0,
+     "bytesLoaded": 0,
+     "requests": {
+      "count": 0,
+      "head": 0,
+      "get": 0,
+      "bytes": 0,
+      "ms": 0
+     },
+     "pdfBytes": 9387
+    },
+    "chess": {
+     "exitCode": 1,
+     "crashed": null,
+     "runMs": 56.41499999165535,
+     "resetMs": 6.2750000059604645,
+     "stackLeak": 464,
+     "leakedStreams": [
+      "/home/web_user/project/main.tex",
+      "/home/web_user/fmt/pdflatex.fmt42.fls"
+     ],
+     "filesLoaded": 0,
+     "bytesLoaded": 0,
+     "requests": {
+      "count": 0,
+      "head": 0,
+      "get": 0,
+      "bytes": 0,
+      "ms": 0
+     },
+     "logTail": ".5 ifluatex legacy package. Use iftex instead.\n\n(/texlive/texmf-dist/tex/generic/iftex/iftex.sty\nPackage: iftex 2024/12/12 v1.0g TeX engine tests\n))\n(/texlive/texmf-dist/tex/latex/xkeyval/xkeyval.sty\nPackage: xkeyval 2025/11/04 v2.10 package option processing (HA)\n\n(/texlive/texmf-dist/tex/generic/xkeyval/xkeyval.tex\n(/texlive/texmf-dist/tex/generic/xkeyval/xkvutils.tex\n\\XKV@toks=\\toks17\n\\XKV@tempa@toks=\\toks18\n\\XKV@tempb@toks=\\toks19\n\n(/texlive/texmf-dist/tex/generic/xkeyval/keyval.tex))\n\\XKV@depth=\\count275\nFile: xkeyval.tex 2014/12/03 v2.7a key=value parser (HA)\n))\n\\sa@internal=\\count276\n\\c@sapage=\\count277\n\n(/texlive/texmf-dist/tex/latex/standalone/standalone.cfg\nFile: standalone.cfg 2025/02/22 v1.5a Default configuration file for 'standalon\ne' class\n)\n(/texlive/texmf-dist/tex/latex/base/article.cls\nDocument Class: article 2025/01/22 v1.4n Standard LaTeX document class\n(/texlive/texmf-dist/tex/latex/base/size10.clo\nFile: size10.clo 2025/01/22 v1.4n Standard LaTeX file (size option)\n)\n\\c@part=\\count278\n\\c@section=\\count279\n\\c@subsection=\\count280\n\\c@subsubsection=\\count281\n\\c@paragraph=\\count282\n\\c@subparagraph=\\count283\n\\c@figure=\\count284\n\\c@table=\\count285\n\\abovecaptionskip=\\skip49\n\\belowcaptionskip=\\skip50\n\\bibindent=\\dimen148\n)\n\\sa@box=\\box53\n)\n\n! LaTeX Error: File `chessboard.sty' not found.\n\nType X to quit or <RETURN> to proceed,\nor enter new name. (Default extension: sty)\n\nEnter file name: \n! Emergency stop.\n<read *> \n         \nl.7 \\begin\n          {document}^^M\n*** (cannot \\read from terminal in nonstop modes)\n\n \nHere is how much of TeX's memory you used:\n 881 strings out of 468659\n 14540 string characters out of 5447011\n 433756 words of memory out of 5000000\n 29677 multiletter control sequences out of 15000+600000\n 627721 words of font info for 40 fonts, out of 8000000 for 9000\n 430 hyphenation exceptions out of 8191\n 57i,0n,71p,215b,36s stack positions out of 10000i,1000n,20000p,200000b,200000s\n!  ==> Fatal error occurred, no output PDF file produced!\n"
+    },
+    "toPdfMs": 741.6749999821186
+   },
+   {
+    "init": {
+     "scriptsMs": 6.199999988079071,
+     "indexMs": 61.04999998211861,
+     "indexFetchMs": 27.28499999642372,
+     "indexBytes": 13932503,
+     "indexFiles": 27316,
+     "bundleFetch": {
+      "ms": 13.84500002861023,
+      "bytes": 10172622
+     },
+     "preload": {
+      "ms": 5.9749999940395355,
+      "files": 233,
+      "bytes": 10172622
+     },
+     "instantiateMs": 11.665000021457672,
+     "heapCheckMs": 0.4350000023841858,
+     "headerBytes": 983040,
+     "registration": {
+      "ms": 259.705000013113,
+      "files": 27084,
+      "dirs": 3680,
+      "bytes": 473892295
+     },
+     "heapBytes": 67108864,
+     "totalMs": 360.294999986887,
+     "pageMs": 371.9650000035763
+    },
+    "cold": {
+     "exitCode": 0,
+     "crashed": null,
+     "runMs": 250.43000000715256,
+     "resetMs": 29.15999999642372,
+     "stackLeak": 448,
+     "leakedStreams": [
+      "/home/web_user/fmt/pdflatex.fmt42.fls"
+     ],
+     "filesLoaded": 3,
+     "bytesLoaded": 961860,
+     "requests": {
+      "count": 3,
+      "head": 0,
+      "get": 3,
+      "bytes": 961860,
+      "ms": 8.049999982118607
+     },
+     "pdfBytes": 9387
+    },
+    "warm": {
+     "exitCode": 0,
+     "crashed": null,
+     "runMs": 190.11000001430511,
+     "resetMs": 6.715000003576279,
+     "stackLeak": 448,
+     "leakedStreams": [
+      "/home/web_user/fmt/pdflatex.fmt42.fls"
+     ],
+     "filesLoaded": 0,
+     "bytesLoaded": 0,
+     "requests": {
+      "count": 0,
+      "head": 0,
+      "get": 0,
+      "bytes": 0,
+      "ms": 0
+     },
+     "pdfBytes": 9387
+    },
+    "chess": {
+     "exitCode": 1,
+     "crashed": null,
+     "runMs": 56.58499997854233,
+     "resetMs": 7.33500000834465,
+     "stackLeak": 464,
+     "leakedStreams": [
+      "/home/web_user/project/main.tex",
+      "/home/web_user/fmt/pdflatex.fmt42.fls"
+     ],
+     "filesLoaded": 0,
+     "bytesLoaded": 0,
+     "requests": {
+      "count": 0,
+      "head": 0,
+      "get": 0,
+      "bytes": 0,
+      "ms": 0
+     },
+     "logTail": ".5 ifluatex legacy package. Use iftex instead.\n\n(/texlive/texmf-dist/tex/generic/iftex/iftex.sty\nPackage: iftex 2024/12/12 v1.0g TeX engine tests\n))\n(/texlive/texmf-dist/tex/latex/xkeyval/xkeyval.sty\nPackage: xkeyval 2025/11/04 v2.10 package option processing (HA)\n\n(/texlive/texmf-dist/tex/generic/xkeyval/xkeyval.tex\n(/texlive/texmf-dist/tex/generic/xkeyval/xkvutils.tex\n\\XKV@toks=\\toks17\n\\XKV@tempa@toks=\\toks18\n\\XKV@tempb@toks=\\toks19\n\n(/texlive/texmf-dist/tex/generic/xkeyval/keyval.tex))\n\\XKV@depth=\\count275\nFile: xkeyval.tex 2014/12/03 v2.7a key=value parser (HA)\n))\n\\sa@internal=\\count276\n\\c@sapage=\\count277\n\n(/texlive/texmf-dist/tex/latex/standalone/standalone.cfg\nFile: standalone.cfg 2025/02/22 v1.5a Default configuration file for 'standalon\ne' class\n)\n(/texlive/texmf-dist/tex/latex/base/article.cls\nDocument Class: article 2025/01/22 v1.4n Standard LaTeX document class\n(/texlive/texmf-dist/tex/latex/base/size10.clo\nFile: size10.clo 2025/01/22 v1.4n Standard LaTeX file (size option)\n)\n\\c@part=\\count278\n\\c@section=\\count279\n\\c@subsection=\\count280\n\\c@subsubsection=\\count281\n\\c@paragraph=\\count282\n\\c@subparagraph=\\count283\n\\c@figure=\\count284\n\\c@table=\\count285\n\\abovecaptionskip=\\skip49\n\\belowcaptionskip=\\skip50\n\\bibindent=\\dimen148\n)\n\\sa@box=\\box53\n)\n\n! LaTeX Error: File `chessboard.sty' not found.\n\nType X to quit or <RETURN> to proceed,\nor enter new name. (Default extension: sty)\n\nEnter file name: \n! Emergency stop.\n<read *> \n         \nl.7 \\begin\n          {document}^^M\n*** (cannot \\read from terminal in nonstop modes)\n\n \nHere is how much of TeX's memory you used:\n 881 strings out of 468659\n 14540 string characters out of 5447011\n 433756 words of memory out of 5000000\n 29677 multiletter control sequences out of 15000+600000\n 627721 words of font info for 40 fonts, out of 8000000 for 9000\n 430 hyphenation exceptions out of 8191\n 57i,0n,71p,215b,36s stack positions out of 10000i,1000n,20000p,200000b,200000s\n!  ==> Fatal error occurred, no output PDF file produced!\n"
+    },
+    "toPdfMs": 653.4600000083447
+   },
+   {
+    "init": {
+     "scriptsMs": 6.125,
+     "indexMs": 63.44999998807907,
+     "indexFetchMs": 28.2049999833107,
+     "indexBytes": 13932503,
+     "indexFiles": 27316,
+     "bundleFetch": {
+      "ms": 14.594999998807907,
+      "bytes": 10172622
+     },
+     "preload": {
+      "ms": 6.21000000834465,
+      "files": 233,
+      "bytes": 10172622
+     },
+     "instantiateMs": 9.350000023841858,
+     "heapCheckMs": 0.5049999952316284,
+     "headerBytes": 983040,
+     "registration": {
+      "ms": 265.5300000011921,
+      "files": 27084,
+      "dirs": 3680,
+      "bytes": 473892295
+     },
+     "heapBytes": 67108864,
+     "totalMs": 367.2349999845028,
+     "pageMs": 379.69999998807907
+    },
+    "cold": {
+     "exitCode": 0,
+     "crashed": null,
+     "runMs": 253.5300000011921,
+     "resetMs": 29.15999999642372,
+     "stackLeak": 448,
+     "leakedStreams": [
+      "/home/web_user/fmt/pdflatex.fmt42.fls"
+     ],
+     "filesLoaded": 3,
+     "bytesLoaded": 961860,
+     "requests": {
+      "count": 3,
+      "head": 0,
+      "get": 3,
+      "bytes": 961860,
+      "ms": 8.5450000166893
+     },
+     "pdfBytes": 9387
+    },
+    "warm": {
+     "exitCode": 0,
+     "crashed": null,
+     "runMs": 190.5300000011921,
+     "resetMs": 6.144999980926514,
+     "stackLeak": 448,
+     "leakedStreams": [
+      "/home/web_user/fmt/pdflatex.fmt42.fls"
+     ],
+     "filesLoaded": 0,
+     "bytesLoaded": 0,
+     "requests": {
+      "count": 0,
+      "head": 0,
+      "get": 0,
+      "bytes": 0,
+      "ms": 0
+     },
+     "pdfBytes": 9387
+    },
+    "chess": {
+     "exitCode": 1,
+     "crashed": null,
+     "runMs": 56.82499998807907,
+     "resetMs": 6.399999976158142,
+     "stackLeak": 464,
+     "leakedStreams": [
+      "/home/web_user/project/main.tex",
+      "/home/web_user/fmt/pdflatex.fmt42.fls"
+     ],
+     "filesLoaded": 0,
+     "bytesLoaded": 0,
+     "requests": {
+      "count": 0,
+      "head": 0,
+      "get": 0,
+      "bytes": 0,
+      "ms": 0
+     },
+     "logTail": ".5 ifluatex legacy package. Use iftex instead.\n\n(/texlive/texmf-dist/tex/generic/iftex/iftex.sty\nPackage: iftex 2024/12/12 v1.0g TeX engine tests\n))\n(/texlive/texmf-dist/tex/latex/xkeyval/xkeyval.sty\nPackage: xkeyval 2025/11/04 v2.10 package option processing (HA)\n\n(/texlive/texmf-dist/tex/generic/xkeyval/xkeyval.tex\n(/texlive/texmf-dist/tex/generic/xkeyval/xkvutils.tex\n\\XKV@toks=\\toks17\n\\XKV@tempa@toks=\\toks18\n\\XKV@tempb@toks=\\toks19\n\n(/texlive/texmf-dist/tex/generic/xkeyval/keyval.tex))\n\\XKV@depth=\\count275\nFile: xkeyval.tex 2014/12/03 v2.7a key=value parser (HA)\n))\n\\sa@internal=\\count276\n\\c@sapage=\\count277\n\n(/texlive/texmf-dist/tex/latex/standalone/standalone.cfg\nFile: standalone.cfg 2025/02/22 v1.5a Default configuration file for 'standalon\ne' class\n)\n(/texlive/texmf-dist/tex/latex/base/article.cls\nDocument Class: article 2025/01/22 v1.4n Standard LaTeX document class\n(/texlive/texmf-dist/tex/latex/base/size10.clo\nFile: size10.clo 2025/01/22 v1.4n Standard LaTeX file (size option)\n)\n\\c@part=\\count278\n\\c@section=\\count279\n\\c@subsection=\\count280\n\\c@subsubsection=\\count281\n\\c@paragraph=\\count282\n\\c@subparagraph=\\count283\n\\c@figure=\\count284\n\\c@table=\\count285\n\\abovecaptionskip=\\skip49\n\\belowcaptionskip=\\skip50\n\\bibindent=\\dimen148\n)\n\\sa@box=\\box53\n)\n\n! LaTeX Error: File `chessboard.sty' not found.\n\nType X to quit or <RETURN> to proceed,\nor enter new name. (Default extension: sty)\n\nEnter file name: \n! Emergency stop.\n<read *> \n         \nl.7 \\begin\n          {document}^^M\n*** (cannot \\read from terminal in nonstop modes)\n\n \nHere is how much of TeX's memory you used:\n 881 strings out of 468659\n 14540 string characters out of 5447011\n 433756 words of memory out of 5000000\n 29677 multiletter control sequences out of 15000+600000\n 627721 words of font info for 40 fonts, out of 8000000 for 9000\n 430 hyphenation exceptions out of 8191\n 57i,0n,71p,215b,36s stack positions out of 10000i,1000n,20000p,200000b,200000s\n!  ==> Fatal error occurred, no output PDF file produced!\n"
+    },
+    "toPdfMs": 664.4000000059605
+   }
+  ],
+  "full": [
+   {
+    "init": {
+     "scriptsMs": 5.744999974966049,
+     "indexMs": 66.66500002145767,
+     "indexFetchMs": 28.040000021457672,
+     "indexBytes": 13932503,
+     "indexFiles": 161347,
+     "bundleFetch": {
+      "ms": 17.009999990463257,
+      "bytes": 10172622
+     },
+     "preload": {
+      "ms": 6.370000004768372,
+      "files": 233,
+      "bytes": 10172622
+     },
+     "instantiateMs": 9.194999992847443,
+     "heapCheckMs": 0.47999998927116394,
+     "headerBytes": 983040,
+     "registration": {
+      "ms": 2047.2400000095367,
+      "files": 161115,
+      "dirs": 6774,
+      "bytes": 2985984714
+     },
+     "heapBytes": 67108864,
+     "totalMs": 2154.294999986887,
+     "pageMs": 2165.7300000190735
+    },
+    "cold": {
+     "exitCode": 0,
+     "crashed": null,
+     "runMs": 388.35000002384186,
+     "resetMs": 27.96500000357628,
+     "stackLeak": 448,
+     "leakedStreams": [
+      "/home/web_user/fmt/pdflatex.fmt42.fls"
+     ],
+     "filesLoaded": 3,
+     "bytesLoaded": 9538371,
+     "requests": {
+      "count": 3,
+      "head": 0,
+      "get": 3,
+      "bytes": 9538371,
+      "ms": 21.16499999165535
+     },
+     "pdfBytes": 9387
+    },
+    "warm": {
+     "exitCode": 0,
+     "crashed": null,
+     "runMs": 290.08500000834465,
+     "resetMs": 7.649999976158142,
+     "stackLeak": 448,
+     "leakedStreams": [
+      "/home/web_user/fmt/pdflatex.fmt42.fls"
+     ],
+     "filesLoaded": 0,
+     "bytesLoaded": 0,
+     "requests": {
+      "count": 0,
+      "head": 0,
+      "get": 0,
+      "bytes": 0,
+      "ms": 0
+     },
+     "pdfBytes": 9387
+    },
+    "chess": {
+     "exitCode": 0,
+     "crashed": null,
+     "runMs": 451.455000013113,
+     "resetMs": 7.569999992847443,
+     "stackLeak": 448,
+     "leakedStreams": [
+      "/home/web_user/fmt/pdflatex.fmt42.fls"
+     ],
+     "filesLoaded": 18,
+     "bytesLoaded": 310362,
+     "requests": {
+      "count": 18,
+      "head": 0,
+      "get": 18,
+      "bytes": 310362,
+      "ms": 27.06999996304512
+     },
+     "pdfBytes": 26890
+    },
+    "toPdfMs": 2584.0699999928474
+   },
+   {
+    "init": {
+     "scriptsMs": 6.259999990463257,
+     "indexMs": 68.75,
+     "indexFetchMs": 24.90999999642372,
+     "indexBytes": 13932503,
+     "indexFiles": 161347,
+     "bundleFetch": {
+      "ms": 19.290000021457672,
+      "bytes": 10172622
+     },
+     "preload": {
+      "ms": 6.284999996423721,
+      "files": 233,
+      "bytes": 10172622
+     },
+     "instantiateMs": 9.930000007152557,
+     "heapCheckMs": 0.4749999940395355,
+     "headerBytes": 983040,
+     "registration": {
+      "ms": 2221.1349999904633,
+      "files": 161115,
+      "dirs": 6774,
+      "bytes": 2985984714
+     },
+     "heapBytes": 67108864,
+     "totalMs": 2333.5849999785423,
+     "pageMs": 2355.0999999940395
+    },
+    "cold": {
+     "exitCode": 0,
+     "crashed": null,
+     "runMs": 391.5149999856949,
+     "resetMs": 30.4200000166893,
+     "stackLeak": 448,
+     "leakedStreams": [
+      "/home/web_user/fmt/pdflatex.fmt42.fls"
+     ],
+     "filesLoaded": 3,
+     "bytesLoaded": 9538371,
+     "requests": {
+      "count": 3,
+      "head": 0,
+      "get": 3,
+      "bytes": 9538371,
+      "ms": 20.5450000166893
+     },
+     "pdfBytes": 9387
+    },
+    "warm": {
+     "exitCode": 0,
+     "crashed": null,
+     "runMs": 306.02500000596046,
+     "resetMs": 7.25,
+     "stackLeak": 448,
+     "leakedStreams": [
+      "/home/web_user/fmt/pdflatex.fmt42.fls"
+     ],
+     "filesLoaded": 0,
+     "bytesLoaded": 0,
+     "requests": {
+      "count": 0,
+      "head": 0,
+      "get": 0,
+      "bytes": 0,
+      "ms": 0
+     },
+     "pdfBytes": 9387
+    },
+    "chess": {
+     "exitCode": 0,
+     "crashed": null,
+     "runMs": 506.66499999165535,
+     "resetMs": 6.9200000166893005,
+     "stackLeak": 448,
+     "leakedStreams": [
+      "/home/web_user/fmt/pdflatex.fmt42.fls"
+     ],
+     "filesLoaded": 18,
+     "bytesLoaded": 310362,
+     "requests": {
+      "count": 18,
+      "head": 0,
+      "get": 18,
+      "bytes": 310362,
+      "ms": 46.59000000357628
+     },
+     "pdfBytes": 26890
+    },
+    "toPdfMs": 2779.0549999773502
+   },
+   {
+    "init": {
+     "scriptsMs": 9.11499997973442,
+     "indexMs": 92.65999999642372,
+     "indexFetchMs": 32.974999994039536,
+     "indexBytes": 13932503,
+     "indexFiles": 161347,
+     "bundleFetch": {
+      "ms": 18.46500000357628,
+      "bytes": 10172622
+     },
+     "preload": {
+      "ms": 6.270000010728836,
+      "files": 233,
+      "bytes": 10172622
+     },
+     "instantiateMs": 15.605000019073486,
+     "heapCheckMs": 0.49000000953674316,
+     "headerBytes": 983040,
+     "registration": {
+      "ms": 2090.8199999928474,
+      "files": 161115,
+      "dirs": 6774,
+      "bytes": 2985984714
+     },
+     "heapBytes": 67108864,
+     "totalMs": 2235.0499999821186,
+     "pageMs": 2241.7399999797344
+    },
+    "cold": {
+     "exitCode": 0,
+     "crashed": null,
+     "runMs": 373.39500001072884,
+     "resetMs": 28.419999986886978,
+     "stackLeak": 448,
+     "leakedStreams": [
+      "/home/web_user/fmt/pdflatex.fmt42.fls"
+     ],
+     "filesLoaded": 3,
+     "bytesLoaded": 9538371,
+     "requests": {
+      "count": 3,
+      "head": 0,
+      "get": 3,
+      "bytes": 9538371,
+      "ms": 19.794999986886978
+     },
+     "pdfBytes": 9387
+    },
+    "warm": {
+     "exitCode": 0,
+     "crashed": null,
+     "runMs": 293.30000001192093,
+     "resetMs": 8.089999973773956,
+     "stackLeak": 448,
+     "leakedStreams": [
+      "/home/web_user/fmt/pdflatex.fmt42.fls"
+     ],
+     "filesLoaded": 0,
+     "bytesLoaded": 0,
+     "requests": {
+      "count": 0,
+      "head": 0,
+      "get": 0,
+      "bytes": 0,
+      "ms": 0
+     },
+     "pdfBytes": 9387
+    },
+    "chess": {
+     "exitCode": 0,
+     "crashed": null,
+     "runMs": 466.7549999952316,
+     "resetMs": 8.189999997615814,
+     "stackLeak": 448,
+     "leakedStreams": [
+      "/home/web_user/fmt/pdflatex.fmt42.fls"
+     ],
+     "filesLoaded": 18,
+     "bytesLoaded": 310362,
+     "requests": {
+      "count": 18,
+      "head": 0,
+      "get": 18,
+      "bytes": 310362,
+      "ms": 25.3850000500679
+     },
+     "pdfBytes": 26890
+    },
+    "toPdfMs": 2645.3849999904633
+   }
+  ]
+ },
+ "pss": {
+  "method": "sum of /proc/<pid>/smaps_rollup Pss over the browser process tree, every 50 ms",
+  "peakTotalKB": 881991,
+  "peakProcessKB": 476693,
+  "segments": {
+   "scope medium 1": {
+    "peakTotalKB": 705118,
+    "peakProcessKB": 298194
+   },
+   "scope medium 2": {
+    "peakTotalKB": 714612,
+    "peakProcessKB": 306890
+   },
+   "scope medium 3": {
+    "peakTotalKB": 718285,
+    "peakProcessKB": 309721
+   },
+   "scope full 1": {
+    "peakTotalKB": 877986,
+    "peakProcessKB": 470197
+   },
+   "scope full 2": {
+    "peakTotalKB": 878625,
+    "peakProcessKB": 471811
+   },
+   "scope full 3": {
+    "peakTotalKB": 881991,
+    "peakProcessKB": 476693
+   }
+  },
+  "samples": [
+   [
+    1792205541103,
+    993,
+    993
+   ],
+   [
+    1792205541320,
+    65502,
+    65502
+   ],
+   [
+    1792205541556,
+    239664,
+    119445
+   ],
+   [
+    1792205541850,
+    434610,
+    148165
+   ],
+   [
+    1792205542138,
+    581372,
+    176869
+   ],
+   [
+    1792205542425,
+    627435,
+    220383
+   ],
+   [
+    1792205542716,
+    704938,
+    298014
+   ],
+   [
+    1792205543004,
+    607865,
+    200537
+   ],
+   [
+    1792205543289,
+    631388,
+    224113
+   ],
+   [
+    1792205543576,
+    709493,
+    302165
+   ],
+   [
+    1792205543865,
+    615609,
+    207133
+   ],
+   [
+    1792205544149,
+    616249,
+    207765
+   ],
+   [
+    1792205544433,
+    717265,
+    308709
+   ],
+   [
+    1792205544718,
+    603690,
+    194055
+   ],
+   [
+    1792205545007,
+    618118,
+    209487
+   ],
+   [
+    1792205545296,
+    644198,
+    235567
+   ],
+   [
+    1792205545579,
+    666394,
+    257763
+   ],
+   [
+    1792205545868,
+    690074,
+    281367
+   ],
+   [
+    1792205546155,
+    707450,
+    298743
+   ],
+   [
+    1792205546447,
+    723826,
+    315119
+   ],
+   [
+    1792205546735,
+    739154,
+    330315
+   ],
+   [
+    1792205547023,
+    782830,
+    374545
+   ],
+   [
+    1792205547312,
+    877266,
+    469309
+   ],
+   [
+    1792205547601,
+    877574,
+    469793
+   ],
+   [
+    1792205547887,
+    876938,
+    470169
+   ],
+   [
+    1792205548192,
+    744810,
+    338167
+   ],
+   [
+    1792205548484,
+    743530,
+    336887
+   ],
+   [
+    1792205548779,
+    744470,
+    337827
+   ],
+   [
+    1792205549070,
+    746502,
+    339859
+   ],
+   [
+    1792205549353,
+    746230,
+    339587
+   ],
+   [
+    1792205549641,
+    746151,
+    339521
+   ],
+   [
+    1792205549927,
+    746034,
+    339391
+   ],
+   [
+    1792205550213,
+    746014,
+    339371
+   ],
+   [
+    1792205550502,
+    784254,
+    377611
+   ],
+   [
+    1792205550795,
+    868358,
+    461715
+   ],
+   [
+    1792205551093,
+    876882,
+    470239
+   ],
+   [
+    1792205551396,
+    878176,
+    471533
+   ],
+   [
+    1792205551695,
+    881991,
+    476693
+   ],
+   [
+    1792205551988,
+    755897,
+    351235
+   ],
+   [
+    1792205552293,
+    756549,
+    351887
+   ],
+   [
+    1792205552591,
+    756521,
+    351859
+   ],
+   [
+    1792205552887,
+    758381,
+    353719
+   ],
+   [
+    1792205553174,
+    758277,
+    353615
+   ],
+   [
+    1792205553466,
+    758101,
+    353439
+   ],
+   [
+    1792205553758,
+    757901,
+    353239
+   ],
+   [
+    1792205554047,
+    778985,
+    374323
+   ],
+   [
+    1792205554340,
+    874553,
+    469891
+   ],
+   [
+    1792205554632,
+    874861,
+    470199
+   ],
+   [
+    1792205554935,
+    875881,
+    471215
+   ],
+   [
+    1792205555220,
+    709589,
+    304326
+   ]
+  ]
+ }
+}

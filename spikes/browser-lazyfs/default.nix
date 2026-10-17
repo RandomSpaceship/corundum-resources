@@ -23,6 +23,9 @@
   variant ? "",
   # A site to compare the engine with (tests/compare-engines.test.cjs), or null.
   referenceSite ? null,
+  # A complete site to serve instead of this spike's own, or null. Phase 3
+  # serves the TeX resources' site (tex/tests) with it.
+  siteOverride ? null,
   fetchurl,
   linkFarm,
   runCommand,
@@ -127,13 +130,14 @@ let
       '';
 
   # Everything the page serves.
-  site = linkFarm "browser-lazyfs-site${variant}" {
+  ownSite = linkFarm "browser-lazyfs-site${variant}" {
     "busytex" = busytex;
     "index" = index;
     "bundles" = bundles;
     "texlive/texmf-dist" = "${texmf-lazy}/share/texmf";
     "texlive/texmf-var" = "${texmf-lazy}/share/texmf-var";
   };
+  site = if siteOverride == null then ownSite else siteOverride;
 
   # Correctness tests for web/engine.js in Node (lazy variant B).
   engine-tests =

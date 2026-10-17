@@ -58,26 +58,33 @@ function requestStats(firstRequest) {
 let engine = null;
 
 const handlers = {
-  // bundleName: a preloaded standard bundle from bundles/ ('full' or 'read'), or none.
-  async init({ variant, lsR, resetMode, bundleName }) {
+  // bundleName: a preloaded standard bundle from bundles/ ('full' or 'read'),
+  // 'resources' for the phase 3 bundle (bundle/, tex/bundle), or none.
+  // scope: for a version 2 index (tex/index), 'medium' or 'full'.
+  // lazyDirectories: see registerLazyDirectories in engine.js.
+  // indexName: the index file in index/ (tex/index also has index-medium).
+  async init({ variant, lsR, resetMode, bundleName, scope = 'medium', lazyDirectories = false, indexName = 'index' }) {
     const indexStart = performance.now();
-    const indexResponse = await fetch('index/index.json' + urlSuffix);
+    const indexResponse = await fetch(`index/${indexName}.json` + urlSuffix);
     const indexText = await indexResponse.text();
-    const indexFiles = JSON.parse(indexText).files;
+    const indexFetchMs = performance.now() - indexStart;
+    const index = JSON.parse(indexText);
+    const indexFiles = index.version === 2 ? BusytexEngine.scopeFiles(index, scope) : index.files;
     const indexMs = performance.now() - indexStart;
     let bundle = null;
     let bundleFetch = null;
     if (bundleName) {
       const fetchStart = performance.now();
+      const bundlePath = bundleName === 'resources' ? 'bundle/bundle' : `bundles/${bundleName}`;
       const [manifestResponse, blobResponse] = await Promise.all([
-        fetch(`bundles/${bundleName}.json${urlSuffix}`),
-        fetch(`bundles/${bundleName}.bin${urlSuffix}`),
+        fetch(`${bundlePath}.json${urlSuffix}`),
+        fetch(`${bundlePath}.bin${urlSuffix}`),
       ]);
       bundle = { manifest: (await manifestResponse.json()).manifest, bytes: new Uint8Array(await blobResponse.arrayBuffer()) };
       bundleFetch = { ms: performance.now() - fetchStart, bytes: bundle.bytes.length };
     }
     engine = await BusytexEngine.createEngine({
-      busytex, files: indexFiles, variant, lsR, resetMode, bundle, urlSuffix,
+      busytex, files: indexFiles, variant, lsR, resetMode, bundle, urlSuffix, lazyDirectories,
       baseUrl: new URL('./', self.location.href).href,
       locateFile: (fileName) => 'busytex/' + fileName + urlSuffix,
       fetchSync,
@@ -85,7 +92,9 @@ const handlers = {
     return {
       scriptsMs,
       indexMs,
+      indexFetchMs,
       indexBytes: indexText.length,
+      indexFiles: indexFiles.length,
       bundleFetch,
       preload: engine.preload,
       ...engine.timings,
@@ -132,6 +141,7 @@ function summarise(runResult) {
     stackLeak: runResult.stackLeak,
     leakedStreams: runResult.leakedStreams,
     filesLoaded: runResult.filesLoaded.length,
+    materializedDirectories: runResult.materializedDirectories,
     bytesLoaded: runResult.filesLoaded.reduce((total, [, size]) => total + size, 0),
   };
 }

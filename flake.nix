@@ -30,17 +30,32 @@
       # Phase 3: the TeX resources.
       texliveInputs = pkgs.callPackage ./tex/texlive { };
       tex-index = pkgs.callPackage ./tex/index { inherit texliveInputs; };
-      tex-archives = pkgs.callPackage ./tex/archives {
-        index = tex-index;
-        inherit texliveInputs;
-      };
       tex-bundle = pkgs.callPackage ./tex/bundle {
         engine = engine.wasm;
         index = tex-index;
         inherit texliveInputs;
         documents = ./spikes/browser-lazyfs/testdocs;
       };
+      tex-archives = pkgs.callPackage ./tex/archives {
+        index = tex-index;
+        bundle = tex-bundle.bundle;
+        inherit texliveInputs;
+      };
+      tex-tests = pkgs.callPackage ./tex/tests {
+        engine = engine.wasm;
+        index = tex-index;
+        bundle = tex-bundle.bundle;
+        archives = tex-archives;
+        inherit texliveInputs;
+        documents = ./spikes/browser-lazyfs/testdocs;
+      };
       browser-lazyfs = pkgs.callPackage ./spikes/browser-lazyfs { };
+      # The spike's page and runner, serving the phase 3 site.
+      browser-lazyfs-tex = pkgs.callPackage ./spikes/browser-lazyfs {
+        engine = engine.wasm;
+        variant = "-tex";
+        siteOverride = tex-tests.site;
+      };
       browser-lazyfs-custom = pkgs.callPackage ./spikes/browser-lazyfs {
         engine = engine.wasm;
         variant = "-custom";
@@ -71,6 +86,7 @@
         tex-bundle-trace = tex-bundle.trace;
         tex-bundle = tex-bundle.bundle;
         inherit tex-archives;
+        tex-site = tex-tests.site;
       };
 
       apps.${system} = {
@@ -97,6 +113,17 @@
           program = "${browser-lazyfs-custom.browser-test}/bin/test-browser-lazyfs-custom";
           meta.description = "Run the browser-lazyfs suite with the custom engine";
         };
+        # Phase 3: the spike page on the TeX resources' site (suite "scopes").
+        tex-serve = {
+          type = "app";
+          program = "${browser-lazyfs-tex.serve}/bin/serve-browser-lazyfs-tex";
+          meta.description = "Serve the spike page with the phase 3 TeX resources";
+        };
+        tex-browser-test = {
+          type = "app";
+          program = "${browser-lazyfs-tex.browser-test}/bin/test-browser-lazyfs-tex";
+          meta.description = "Run a spike suite (for example --configs scopes) on the phase 3 TeX resources";
+        };
         # Run the measurement suite in headless Chromium (arguments go to tools/run_browser.py).
         browser-lazyfs-test = {
           type = "app";
@@ -110,6 +137,7 @@
         browser-lazyfs-engine = browser-lazyfs.engine-tests;
         browser-lazyfs-engine-custom = browser-lazyfs-custom.engine-tests;
         browser-lazyfs-format-contents = browser-lazyfs.format-contents-check;
+        tex-resources = tex-tests.tests;
       };
 
       # Tools for working on the spike by hand: Node for the tests, Chromium for

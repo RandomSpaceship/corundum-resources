@@ -6,6 +6,9 @@ each scope ("medium" and "full"), and writes into --out:
   index.json    every file the engine can read, with its size and its TeX Live
                 package, and every package with its archive size, SHA-512 and
                 layer. docs/index-format.md describes the format.
+  index-medium.json
+                the same, with only the files and generated files of the
+                medium scope: the engine loads this one by default
   generated/<scope>/
                 files that are not in a TeX Live package and differ between
                 the scopes: the kpathsea file lists (ls-R) and the files that
@@ -179,7 +182,6 @@ def main():
             unmapped.append(relative_path)
         else:
             files_of_package[package_name].append(relative_path)
-    common = dependency_closure(package_sets["common"], packages) & set(files_of_package)
     package_rows = []
     package_number = {}
     for name in sorted(files_of_package):
@@ -189,7 +191,7 @@ def main():
         package = packages[name]
         package_number[name] = len(package_rows)
         package_rows.append([name, package["revision"], package["containerBytes"], package["sha512"],
-                             "medium" if all(in_medium) else "full", name in common])
+                             "medium" if all(in_medium) else "full"])
     if unmapped:
         # Files that are in the tree but in no TeX Live package. The index
         # cannot say where to download them from.
@@ -244,9 +246,8 @@ def main():
     medium_numbers = {number for number, row in enumerate(package_rows) if row[4] == "medium"}
     medium_index = dict(index, files=[entry for entry in files if entry[2] in medium_numbers],
                         generated={"medium": generated["medium"]})
-    stats["indexSize"] = {"full": json_bytes(index), "mediumOnly": json_bytes(medium_index)}
-    stats["common"] = {"packages": sorted(common),
-                       "archiveBytes": sum(row[2] for row in package_rows if row[5])}
+    (out / "index-medium.json").write_text(json.dumps(medium_index, separators=(",", ":")))
+    stats["indexSize"] = {"full": json_bytes(index), "medium": json_bytes(medium_index)}
     largest = sorted(package_rows, key=lambda row: -row[2])
     stats["largestArchives"] = {layer: [[row[0], row[2]] for row in largest if row[4] == layer][:15] for layer in ("medium", "full")}
     (out / "stats.json").write_text(json.dumps(stats, indent=2))

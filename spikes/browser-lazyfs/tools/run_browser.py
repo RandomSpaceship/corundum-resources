@@ -113,7 +113,7 @@ def main():
     parser.add_argument("--site", required=True)
     parser.add_argument("--browser", default="chromium", choices=["chromium", "firefox"])
     parser.add_argument("--binary", help="browser executable (default: from PATH)")
-    parser.add_argument("--configs", default="quick", choices=["quick", "all", "formats", "hybrid", "reset"])
+    parser.add_argument("--configs", default="quick", choices=["quick", "all", "formats", "hybrid", "reset", "scopes"])
     parser.add_argument("--memory", action="store_true")
     parser.add_argument("--cache", action="store_true", help="allow HTTP caching (default: every worker starts cold; always on for hybrid)")
     parser.add_argument("--pss", action="store_true", help="sample the browser's resident memory (PSS) every 50 ms")
@@ -207,6 +207,15 @@ def main():
                       f"cold {cold['run']['runMs']:5.0f} ms {cold['run']['requests']['count']:3} lazy req "
                       f"{cold['run']['requests']['bytes'] / 1024:5.0f} KB | warm {', '.join(f'{run['runMs']:.0f}' for run in warm)} ms | "
                       f"to PDF cold {cold['toPdfMs']:5.0f} ms, HTTP-cached {cached['toPdfMs']:5.0f} ms")
+    for scope, runs in (results.get("scopes") or {}).items():
+        for run in runs:
+            init = run["init"]
+            chess = run["chess"]
+            print(f"  {scope:15} index {init['indexBytes'] / 1024:6.0f} KB {init['indexMs']:5.0f} ms | register {init['registration']['files']:6} files "
+                  f"{init['registration']['ms']:5.0f} ms | init {init['pageMs']:5.0f} ms | minimal cold {run['cold']['runMs']:5.0f} ms "
+                  f"warm {run['warm']['runMs']:5.0f} ms | start -> PDF {run['toPdfMs']:5.0f} ms | chessboard "
+                  + (f"{chess['runMs']:5.0f} ms {chess['requests']['count']} req" if chess["exitCode"] == 0 else "fails")
+                  + (f" | dirs made {chess['materializedDirectories']}" if chess.get("materializedDirectories") is not None else ""))
     if results.get("pss"):
         pss = results["pss"]
         print(f"\nPSS peak: {pss['peakTotalKB'] / 1024:.0f} MB total, {pss['peakProcessKB'] / 1024:.0f} MB largest process")

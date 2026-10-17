@@ -118,6 +118,7 @@
       createdDirectories.add(directory);
     };
     makeDirectories.count = () => createdDirectories.size - 1;
+    makeDirectories.has = (directory) => createdDirectories.has(directory);
     return makeDirectories;
   }
 
@@ -143,7 +144,12 @@
   //                stat, then GET; browser workers only)
   //   variant 'B': createIndexedLazyFile
   // urlSuffix goes after every file URL, for example a cache key.
-  function registerIndex(FS, indexFiles, { variant, lsR, baseUrl, urlSuffix = '', fetchSync, onLoad, makeDirectories, skip = new Set() }) {
+  //   lazyDirectories: with variant 'B', make the entries of a directory only
+  //                when something first looks into it (registerLazyDirectories)
+  function registerIndex(FS, indexFiles, { variant, lsR, baseUrl, urlSuffix = '', fetchSync, onLoad, makeDirectories, skip = new Set(), lazyDirectories = false }) {
+    if (lazyDirectories && variant !== 'A') {
+      return registerLazyDirectories(FS, indexFiles, { lsR, baseUrl, urlSuffix, fetchSync, onLoad, makeDirectories, skip });
+    }
     const startTime = now();
     const directoriesBefore = makeDirectories.count();
     let fileCount = 0;
@@ -162,6 +168,90 @@
       totalBytes += size;
     }
     return { ms: now() - startTime, files: fileCount, dirs: makeDirectories.count() - directoriesBefore, bytes: totalBytes };
+  }
+
+  // Lazy directory nodes. Registration only sorts the index into a table of
+  // directory entries; no file node exists yet. A directory node gets its
+  // entries (indexed lazy files and more lazy directories) on the first
+  // lookup of a name in it, or on the first readdir. With ls-R, kpathsea opens
+  // files by their full path, so only the directories on those paths are
+  // made. The directory nodes use a copy of MEMFS's directory operations
+  // with lookup and readdir replaced (Emscripten internals, not public API).
+  function registerLazyDirectories(FS, indexFiles, { lsR, baseUrl, urlSuffix, fetchSync, onLoad, makeDirectories, skip }) {
+    const startTime = now();
+    // directory path -> Map(name -> [size, url] for a file, or null for a directory)
+    const entriesOf = new Map();
+    const entriesFor = (directory) => {
+      let entries = entriesOf.get(directory);
+      if (!entries) {
+        entries = new Map();
+        entriesOf.set(directory, entries);
+        const lastSlash = directory.lastIndexOf('/');
+        if (lastSlash > 0) entriesFor(directory.slice(0, lastSlash)).set(directory.slice(lastSlash + 1), null);
+      }
+      return entries;
+    };
+    let fileCount = 0;
+    let totalBytes = 0;
+    for (const [path, size, , urlOverride] of indexFiles) {
+      if (!lsR && path.endsWith('/ls-R')) continue;
+      if (skip.has(path)) continue;
+      const lastSlash = path.lastIndexOf('/');
+      entriesFor(path.slice(0, lastSlash)).set(path.slice(lastSlash + 1), [size, baseUrl + (urlOverride || path.slice(1)) + urlSuffix]);
+      fileCount += 1;
+      totalBytes += size;
+    }
+
+    let materializedDirectories = 0;
+    const memfsDirectoryOps = FS.lookupPath('/').node.node_ops;
+    const lazyDirectoryOps = Object.assign({}, memfsDirectoryOps, {
+      lookup(parent, name) {
+        if (parent.lazyDirectory) {
+          materialize(parent);
+          return FS.lookupNode(parent, name);
+        }
+        return memfsDirectoryOps.lookup(parent, name);
+      },
+      readdir(node) {
+        if (node.lazyDirectory) materialize(node);
+        return memfsDirectoryOps.readdir(node);
+      },
+    });
+    const makeLazy = (node, directory) => {
+      node.lazyDirectory = directory;
+      node.node_ops = lazyDirectoryOps;
+    };
+    // Make the entries of one directory. Clear the mark first: creating an
+    // entry looks up its name, which must not start this again.
+    function materialize(node) {
+      const directory = node.lazyDirectory;
+      node.lazyDirectory = null;
+      materializedDirectories += 1;
+      for (const [name, file] of entriesOf.get(directory)) {
+        const childPath = `${directory}/${name}`;
+        const existing = node.contents[name];
+        if (file) {
+          if (!existing) createIndexedLazyFile(FS, directory, name, file[1], file[0], fetchSync, onLoad);
+        } else {
+          makeLazy(existing || FS.mkdir(childPath), childPath);
+        }
+      }
+    }
+
+    // The top directories of the index, and every directory that already
+    // exists (made by the bundle preload), become lazy directories. Only
+    // existing paths are looked up here, so no lookup reaches a lazy directory.
+    for (const directory of entriesOf.keys()) {
+      const parent = directory.slice(0, directory.lastIndexOf('/'));
+      if (!entriesOf.has(parent)) makeDirectories(directory);
+    }
+    for (const directory of entriesOf.keys()) {
+      if (makeDirectories.has(directory)) makeLazy(FS.lookupPath(directory).node, directory);
+    }
+    const result = { ms: now() - startTime, files: fileCount, dirs: entriesOf.size, bytes: totalBytes, lazyDirectories: true };
+    // Not enumerable, so that the result can go through postMessage.
+    Object.defineProperty(result, 'materializedDirectories', { get: () => materializedDirectories, enumerable: false });
+    return result;
   }
 
   // The file list of one scope of a version 2 index (tex/index,
@@ -183,7 +273,43 @@
     return files;
   }
 
-  async function createEngine({ busytex, locateFile, files: indexFiles, variant = 'B', lsR = true, resetMode = 'dirty', baseUrl, urlSuffix = '', fetchSync, bundle = null }) {
+  // Errors that TeX and pdfTeX write to the log when a file is missing. Each
+  // pattern gives the file name, and the extension to add when it has none.
+  const MISSING_FILE_PATTERNS = [
+    [/^! LaTeX Error: File `([^']+)' not found\./gm, '.tex'],
+    [/^! I can't find file `([^']+)'\./gm, '.tex'],
+    [/^! Font \\[^=]+=([^\s]+)(?: at [^ ]+)? not loadable: Metric \(TFM\) file not found/gm, '.tfm'],
+    [/^!pdfTeX error: [^(]*\(file ([^)]+)\): cannot open/gm, ''],
+  ];
+
+  // The files that a failed compile in the medium scope did not find, and that
+  // the full scope has: [{name, path, packageName}]. An empty list means that
+  // the full scope would not help. The caller then switches to the full scope
+  // and compiles again (see tex/tests).
+  function missingFilesInFullScope(log, index) {
+    if (!index.fullOnlyByName) {
+      const byName = new Map();
+      const inMedium = index.packages.map(([, , , , layer]) => layer === 'medium');
+      for (const [path, , packageNumber] of index.files) {
+        if (inMedium[packageNumber]) continue;
+        const name = path.slice(path.lastIndexOf('/') + 1);
+        if (!byName.has(name)) byName.set(name, { path, packageName: index.packages[packageNumber][0] });
+      }
+      Object.defineProperty(index, 'fullOnlyByName', { value: byName, enumerable: false });
+    }
+    const found = [];
+    for (const [pattern, defaultExtension] of MISSING_FILE_PATTERNS) {
+      for (const match of (log || '').matchAll(pattern)) {
+        let name = match[1].slice(match[1].lastIndexOf('/') + 1);
+        if (!index.fullOnlyByName.has(name) && !/\.[a-z0-9]+$/i.test(name)) name += defaultExtension;
+        const entry = index.fullOnlyByName.get(name);
+        if (entry && !found.some((item) => item.name === name)) found.push({ name, ...entry });
+      }
+    }
+    return found;
+  }
+
+  async function createEngine({ busytex, locateFile, files: indexFiles, variant = 'B', lsR = true, resetMode = 'dirty', baseUrl, urlSuffix = '', fetchSync, bundle = null, lazyDirectories = false }) {
     const timings = {};
     const output = { stdout: '', stderr: '' };
     let loadedFiles = [];
@@ -238,7 +364,7 @@
     const makeDirectories = directoryMaker(FS);
     const preload = bundle ? preloadBundle(FS, bundle, makeDirectories) : null;
     const registration = registerIndex(FS, indexFiles, {
-      variant, lsR, baseUrl, urlSuffix, fetchSync, makeDirectories,
+      variant, lsR, baseUrl, urlSuffix, fetchSync, makeDirectories, lazyDirectories,
       skip: new Set(bundle ? bundle.manifest.map(([path]) => path) : []),
       onLoad: (path, size) => loadedFiles.push([path, size]),
     });
@@ -317,6 +443,7 @@
         leakedStreams,
         openStreams: openStreamCount(),
         filesLoaded: loadedFiles,
+        materializedDirectories: registration.materializedDirectories,
         stdout: output.stdout,
         stderr: output.stderr,
       };
@@ -420,7 +547,7 @@
     return ['% standard preamble: in the format', '\\endofdump', ...body].join('\n');
   }
 
-  const api = { createEngine, scopeFiles, registerIndex, preloadBundle, createIndexedLazyFile, engineEnvironment, resetHeap, toPreambleForm, formatSource, HEAP_HEADER_BYTES };
+  const api = { createEngine, scopeFiles, missingFilesInFullScope, registerIndex, preloadBundle, createIndexedLazyFile, engineEnvironment, resetHeap, toPreambleForm, formatSource, HEAP_HEADER_BYTES };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalScope.BusytexEngine = api;
 })(typeof self !== 'undefined' ? self : globalThis);
