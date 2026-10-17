@@ -10,7 +10,7 @@ quartz-resources ([GitHub](https://github.com/RandomSpaceship/quartz-resources))
 
 The first resource is the **LaTeX/TikZ engine**: pdfTeX compiled to WebAssembly (with [BusyTeX](https://github.com/busytex/busytex)), a bundle of TeX files, and a precompiled format. quartz uses it to show TikZ diagrams on desktop and on Android. More resources can follow.
 
-The work has phases (see below). Phases 1, 2, 3 and 5 are complete. Phase 6 (the wrapper library) is in progress.
+The work has phases (see below). Phases 1, 2, 3 and 5 are complete. Phase 6 (the wrapper library) is complete in this repo. quartz's integration is next.
 
 ## Environment
 
@@ -140,7 +140,7 @@ quartz converts the PDF to SVG in Rust, so this repo builds no converter. `tex/r
 ## Later phases
 
 4. **Format file:** phase 3 did `pdflatex.fmt` (in the bundle). The shared TikZ format belongs to quartz. The screening tool and its check stay here. Still to do: a test that a format built on the device is the same as one built in Node.
-6. **JS wrapper library (in progress, 2026-10-18):** `js/`, a TypeScript library that quartz imports. It returns a PDF or structured errors. quartz converts the PDF to SVG in Rust.
+6. **JS wrapper library (complete, 2026-10-18):** `js/`, a TypeScript library that quartz imports. It returns a PDF or structured errors. quartz converts the PDF to SVG in Rust.
    - A client on the main thread (async API) and a worker that holds the engine. quartz makes the worker (`createWorker`), because a worker must come from the app's origin. The library keeps it independent of Tauri.
    - quartz passes in the scheme's base URL, because it differs by platform: `http://<scheme>.localhost/` on Windows and Android, `<scheme>://localhost/` on macOS, iOS and Linux.
    - **Downloads happen outside the compile (decided 2026-10-18).** The engine sees only the installed packages. A compile that needs more returns `needsPackages` (with the `depends` closure) or `needsScope`. quartz shows a warning and progress, downloads, and compiles again. The engine never waits for the network.
@@ -149,7 +149,7 @@ quartz converts the PDF to SVG in Rust, so this repo builds no converter. `tex/r
    - It builds the directory table directly from the index's package objects (phase 3 found that the named-key index is slower to turn into a file list).
    - It is part of each release, and `manifest.json` pins it with the engine and the bundle.
    - The spike keeps its own `web/engine.js` for its measurements. `tex/` uses the library.
-   - Done (2026-10-18): the core, the client and the worker, in the release with the type declarations. Node tests and a Chromium test (20 checks) pass. Still to do: measurements with the library, and quartz's integration.
+   - Done (2026-10-18): the core, the client and the worker, in the release with the type declarations. Node tests and a Chromium test (20 checks) pass. The library is as fast as the spike: the worker is ready after 87 ms on the desktop. Results: [`docs/findings/phase-6-library.md`](docs/findings/phase-6-library.md). Next: quartz's integration, and measurements on the Pixel 9 (phase 8).
 7. **Release pipeline:** GitHub Actions builds everything, attaches the source archives, and publishes a versioned release. `tex/release` already writes the files and `manifest.json`. Still to decide: how the release paths map to GitHub asset names.
 8. **Mobile measurements:** memory and compile time in a real Android WebView (Pixel 9). iOS is not planned (best effort).
 

@@ -1,0 +1,313 @@
+{
+  "results": [
+    {
+      "what": "start: reports progress for the engine, the index and the bundle",
+      "pass": true,
+      "detail": [
+        "engine",
+        "index",
+        "bundle",
+        "files"
+      ]
+    },
+    {
+      "what": "start: the bundle progress ends at its total",
+      "pass": true,
+      "detail": {
+        "stage": "bundle",
+        "loaded": 10352640,
+        "total": 10352640
+      }
+    },
+    {
+      "what": "start: medium scope",
+      "pass": true,
+      "detail": {
+        "scope": "medium",
+        "files": 27302,
+        "timings": {
+          "scriptMs": 5,
+          "indexMs": 21.599999994039536,
+          "bundleMs": 18.30000001192093,
+          "tableMs": 17.599999994039536,
+          "instantiateMs": 10.799999982118607,
+          "preloadMs": 10.600000023841858,
+          "registrationMs": 1.5,
+          "totalMs": 86.59999999403954
+        }
+      }
+    },
+    {
+      "what": "compile: a bundle document gives a PDF",
+      "pass": true,
+      "detail": {
+        "status": "ok",
+        "log": "000\n 430 hyphenation exceptions out of 8191\n 102i,5n,107p,484b,396s stack positions out of 10000i,1000n,20000p,200000b,200000s\n\nOutput written on main.pdf (1 page, 1065 bytes).\nPDF statistics:\n 11 PDF objects out of 1000 (max. 8388607)\n 7 compressed objects within 1 object stream\n 0 named destinations out of 1000 (max. 500000)\n 13 words of extra memory for PDF output out of 10000 (max. 10000000)\n\n",
+        "runMs": 251.7999999821186,
+        "filesLoaded": 2,
+        "bytesLoaded": 572738,
+        "pdf": 1065,
+        "longTailPackages": []
+      }
+    },
+    {
+      "what": "compile: no long-tail packages",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "what": "needsPackages: tikz-cd is not installed",
+      "pass": true,
+      "detail": {
+        "status": "needsPackages",
+        "packages": [
+          {
+            "name": "tikz-cd",
+            "revision": 77677,
+            "bytes": 5944,
+            "sha512": "445aba951b7255e1fe1bd3cdcedaab54db3c3e5cc59420b88585efc270b4c11039cb35db346bbec5ae3b58a4be9638cf39bcc067bae4caa2c5b6601872d8d95e",
+            "releaseArchive": {
+              "file": "archives/common/tikz-cd.r77677.tar.xz",
+              "bytes": 5944,
+              "sha512": "445aba951b7255e1fe1bd3cdcedaab54db3c3e5cc59420b88585efc270b4c11039cb35db346bbec5ae3b58a4be9638cf39bcc067bae4caa2c5b6601872d8d95e"
+            }
+          }
+        ],
+        "missingFiles": [
+          "tikz-cd.sty"
+        ],
+        "log": "trings out of 468659\n 14504 string characters out of 5447011\n 433756 words of memory out of 5000000\n 29676 multiletter control sequences out of 15000+600000\n 627721 words of font info for 40 fonts, out of 8000000 for 9000\n 430 hyphenation exceptions out of 8191\n 57i,0n,71p,311b,36s stack positions out of 10000i,1000n,20000p,200000b,200000s\n!  ==> Fatal error occurred, no output PDF file produced!\n",
+        "runMs": 59,
+        "filesLoaded": 0,
+        "bytesLoaded": 0,
+        "pdf": null,
+        "longTailPackages": []
+      }
+    },
+    {
+      "what": "needsPackages: tikz-cd comes from the release",
+      "pass": true,
+      "detail": [
+        {
+          "name": "tikz-cd",
+          "revision": 77677,
+          "bytes": 5944,
+          "sha512": "445aba951b7255e1fe1bd3cdcedaab54db3c3e5cc59420b88585efc270b4c11039cb35db346bbec5ae3b58a4be9638cf39bcc067bae4caa2c5b6601872d8d95e",
+          "releaseArchive": {
+            "file": "archives/common/tikz-cd.r77677.tar.xz",
+            "bytes": 5944,
+            "sha512": "445aba951b7255e1fe1bd3cdcedaab54db3c3e5cc59420b88585efc270b4c11039cb35db346bbec5ae3b58a4be9638cf39bcc067bae4caa2c5b6601872d8d95e"
+          }
+        }
+      ]
+    },
+    {
+      "what": "needsPackages: after the install, it compiles",
+      "pass": true,
+      "detail": {
+        "status": "ok",
+        "log": "50s stack positions out of 10000i,1000n,20000p,200000b,200000s\n</texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb>\nOutput written on main.pdf (1 page, 9686 bytes).\nPDF statistics:\n 16 PDF objects out of 1000 (max. 8388607)\n 10 compressed objects within 1 object stream\n 0 named destinations out of 1000 (max. 500000)\n 13 words of extra memory for PDF output out of 10000 (max. 10000000)\n\n",
+        "runMs": 248.19999998807907,
+        "filesLoaded": 3,
+        "bytesLoaded": 396987,
+        "pdf": 9686,
+        "longTailPackages": []
+      }
+    },
+    {
+      "what": "error: message and line",
+      "pass": true,
+      "detail": [
+        {
+          "message": "Undefined control sequence.",
+          "line": 4,
+          "context": "l.4 \\thiscommanddoesnotexist"
+        },
+        {
+          "message": "==> Fatal error occurred, no output PDF file produced!",
+          "line": null,
+          "context": ""
+        }
+      ]
+    },
+    {
+      "what": "format: builds",
+      "pass": true,
+      "detail": {
+        "status": "ok",
+        "log": " 19 for language 8\n  21 for language 7\n  5 for language 6\n  46 for language 5\n  440 for language 4\n  440 for language 3\n  2 for language 1\n  181 for language 0\n0 words of pdfTeX memory\n3 indirect objects\nNo pages of output.\nPDF statistics:\n 3 PDF objects out of 1000 (max. 8388607)\n 0 named destinations out of 1000 (max. 500000)\n 1 words of extra memory for PDF output out of 10000 (max. 10000000)\n\n",
+        "runMs": 364.10000002384186,
+        "filesLoaded": 0,
+        "bytesLoaded": 0,
+        "fmt": 4542426,
+        "pdf": null
+      }
+    },
+    {
+      "what": "format: a compile with it gives a PDF",
+      "pass": true,
+      "detail": {
+        "status": "ok",
+        "log": " 9000\n 430 hyphenation exceptions out of 8191\n 57i,5n,71p,291b,396s stack positions out of 10000i,1000n,20000p,200000b,200000s\n\nOutput written on main.pdf (1 page, 1066 bytes).\nPDF statistics:\n 11 PDF objects out of 1000 (max. 8388607)\n 7 compressed objects within 1 object stream\n 0 named destinations out of 1000 (max. 500000)\n 13 words of extra memory for PDF output out of 10000 (max. 10000000)\n\n",
+        "runMs": 80.5,
+        "filesLoaded": 0,
+        "bytesLoaded": 0,
+        "pdf": 1066,
+        "longTailPackages": []
+      }
+    },
+    {
+      "what": "format: the cache key is a SHA-512",
+      "pass": true,
+      "detail": "67c4f11e612662cf576a1157443010a236c5a177016ffc505d5f540c0a15fa70cd8fc5edf640eb7675fa086276b836d97c0c97b6733893f31f16ff1dd4718295"
+    },
+    {
+      "what": "timeout: an endless loop stops after the limit",
+      "pass": true,
+      "detail": {
+        "status": "timeout",
+        "timeoutMs": 3000
+      }
+    },
+    {
+      "what": "timeout: the next compile starts a new worker, with the format loaded again",
+      "pass": true,
+      "detail": {
+        "status": "ok",
+        "log": " 9000\n 430 hyphenation exceptions out of 8191\n 57i,5n,71p,291b,396s stack positions out of 10000i,1000n,20000p,200000b,200000s\n\nOutput written on main.pdf (1 page, 1066 bytes).\nPDF statistics:\n 11 PDF objects out of 1000 (max. 8388607)\n 7 compressed objects within 1 object stream\n 0 named destinations out of 1000 (max. 500000)\n 13 words of extra memory for PDF output out of 10000 (max. 10000000)\n\n",
+        "runMs": 130.40000000596046,
+        "filesLoaded": 2,
+        "bytesLoaded": 572738,
+        "pdf": 1066,
+        "longTailPackages": []
+      }
+    },
+    {
+      "what": "timeout: the new worker has the installed packages",
+      "pass": true,
+      "detail": {
+        "status": "ok",
+        "log": "50s stack positions out of 10000i,1000n,20000p,200000b,200000s\n</texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb>\nOutput written on main.pdf (1 page, 9686 bytes).\nPDF statistics:\n 16 PDF objects out of 1000 (max. 8388607)\n 10 compressed objects within 1 object stream\n 0 named destinations out of 1000 (max. 500000)\n 13 words of extra memory for PDF output out of 10000 (max. 10000000)\n\n",
+        "runMs": 240,
+        "filesLoaded": 5,
+        "bytesLoaded": 420869,
+        "pdf": 9686,
+        "longTailPackages": []
+      }
+    },
+    {
+      "what": "needsScope: chessboard needs the full scope",
+      "pass": true,
+      "detail": {
+        "status": "needsScope",
+        "scope": "full",
+        "missingFiles": [
+          "chessboard.sty"
+        ],
+        "log": "trings out of 468659\n 14516 string characters out of 5447011\n 433756 words of memory out of 5000000\n 29676 multiletter control sequences out of 15000+600000\n 627721 words of font info for 40 fonts, out of 8000000 for 9000\n 430 hyphenation exceptions out of 8191\n 57i,0n,71p,215b,36s stack positions out of 10000i,1000n,20000p,200000b,200000s\n!  ==> Fatal error occurred, no output PDF file produced!\n",
+        "runMs": 56.5,
+        "filesLoaded": 0,
+        "bytesLoaded": 0,
+        "pdf": null,
+        "longTailPackages": []
+      }
+    },
+    {
+      "what": "needsScope: the worker loaded the extra index, with progress",
+      "pass": true,
+      "detail": [
+        "extraIndex"
+      ]
+    },
+    {
+      "what": "setScope: the worker starts again in the full scope, with progress",
+      "pass": true,
+      "detail": {
+        "scope": "full",
+        "files": 161333,
+        "timings": {
+          "scriptMs": 4.800000011920929,
+          "indexMs": 68,
+          "bundleMs": 14.299999982118607,
+          "tableMs": 73.59999999403954,
+          "instantiateMs": 17.799999982118607,
+          "preloadMs": 7,
+          "registrationMs": 1.9000000059604645,
+          "totalMs": 235.09999999403954
+        }
+      }
+    },
+    {
+      "what": "full scope: chessboard compiles after its installs",
+      "pass": true,
+      "detail": {
+        "rounds": [
+          [
+            "chessboard"
+          ],
+          [
+            "chessfss"
+          ],
+          [
+            "latex"
+          ],
+          [
+            "xifthen"
+          ],
+          [
+            "ifmtarg"
+          ],
+          [
+            "iftex"
+          ],
+          [
+            "skaknew"
+          ],
+          [
+            "amsfonts"
+          ]
+        ],
+        "result": {
+          "status": "ok",
+          "log": "ve/texmf-dist/fonts/type1/public/skaknew/SkakNew-Diagram.pfb></texlive\n/texmf-dist/fonts/type1/public/amsfonts/cm/cmss10.pfb>\nOutput written on main.pdf (1 page, 26890 bytes).\nPDF statistics:\n 21 PDF objects out of 1000 (max. 8388607)\n 13 compressed objects within 1 object stream\n 0 named destinations out of 1000 (max. 500000)\n 13 words of extra memory for PDF output out of 10000 (max. 10000000)\n\n",
+          "runMs": 410.19999998807907,
+          "filesLoaded": 1,
+          "bytesLoaded": 24457,
+          "pdf": 26890,
+          "longTailPackages": [
+            "chessboard",
+            "chessfss",
+            "ifmtarg",
+            "skaknew",
+            "xifthen"
+          ]
+        }
+      }
+    },
+    {
+      "what": "full scope: the long-tail report names chessboard",
+      "pass": true,
+      "detail": [
+        "chessboard",
+        "chessfss",
+        "ifmtarg",
+        "skaknew",
+        "xifthen"
+      ]
+    }
+  ],
+  "timings": {
+    "start": {
+      "scriptMs": 5,
+      "indexMs": 21.599999994039536,
+      "bundleMs": 18.30000001192093,
+      "tableMs": 17.599999994039536,
+      "instantiateMs": 10.799999982118607,
+      "preloadMs": 10.600000023841858,
+      "registrationMs": 1.5,
+      "totalMs": 86.59999999403954
+    },
+    "minimalRunMs": 251.7999999821186,
+    "formatRunMs": 364.10000002384186
+  }
+}

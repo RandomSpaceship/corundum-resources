@@ -1,0 +1,94 @@
+# Phase 6: the wrapper library (2026-10-18)
+
+`js/` is the library that quartz imports. [`js/README.md`](../../js/README.md)
+has its API, and [`docs/overview.md`](../overview.md) explains how a compile
+works.
+
+## Conclusions
+
+- **The library works as planned.** 17 Node tests and 20 browser checks pass,
+  also in the Nix sandbox. The browser checks cover the start with progress,
+  installs, formats, a timeout with a restart, and the scope change.
+- **The engine never waits for the network.** A compile that needs a
+  package returns `needsPackages`. Then quartz installs it, and compiles
+  again.
+- **It is as fast as the spike.** On the desktop, the worker is ready after
+  87 ms, and the first compile of `minimal.tex` takes 254 ms. The spike gave
+  82 ms and 267 ms in the same conditions.
+- **Most documents need no installs.** The bundle documents compile with no
+  installed packages.
+- **A document can need many rounds.** TeX stops at the first missing file,
+  so most rounds install one package (see below).
+
+## Speed (desktop Chromium)
+
+Conditions: NixOS WSL, Chromium 155.0.8059.39 (nixpkgs), headless, the
+release site served from a local Python server with keep-alive and
+`TCP_NODELAY`, no HTTP cache, medium scope. The library: median of 5 runs
+(`js/tests/results/20261018-chromium-library-*.json`). The spike: median of 3
+workers, `medium+lazydirs` (`spikes/browser-lazyfs/results/20261018-021034-chromium.json`).
+
+| Step | Library | Spike |
+|---|---|---|
+| `busytex.js` | 5.2 ms | 5.6 ms |
+| Index: download and parse | 21.6 ms | 23.1 ms (with the file list) |
+| Bundle: download and read | 17.3 ms | 13.7 ms |
+| Scope table | 19.7 ms | in the registration |
+| WebAssembly start | 10.8 ms | 9.3 ms |
+| Bundle: copy into the file system | 11.1 ms | 10.2 ms |
+| File nodes (registration) | 1.5 ms | 17.8 ms |
+| **Worker ready** | **86.6 ms** | **82.2 ms** |
+| First compile of `minimal.tex` | 254 ms | 267 ms |
+
+We changed three things on the way:
+
+- **The scope table.** The library builds the directory table directly from
+  the packages. It makes no URL string for each package file, and finds each
+  directory once for a row of files in it. In Node 24, the table takes
+  15.0 ms for the medium scope and 56.8 ms for the full scope. The first
+  version took 19.6 ms and 97.3 ms.
+- **The worker's downloads.** The first version read each file as a stream,
+  to report the bytes. The worker reads only local files (quartz serves
+  them), and quartz's Rust side reports real downloads. So the worker now
+  reports only the start and the end of each stage.
+- **The test server.** The first runs gave 133 ms to a ready worker. The
+  cause was the test server: HTTP/1.0, with a new connection for each
+  request. With keep-alive and `TCP_NODELAY`, as in the spike's server, it
+  is 87 ms.
+
+## Rounds of installs
+
+TeX stops at the first missing file. TeX Live lists dependencies only for
+some packages, so most rounds install one package.
+
+| Document | Condition | Rounds |
+|---|---|---|
+| The bundle documents | medium scope, nothing installed | 0 |
+| `fm-plots` | no bundle, nothing installed | 2 |
+| `motor-circuit` | no bundle, nothing installed | 17 |
+| `chessboard` | full scope, nothing installed | 8 (`chessboard`, `chessfss`, `latex`, `xifthen`, `ifmtarg`, `iftex`, `skaknew`, `amsfonts`) |
+
+Each round is one more compile, about 0.3 s on the desktop, plus the
+download. The bundle makes rounds rare in practice. quartz must show one
+progress view for all rounds of a compile.
+
+## Found on the way
+
+- **A missing font can have an NFSS name** (`LSB/skaknew/m/n/20=SkakNew-Diagram`),
+  not only a control sequence. The TFM pattern now accepts both.
+- **A missing Type 1 font is a fatal pdfTeX error that is only in the
+  terminal output.** The analysis reads the log and the terminal output.
+- **TeX cannot load a format without `texmf.cnf`.** Its memory sizes (for
+  example `hyph_size`) come from that file. The bundle has it. Without the
+  bundle, the `kpathsea` package must be installed first.
+- **Nix copies a single file into the store alone.** A script that reads
+  files next to it must come from its folder (`${./.}/script.py`). A browser
+  test page that was not there gave a 404, and the test waited for its full
+  time limit.
+
+## Not done
+
+- Measurements on the Pixel 9 with the library (phase 8), and in quartz's
+  WebView over the custom scheme.
+- The integration in quartz: the package cache, the downloads, the scheme
+  handler, and `createWorker` with Vite.

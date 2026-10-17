@@ -33,10 +33,14 @@ export interface TexIndex {
 // A file in the table. `packageName` is null for a generated file.
 export interface FileEntry {
   size: number;
-  // The path below the base URL, without a leading '/'.
-  urlPath: string;
+  // The path below the base URL, without a leading '/'. Only generated files
+  // have it: a package file's URL path is its path without the leading '/'.
+  urlPath?: string;
   packageName: string | null;
 }
+
+// The path below the base URL of the file at an absolute path.
+export const urlPathOf = (path: string, file: FileEntry): string => file.urlPath ?? path.slice(1);
 
 // directory path -> (name -> file entry, or null for a subdirectory)
 export type DirectoryTable = Map<string, Map<string, FileEntry | null>>;
@@ -88,12 +92,22 @@ export function buildScopeTable(indexes: TexIndex[], generatedPrefix = 'index/ge
   let fileCount = 0;
   let totalBytes = 0;
   const distRoot = trees['texmf-dist'];
-  const distUrlRoot = distRoot.slice(1);
   for (const index of indexes) {
     for (const [packageName, packageEntry] of Object.entries(index.packages)) {
       packages.set(packageName, packageEntry);
-      for (const [relativePath, size] of Object.entries(packageEntry.files)) {
-        addFile(`${distRoot}/${relativePath}`, { size, urlPath: `${distUrlRoot}/${relativePath}`, packageName });
+      // A package's files are in few directories, and in order, so find each
+      // directory once for a row of files in it.
+      let lastDirectory: string | null = null;
+      let entries: Map<string, FileEntry | null> | null = null;
+      for (const relativePath in packageEntry.files) {
+        const size = packageEntry.files[relativePath];
+        const lastSlash = relativePath.lastIndexOf('/');
+        const directory = lastSlash === -1 ? '' : relativePath.slice(0, lastSlash);
+        if (directory !== lastDirectory || !entries) {
+          entries = entriesFor(directory ? `${distRoot}/${directory}` : distRoot);
+          lastDirectory = directory;
+        }
+        entries.set(relativePath.slice(lastSlash + 1), { size, packageName });
         fileCount += 1;
         totalBytes += size;
       }

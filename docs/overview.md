@@ -49,8 +49,8 @@ the decisions and their reasons.
 
 1. **Start.** quartz starts the worker early, for example when the user
    starts to edit a LaTeX block. The worker loads the engine, the index and
-   the bundle. This takes about 0.16 s on a desktop and about 0.6 s on a
-   Pixel 9. The worker then stays alive.
+   the bundle. This takes about 0.09 s on a desktop (the spike took about 0.6 s on
+   a Pixel 9). The worker then stays alive.
 2. **Compile.** `compile(source)` runs pdfTeX in the worker. TeX reads each
    file from the bundle, or with a synchronous request to quartz's scheme.
    The engine sees only the files of installed packages, so it never waits
@@ -105,6 +105,6 @@ compile that starts from a format is faster.
 | 3. TeX resources (index, bundle, archives) | Complete |
 | 4. Format file | Partly done: `pdflatex.fmt` is in the bundle. quartz owns the shared format. |
 | 5. SVG output | Complete: quartz converts in Rust. This repo has the reference set. |
-| 6. Wrapper library | In progress: the core, the client and the worker work. Still to do: the library in the release, the API docs, new measurements. |
+| 6. Wrapper library | Complete in this repo: the library is in the release, with its API in `js/README.md`. quartz's integration is next. |
 | 7. Release pipeline | Not started |
 | 8. Mobile measurements | Not started |

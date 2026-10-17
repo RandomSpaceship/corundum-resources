@@ -30,35 +30,26 @@ function fetchSync(url: string): Uint8Array {
   return new Uint8Array(request.response as ArrayBuffer);
 }
 
-// fetch() with progress reports for one stage.
+// The worker reads only local files (quartz serves them over its scheme), so
+// a report at the start and at the end of each stage is enough. Real
+// downloads happen in quartz's Rust side, which reports their progress.
 async function fetchBytes(url: string, stage: Progress['stage']): Promise<Uint8Array> {
+  report({ stage, loaded: 0, total: null });
   const response = await fetch(url);
-  if (!response.ok || !response.body) throw new Error(`GET ${url}: ${response.status}`);
-  const lengthHeader = response.headers.get('content-length');
-  const total = lengthHeader ? Number(lengthHeader) : null;
-  const chunks: Uint8Array[] = [];
-  let loaded = 0;
-  const reader = response.body.getReader();
-  report({ stage, loaded, total });
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    loaded += value.length;
-    report({ stage, loaded, total });
-  }
-  if (chunks.length === 1) return chunks[0];
-  const bytes = new Uint8Array(loaded);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.length;
-  }
+  if (!response.ok) throw new Error(`GET ${url}: ${response.status}`);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  report({ stage, loaded: bytes.length, total: bytes.length });
   return bytes;
 }
 
-const fetchJson = async <T>(url: string, stage: Progress['stage']): Promise<T> =>
-  JSON.parse(new TextDecoder().decode(await fetchBytes(url, stage))) as T;
+async function fetchJson<T>(url: string, stage: Progress['stage']): Promise<T> {
+  report({ stage, loaded: 0, total: null });
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`GET ${url}: ${response.status}`);
+  const text = await response.text();
+  report({ stage, loaded: text.length, total: text.length });
+  return JSON.parse(text) as T;
+}
 
 async function init({ baseUrl: newBaseUrl, scope, installedPackages }: InitArguments): Promise<InitResult> {
   if (engine) throw new Error('the worker has an engine already; make a new worker');

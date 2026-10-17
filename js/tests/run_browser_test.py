@@ -11,6 +11,7 @@ import argparse
 import http.server
 import json
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -37,6 +38,19 @@ def main():
     done = threading.Event()
 
     class Handler(http.server.SimpleHTTPRequestHandler):
+        # The same as the spike's server (tools/serve.py), so that the timings
+        # compare: keep-alive connections, and no Nagle delay (headers and body
+        # are separate writes, which otherwise stall each response by ~40 ms).
+        protocol_version = "HTTP/1.1"
+
+        def setup(self):
+            super().setup()
+            self.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+
+        def end_headers(self):
+            self.send_header("Cache-Control", "no-store")
+            super().end_headers()
+
         def translate_path(self, path):
             path = path.split("?", 1)[0]
             for prefix, root in roots.items():
@@ -53,6 +67,7 @@ def main():
                 return
             report.update(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
             self.send_response(204)
+            self.send_header("Content-Length", "0")
             self.end_headers()
             done.set()
 

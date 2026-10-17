@@ -15,7 +15,7 @@
 // This uses MEMFS internals (node.contents, node.usedBytes, node_ops,
 // stream_ops), not Emscripten's public API.
 
-import type { DirectoryTable, FileEntry } from './scope';
+import { urlPathOf, type DirectoryTable, type FileEntry } from './scope';
 
 // Emscripten's FS object. Its internals have no types.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -183,7 +183,7 @@ export function mountTexFiles(FS: EmscriptenFS, { directories, baseUrl, fetchSyn
     for (const [name, file] of directories.get(directory) as Map<string, FileEntry | null>) {
       const existing = node.contents[name];
       if (file) {
-        if (!existing && visible(file)) createLazyFile(FS, directory, name, baseUrl + file.urlPath, file.size, fetchSync, onLoad);
+        if (!existing && visible(file)) createLazyFile(FS, directory, name, baseUrl + urlPathOf(`${directory}/${name}`, file), file.size, fetchSync, onLoad);
       } else {
         const childPath = `${directory}/${name}`;
         makeLazy(existing || FS.mkdir(childPath), childPath);
@@ -225,7 +225,7 @@ export function mountTexFiles(FS: EmscriptenFS, { directories, baseUrl, fetchSyn
         for (const [name, file] of directories.get(directory) as Map<string, FileEntry | null>) {
           if (!file || file.packageName === null || !added.has(file.packageName)) continue;
           if (!FS.lookupPath(directory).node.contents[name]) {
-            createLazyFile(FS, directory, name, baseUrl + file.urlPath, file.size, fetchSync, onLoad);
+            createLazyFile(FS, directory, name, baseUrl + urlPathOf(`${directory}/${name}`, file), file.size, fetchSync, onLoad);
           }
         }
       }
