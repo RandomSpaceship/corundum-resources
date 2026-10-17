@@ -3,8 +3,8 @@
 #
 #   site          the release (tex/release), and the full tree at
 #                 texlive/texmf-dist as a stand-in for package downloads
-#   tests         node --test on tex/tests/*.test.cjs (the engine with the
-#                 resources)
+#   tests         node --test on tex/tests/*.test.cjs (the wrapper library
+#                 with the resources)
 #   release-check check_release.py (formats, hashes, archive contents)
 {
   linkFarm,
@@ -15,6 +15,7 @@
   xz,
   python3,
   release,
+  js,
   texliveInputs,
   documents,
 }:
@@ -39,8 +40,7 @@ let
         ];
       }
       ''
-        export HOME=$TMPDIR TEX_SITE=${site} TEX_DOCUMENTS=${documents} \
-          ENGINE_WRAPPER=${../../spikes/browser-lazyfs/web/engine.js} \
+        export HOME=$TMPDIR TEX_SITE=${site} TEX_DOCUMENTS=${documents} TEX_JS=${js}/core.cjs \
           BUNDLE_DOCUMENTS=${../bundle/bundle-documents.json}
         node --test ${./.}/*.test.cjs
         touch $out

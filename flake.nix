@@ -29,10 +29,12 @@
       };
       # Phase 3: the TeX resources.
       texliveInputs = pkgs.callPackage ./tex/texlive { };
+      tex-js = pkgs.callPackage ./js { };
       tex-index = pkgs.callPackage ./tex/index { inherit texliveInputs; };
       tex-bundle = pkgs.callPackage ./tex/bundle {
         engine = engine.wasm;
         index = tex-index;
+        js = tex-js;
         inherit texliveInputs;
         documents = ./tex/testdocs;
       };
@@ -49,11 +51,13 @@
       };
       tex-tests = pkgs.callPackage ./tex/tests {
         release = tex-release;
+        js = tex-js;
         inherit texliveInputs;
         documents = ./tex/testdocs;
       };
       tex-reference = pkgs.callPackage ./tex/reference {
         inherit texliveInputs;
+        js = tex-js;
         site = tex-tests.site;
         documents = ./tex/testdocs;
       };
@@ -95,6 +99,8 @@
         tex-bundle = tex-bundle.bundle;
         inherit tex-archives tex-release;
         tex-site = tex-tests.site;
+        # Phase 6: the wrapper library.
+        inherit tex-js;
         # Phase 5: the reference set for quartz's PDF to SVG converter.
         tex-reference = tex-reference.reference;
       };

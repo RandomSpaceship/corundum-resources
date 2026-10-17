@@ -1,9 +1,11 @@
-// Shared setup for the phase 3 tests: the site (tex/site), engines in a
-// scope, with or without the bundle, and output checks.
+// Shared setup for the tests of the TeX resources: the site (tex/tests),
+// engines from the wrapper library (js/) in a scope, compiles in rounds with
+// package installs, and output checks.
 //
-// Environment: TEX_SITE (nix build .#tex-site), TEX_DOCUMENTS (the test
-// documents), ENGINE_WRAPPER (the spike's web/engine.js) and BUNDLE_DOCUMENTS
-// (tex/bundle/bundle-documents.json). Only TEX_SITE is needed in the repo.
+// Environment: TEX_SITE (nix build .#tex-site), TEX_JS (core.cjs of
+// nix build .#tex-js), TEX_DOCUMENTS (the test documents) and
+// BUNDLE_DOCUMENTS (tex/bundle/bundle-documents.json). TEX_SITE and TEX_JS
+// are necessary.
 const assert = require('node:assert/strict');
 const childProcess = require('node:child_process');
 const fs = require('node:fs');
@@ -13,14 +15,17 @@ const { createPackageSource } = require('./package-source.cjs');
 
 const SITE = process.env.TEX_SITE;
 if (!SITE) throw new Error('set TEX_SITE to the output of `nix build .#tex-site`');
+if (!process.env.TEX_JS) throw new Error('set TEX_JS to core.cjs of `nix build .#tex-js`');
 const DOCUMENTS = process.env.TEX_DOCUMENTS || path.join(__dirname, '..', 'testdocs');
-const engineApi = require(process.env.ENGINE_WRAPPER || path.join(__dirname, '..', '..', 'spikes', 'browser-lazyfs', 'web', 'engine.js'));
+const library = require(process.env.TEX_JS);
 const busytex = require(path.join(SITE, 'busytex', 'busytex.js'));
 const mediumIndex = JSON.parse(fs.readFileSync(path.join(SITE, 'index', 'index-medium.json')));
 const extraIndex = JSON.parse(fs.readFileSync(path.join(SITE, 'index', 'index-full-extra.json')));
 const releaseManifest = JSON.parse(fs.readFileSync(path.join(SITE, 'manifest.json')));
 const indexesOf = (scope) => (scope === 'medium' ? [mediumIndex] : [mediumIndex, extraIndex]);
 const bundleDefinition = JSON.parse(fs.readFileSync(process.env.BUNDLE_DOCUMENTS || path.join(__dirname, '..', 'bundle', 'bundle-documents.json')));
+const scopeTables = { medium: library.buildScopeTable(indexesOf('medium')), full: library.buildScopeTable(indexesOf('full')) };
+const extraFileNames = library.packagesByFileNameOf([extraIndex]);
 
 // TeX's exit() prints this through Emscripten on every run. It is expected.
 const originalConsoleError = console.error;
@@ -28,29 +33,59 @@ console.error = (...messageParts) => {
   if (!String(messageParts[0]).includes('keepRuntimeAlive')) originalConsoleError(...messageParts);
 };
 
-const readBundle = () => engineApi.readTarBundle(new Uint8Array(fs.readFileSync(path.join(SITE, 'bundle.tar'))));
+const readBundle = () => library.readTarBundle(new Uint8Array(fs.readFileSync(path.join(SITE, 'bundle.tar'))));
 
-// An engine in one scope. With withBundle, the bundle is preloaded (it has
-// pdflatex.fmt); without it, pdflatex.fmt is copied from the bundle.
-// lazyDirectories: see registerLazyDirectories in engine.js.
-// Returns the engine and its package source (installs, requests).
-async function newEngine({ scope = 'medium', withBundle = true, lazyDirectories = false } = {}) {
-  const packageSource = createPackageSource({ site: SITE, indexes: [mediumIndex, extraIndex] });
+// An engine in one scope, with no installed packages. With withBundle, the
+// bundle is preloaded (it has pdflatex.fmt and texmf.cnf); without it,
+// pdflatex.fmt is copied from the bundle, and kpathsea (texmf.cnf) is
+// installed, because TeX cannot load a format without texmf.cnf. Returns the
+// engine and its package source.
+async function newEngine({ scope = 'medium', withBundle = true, installed = [] } = {}) {
+  const scopeTable = scopeTables[scope];
+  const packageSource = createPackageSource({ site: SITE, scope: scopeTable });
+  packageSource.install(withBundle ? installed : ['kpathsea', ...installed]);
   const bundle = readBundle();
-  const engine = await engineApi.createEngine({
+  const engine = await library.createEngine({
     busytex,
-    files: engineApi.scopeFiles(indexesOf(scope)),
+    scope: scopeTable,
     baseUrl: SITE + '/',
     locateFile: (fileName) => path.join(SITE, 'busytex', fileName),
     fetchSync: packageSource.fetchSync,
+    installedPackages: packageSource.installed(),
     bundle: withBundle ? bundle : null,
-    lazyDirectories,
   });
   if (!withBundle) {
     const [, offset, size] = bundle.manifest.find(([filePath]) => filePath.endsWith('/pdflatex.fmt'));
     engine.loadFormat(bundle.bytes.slice(offset, offset + size), 'pdflatex');
   }
   return { engine, packageSource };
+}
+
+// What a compile result means (analyzeCompile), as the client gives it.
+function outcomeOf(engine, packageSource, result) {
+  return library.analyzeCompile(
+    { succeeded: result.exitCode === 0 && result.pdf !== null, log: result.log, terminal: result.stdout },
+    engine.scope,
+    (name) => packageSource.installed().includes(name),
+    (fileName) => extraFileNames.has(fileName),
+  );
+}
+
+// Compile, and install the packages that a result needs, until the compile
+// succeeds or needs something else. Returns the last result and outcome,
+// and the packages of each round.
+function compileInRounds(engine, packageSource, source, { maxRounds = 10 } = {}) {
+  const rounds = [];
+  for (let round = 0; round < maxRounds; round++) {
+    const result = engine.compile(source);
+    const outcome = outcomeOf(engine, packageSource, result);
+    if (outcome.status !== 'needsPackages') return { result, outcome, rounds };
+    const names = outcome.packages.map(({ name }) => name);
+    rounds.push(names);
+    packageSource.install(names);
+    engine.installPackages(names);
+  }
+  throw new Error(`still needs packages after ${maxRounds} rounds: ${JSON.stringify(rounds)}`);
 }
 
 const readDocument = (name) => fs.readFileSync(path.join(DOCUMENTS, name + '.tex'), 'utf8');
@@ -76,6 +111,6 @@ function renderFirstPage(pdfBytes) {
 }
 
 module.exports = {
-  SITE, engineApi, mediumIndex, extraIndex, releaseManifest, indexesOf, bundleDefinition, newEngine, readBundle, readDocument,
-  assertCompiled, renderFirstPage,
+  SITE, library, mediumIndex, extraIndex, extraFileNames, releaseManifest, indexesOf, scopeTables, bundleDefinition,
+  newEngine, outcomeOf, compileInRounds, readBundle, readDocument, assertCompiled, renderFirstPage,
 };

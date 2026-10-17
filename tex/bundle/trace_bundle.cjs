@@ -13,12 +13,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const [site, definitionPath, documentsDirectory, outputDirectory] = process.argv.slice(2);
-// The engine wrapper of the browser-lazyfs spike (ENGINE_WRAPPER in Nix builds).
-const engineWrapper = process.env.ENGINE_WRAPPER || path.join(__dirname, '..', '..', 'spikes', 'browser-lazyfs', 'web', 'engine.js');
-const { createEngine, scopeFiles, formatSource } = require(engineWrapper);
+// The wrapper library: core.cjs of nix build .#tex-js (TEX_JS).
+if (!process.env.TEX_JS) throw new Error('set TEX_JS to core.cjs of `nix build .#tex-js`');
+const { createEngine, buildScopeTable, formatSource } = require(process.env.TEX_JS);
 const busytex = require(path.join(site, 'busytex', 'busytex.js'));
 const mediumIndex = JSON.parse(fs.readFileSync(path.join(site, 'index', 'index-medium.json')));
-const files = scopeFiles([mediumIndex]);
+const scope = buildScopeTable([mediumIndex]);
 const definition = JSON.parse(fs.readFileSync(definitionPath));
 
 // TeX's exit() prints this through Emscripten on every run. It is expected.
@@ -27,8 +27,11 @@ console.error = (...messageParts) => {
   if (!String(messageParts[0]).includes('keepRuntimeAlive')) originalConsoleError(...messageParts);
 };
 
+// All packages of the medium scope are visible: the trace finds the files
+// that the documents read.
 const newEngine = () => createEngine({
-  busytex, files, baseUrl: site + '/',
+  busytex, scope, baseUrl: site + '/',
+  installedPackages: scope.packages.keys(),
   locateFile: (fileName) => path.join(site, 'busytex', fileName),
   fetchSync: (filePath) => new Uint8Array(fs.readFileSync(filePath)),
 });

@@ -11,6 +11,7 @@
   nodejs,
   python3,
   engine,
+  js,
   index,
   texliveInputs,
   documents,
@@ -28,7 +29,7 @@ let
         nativeBuildInputs = [ nodejs ];
       }
       ''
-        export HOME=$TMPDIR ENGINE_WRAPPER=${../../spikes/browser-lazyfs/web/engine.js}
+        export HOME=$TMPDIR TEX_JS=${js}/core.cjs
         node ${./trace_bundle.cjs} ${site-medium} ${./bundle-documents.json} ${documents} $out
       '';
 

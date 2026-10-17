@@ -42,6 +42,7 @@ engine/ + bundle/ + index/ + archives/ ── release/ ── all release files 
   [`testdocs/`](testdocs/) and add its name to
   `bundle/bundle-documents.json`.
 - **Run the tests by hand:** `TEX_SITE=$(nix build --print-out-paths .#tex-site)
+  TEX_JS=$(nix build --print-out-paths .#tex-js)/core.cjs
   node --test tex/tests/resources.test.cjs` (needs `pdftoppm`, `tar` and `xz`).
 - **Check an SVG converter:** `nix build .#tex-reference`, write
   `<document>.svg` for each PDF in `result/pdf/` into a folder, then
@@ -50,6 +51,7 @@ engine/ + bundle/ + index/ + archives/ ── release/ ── all release files 
 - **Measure in a browser:** `nix run .#tex-browser-test -- --configs scopes --pss`,
   or `nix run .#tex-serve` and open the page.
 
-The engine wrapper is still the spike's
-[`web/engine.js`](../spikes/browser-lazyfs/web/engine.js). Phase 6 moves it to
-`js/`.
+The tests, the bundle trace and the reference set use the wrapper library
+([`js/`](../js/)). The spike keeps its own
+[`web/engine.js`](../spikes/browser-lazyfs/web/engine.js) for its
+measurements.

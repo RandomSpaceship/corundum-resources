@@ -7,7 +7,7 @@
 // Environment: as tex/tests/helpers.cjs.
 const fs = require('node:fs');
 const path = require('node:path');
-const { newEngine, readDocument, assertCompiled } = require('../tests/helpers.cjs');
+const { newEngine, compileInRounds, readDocument, assertCompiled } = require('../tests/helpers.cjs');
 
 const DOCUMENTS = process.env.TEX_DOCUMENTS || path.join(__dirname, '..', 'testdocs');
 const outputDirectory = process.argv[2];
@@ -15,13 +15,13 @@ if (!outputDirectory) throw new Error('usage: node make_pdfs.cjs OUTPUT_DIRECTOR
 
 (async () => {
   fs.mkdirSync(outputDirectory, { recursive: true });
-  const { engine } = await newEngine({ scope: 'full', lazyDirectories: true });
+  const { engine, packageSource } = await newEngine({ scope: 'full' });
   const documentNames = fs.readdirSync(DOCUMENTS)
     .filter((fileName) => fileName.endsWith('.tex') && fileName !== 'broken.tex')
     .map((fileName) => fileName.slice(0, -'.tex'.length))
     .sort();
   for (const documentName of documentNames) {
-    const result = engine.compile(readDocument(documentName));
+    const { result } = compileInRounds(engine, packageSource, readDocument(documentName));
     assertCompiled(result, documentName);
     fs.writeFileSync(path.join(outputDirectory, documentName + '.pdf'), result.pdf);
     console.log(`${documentName}.pdf: ${result.pdf.length} bytes`);

@@ -14,13 +14,13 @@
   chromium,
   fontconfig,
   texliveInputs,
+  js,
   site,
   documents,
 }:
 let
   pdfs = runCommand "tex-reference-pdfs" { nativeBuildInputs = [ nodejs ]; } ''
-    export HOME=$TMPDIR TEX_SITE=${site} TEX_DOCUMENTS=${documents} \
-      ENGINE_WRAPPER=${../../spikes/browser-lazyfs/web/engine.js} \
+    export HOME=$TMPDIR TEX_SITE=${site} TEX_DOCUMENTS=${documents} TEX_JS=${js}/core.cjs \
       BUNDLE_DOCUMENTS=${../bundle/bundle-documents.json}
     # helpers.cjs finds package-source.cjs next to it.
     mkdir -p tests reference

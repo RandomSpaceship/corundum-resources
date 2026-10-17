@@ -198,7 +198,7 @@ Phase 1 and the review of `obsidian-swiftlatex-render` raised these points for q
 - `docs/index-format.md`, `docs/index.schema.json`, `docs/release-manifest.schema.json`: the formats of the release files.
 - `docs/quartz-sync-xhr/`: raw JSON from the synchronous XHR test in quartz.
 - `.scratch/`: git-ignored scratch space.
-- Planned: `js/` (the wrapper library, phase 6). It takes over the spike's `web/engine.js`.
+- `js/`: the wrapper library (phase 6), in TypeScript. `nix build .#tex-js` checks and bundles it. `core.cjs` (the synchronous engine, scope table and log parsing) is for Node: the tests, the bundle trace and the reference set use it.
 
 ## Related repo: quartz
 
