@@ -13,6 +13,7 @@ how. Raw results are in
 | [quartz: synchronous XHR over a Tauri custom scheme](findings/quartz-sync-xhr.md) | The test in quartz on Windows and Android. |
 | [TeX Live source of the TeX files](findings/texlive-source.md) | Our TeX Live tree is the frozen TeX Live 2025. |
 | [Phase 3: TeX resources](findings/phase-3-tex-resources.md) | The index, bundle and archives, and their measurements. |
+| [Where the time to the first PDF goes](findings/engine-start-time.md) | The steps of the first compile on the Pixel 9 and the desktop, and the engine against native pdfTeX. For the question of a Rust-side runtime. |
 | [Phase 5: SVG output](findings/phase-5-svg-output.md) | The reference set for quartz's converter, the converter survey, and copied text. |
 
 The formats of the release files are in
