@@ -8,7 +8,7 @@ quartz-resources ([GitHub](https://github.com/RandomSpaceship/quartz-resources))
 
 The first resource is the **LaTeX/TikZ engine**: pdfTeX compiled to WebAssembly (with [BusyTeX](https://github.com/busytex/busytex)), a bundle of TeX files, and a precompiled format. quartz uses it to show TikZ diagrams on desktop and on Android. More resources can follow.
 
-The work has phases (see below). Phases 1, 2 and 3 are complete. The next phase is 5 (SVG output) or 6 (the wrapper library).
+The work has phases (see below). Phases 1, 2 and 3 are complete. Phase 5 (SVG output) is in progress.
 
 ## Environment
 
@@ -83,7 +83,12 @@ The quartz repo's [`AGENTS.md`](https://github.com/RandomSpaceship/quartz/blob/m
 - **quartz's code blocks (maintainer's plan):**
   - `latex` and `latexsvg` (from the Obsidian plugin; quartz may change them to `latex` and `latexpdf`): a full LaTeX document in the block.
   - `tikz`: only the TikZ code. quartz adds a preamble, a prefix and a suffix around it, and users can define their own. This suits the preamble kind of format and personal formats (one for each user preamble).
-- Output is SVG (first PDF → `pdftocairo`, with `dvisvgm` as an option). quartz caches the final SVG, so a note view never needs the engine.
+- **Output (decided 2026-10-18):**
+  - The engine makes a PDF. quartz's Rust side converts the PDF to SVG. All Rust work is in quartz, not here.
+  - quartz caches the SVG without changes, and applies the theme when it shows the SVG (for example, black becomes `currentColor` in inline SVG). A theme change needs no new conversion. A note view never needs the engine.
+  - Bitmap output is not permitted: it breaks zoom and text.
+  - Selectable text in the diagram SVGs is good to have, but not necessary.
+  - **Embedded PDFs** (quartz, not this repo) must have selectable text and follow the theme. pdf.js is the first choice (text layer, `pageColors`).
 
 ## Phase 1: browser test of lazy file loading (complete, 2026-10-17)
 
@@ -122,7 +127,11 @@ Not done in phase 3: a package stand-in in the browser server. The browser suite
 ## Later phases
 
 4. **Format file:** phase 3 did `pdflatex.fmt` (in the bundle). The shared TikZ format belongs to quartz. The screening tool and its check stay here. Still to do: a test that a format built on the device is the same as one built in Node.
-5. **SVG output:** choose between PDF → `pdftocairo` (WebAssembly) and DVI → `dvisvgm` (needs a WebAssembly build). Compare output quality, size and speed.
+5. **SVG output (in progress):** quartz converts the PDF in Rust, so this repo builds no converter. The work here:
+   - a reference set: for each test document, the engine's PDF, reference SVGs from native `pdftocairo` and `dvisvgm`, PNGs, and the expected text;
+   - a comparison tool (Python, also with uv on Windows) that checks quartz's SVGs against the reference set;
+   - a test of copied text (`glyphtounicode`), and a decision on where it belongs;
+   - a survey of the Rust PDF → SVG crates, as a findings file.
 6. **JS wrapper library:** the small, typed API that quartz imports (load the engine, supply files, compile → SVG or errors). It runs in a worker.
    - Keep it independent of Tauri. quartz supplies the file-fetching layer.
    - It owns the lazy file node, the lazy directories, the scope switch and the cleanup after each run (stack pointer, open files, heap reset). It must restart the worker if the engine aborts.
