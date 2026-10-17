@@ -649,9 +649,11 @@ read. The bundle has those files and `pdflatex.fmt`:
 - `medium.tar.xz`: 177 MB, all 27,298 files of the medium layer.
 
 The archives are repacks of the unpacked packages from the Nix binary cache.
-To use TeX Live's own archives, a clean build would download 1.3 GB from the
-volunteer mirrors, so we do not. A repack is not byte-identical to TeX Live's
-archive. The release manifest's SHA-256 values verify our archives. The index's
+The Nix binary cache does not have TeX Live's own archives. To publish them, a
+build with an empty Nix store must download them from the volunteer mirrors:
+about 212 MB for the medium layer, which includes all common packages (1.3 GB
+for all packages). We use the repacks to avoid this. A repack is not
+byte-identical to TeX Live's archive. The release manifest's SHA-256 values verify our archives. The index's
 SHA-512 values verify downloads from the mirrors.
 
 The bundle's packages are common for this reason: the device downloads a whole
