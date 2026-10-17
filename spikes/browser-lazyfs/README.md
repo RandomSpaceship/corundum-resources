@@ -94,6 +94,15 @@ shape of `web/engine.js`.
   through `mylatexformat.ltx`. A format only works with the engine that made
   it. `toPreambleForm()` makes the form of a document that a `mylatexformat`
   format with a full preamble needs.
+- **Phase 3 additions.** These serve the TeX resources of `tex/`:
+  - `scopeFiles()` makes the file list of one scope (medium or full) from a
+    version 2 index (`docs/index-format.md`).
+  - `lazyDirectories: true` registers the index as lazy directory nodes
+    (`registerLazyDirectories()`). A directory gets its entries only when
+    something first looks into it. Registration then takes 15–80 ms instead
+    of 0.3–2 s.
+  - `missingFilesInFullScope()` reads a failed compile's log and returns the
+    missing files that the full scope has, with their packages.
 
 ## Running
 
@@ -108,7 +117,7 @@ The `run_browser.py` options:
 
 | Option | What |
 |---|---|
-| `--configs quick` / `all` / `formats` / `hybrid` / `reset` | Run B with `ls-R` only, the full matrix (A/B, with and without `ls-R`, full reset), the TikZ format comparison, the hybrid preload (turns on `--cache`), or the two heap-reset modes. |
+| `--configs quick` / `all` / `formats` / `hybrid` / `reset` / `scopes` | Run B with `ls-R` only, the full matrix (A/B, with and without `ls-R`, full reset), the TikZ format comparison, the hybrid preload (turns on `--cache`), the two heap-reset modes, or the phase 3 scopes (only with `nix run .#tex-browser-test`). |
 | `--pss` | Sample the resident memory (PSS) of the browser's processes every 50 ms. Linux only. |
 | `--memory` | Measure memory with `measureUserAgentSpecificMemory`. |
 | `--cache` | Allow HTTP caching. |
