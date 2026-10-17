@@ -8,7 +8,7 @@ quartz-resources ([GitHub](https://github.com/RandomSpaceship/quartz-resources))
 
 The first resource is the **LaTeX/TikZ engine**: pdfTeX compiled to WebAssembly (with [BusyTeX](https://github.com/busytex/busytex)), a bundle of TeX files, and a precompiled format. quartz uses it to show TikZ diagrams on desktop and on Android. More resources can follow.
 
-The work has phases (see below). Phases 1, 2, 3 and 5 are complete. The next phase is 6 (the wrapper library).
+The work has phases (see below). Phases 1, 2, 3 and 5 are complete. Phase 6 (the wrapper library) is on hold (maintainer, 2026-10-18).
 
 ## Environment
 
@@ -133,7 +133,7 @@ quartz converts the PDF to SVG in Rust, so this repo builds no converter. `tex/r
 - `compare_svg.py` (uv or Nix) compares quartz's SVGs with the page images, and reports size, text, how black is written, and shared ids. Use `--renderer chromium` for decisions. The check `tex-reference` makes sure that a correct converter gives 0.0 %.
 - **hayro-svg is the recommended converter for quartz.** In the hayro of Typst 0.14.2, 6 of 7 documents match the PDF exactly in Chromium. A hatching pattern has gaps. The other good converters are GPL or AGPL, and quartz is MIT.
 - quartz must give each inline SVG its own id prefix, and can change hayro's `#000000` to `currentColor` for the theme.
-- **Copied text:** `pdflatex.fmt` already maps glyphs to Unicode. For large math symbols, quartz should put `\input{glyphtounicode-cmex}` in the `tikz` preamble. `pdflatex.fmt` stays LaTeX's standard format.
+- **Copied text:** `pdflatex.fmt` already maps glyphs to Unicode. For large math symbols, quartz puts `\input{glyphtounicode-cmex}` in the `tikz` preamble (decided 2026-10-18; quartz's AGENTS.md has it). `pdflatex.fmt` stays LaTeX's standard format.
 
 ## Later phases
 
