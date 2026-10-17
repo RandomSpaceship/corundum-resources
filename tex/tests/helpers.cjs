@@ -16,8 +16,10 @@ if (!SITE) throw new Error('set TEX_SITE to the output of `nix build .#tex-site`
 const DOCUMENTS = process.env.TEX_DOCUMENTS || path.join(__dirname, '..', 'testdocs');
 const engineApi = require(process.env.ENGINE_WRAPPER || path.join(__dirname, '..', '..', 'spikes', 'browser-lazyfs', 'web', 'engine.js'));
 const busytex = require(path.join(SITE, 'busytex', 'busytex.js'));
-const index = JSON.parse(fs.readFileSync(path.join(SITE, 'index', 'index.json')));
-const archivesManifest = JSON.parse(fs.readFileSync(path.join(SITE, 'archives', 'manifest.json')));
+const mediumIndex = JSON.parse(fs.readFileSync(path.join(SITE, 'index', 'index-medium.json')));
+const extraIndex = JSON.parse(fs.readFileSync(path.join(SITE, 'index', 'index-full-extra.json')));
+const releaseManifest = JSON.parse(fs.readFileSync(path.join(SITE, 'manifest.json')));
+const indexesOf = (scope) => (scope === 'medium' ? [mediumIndex] : [mediumIndex, extraIndex]);
 const bundleDefinition = JSON.parse(fs.readFileSync(process.env.BUNDLE_DOCUMENTS || path.join(__dirname, '..', 'bundle', 'bundle-documents.json')));
 
 // TeX's exit() prints this through Emscripten on every run. It is expected.
@@ -26,23 +28,18 @@ console.error = (...messageParts) => {
   if (!String(messageParts[0]).includes('keepRuntimeAlive')) originalConsoleError(...messageParts);
 };
 
-function readBundle() {
-  return {
-    manifest: JSON.parse(fs.readFileSync(path.join(SITE, 'bundle', 'bundle.json'))).manifest,
-    bytes: new Uint8Array(fs.readFileSync(path.join(SITE, 'bundle', 'bundle.bin'))),
-  };
-}
+const readBundle = () => engineApi.readTarBundle(new Uint8Array(fs.readFileSync(path.join(SITE, 'bundle.tar'))));
 
 // An engine in one scope. With withBundle, the bundle is preloaded (it has
 // pdflatex.fmt); without it, pdflatex.fmt is copied from the bundle.
 // lazyDirectories: see registerLazyDirectories in engine.js.
 // Returns the engine and its package source (installs, requests).
 async function newEngine({ scope = 'medium', withBundle = true, lazyDirectories = false } = {}) {
-  const packageSource = createPackageSource({ site: SITE, index, archivesManifest });
+  const packageSource = createPackageSource({ site: SITE, indexes: [mediumIndex, extraIndex] });
   const bundle = readBundle();
   const engine = await engineApi.createEngine({
     busytex,
-    files: engineApi.scopeFiles(index, scope),
+    files: engineApi.scopeFiles(indexesOf(scope)),
     baseUrl: SITE + '/',
     locateFile: (fileName) => path.join(SITE, 'busytex', fileName),
     fetchSync: packageSource.fetchSync,
@@ -79,5 +76,6 @@ function renderFirstPage(pdfBytes) {
 }
 
 module.exports = {
-  SITE, engineApi, index, archivesManifest, bundleDefinition, newEngine, readBundle, readDocument, assertCompiled, renderFirstPage,
+  SITE, engineApi, mediumIndex, extraIndex, releaseManifest, indexesOf, bundleDefinition, newEngine, readBundle, readDocument,
+  assertCompiled, renderFirstPage,
 };

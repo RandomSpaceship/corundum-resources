@@ -17,8 +17,8 @@ const [site, definitionPath, documentsDirectory, outputDirectory] = process.argv
 const engineWrapper = process.env.ENGINE_WRAPPER || path.join(__dirname, '..', '..', 'spikes', 'browser-lazyfs', 'web', 'engine.js');
 const { createEngine, scopeFiles, formatSource } = require(engineWrapper);
 const busytex = require(path.join(site, 'busytex', 'busytex.js'));
-const index = JSON.parse(fs.readFileSync(path.join(site, 'index', 'index.json')));
-const files = scopeFiles(index, 'medium');
+const mediumIndex = JSON.parse(fs.readFileSync(path.join(site, 'index', 'index-medium.json')));
+const files = scopeFiles([mediumIndex]);
 const definition = JSON.parse(fs.readFileSync(definitionPath));
 
 // TeX's exit() prints this through Emscripten on every run. It is expected.

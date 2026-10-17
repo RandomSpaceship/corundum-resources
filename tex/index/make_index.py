@@ -1,19 +1,20 @@
-"""Write the file index of the TeX resources (index version 2).
+"""Write the file index of the TeX resources (quartz-tex-index, version 1).
 
 Reads the TeX Live package database (texlive.tlpdb.xz) and one TeX tree for
 each scope ("medium" and "full"), and writes into --out:
 
-  index.json    every file the engine can read, with its size and its TeX Live
-                package, and every package with its archive size, SHA-512 and
-                layer. docs/index-format.md describes the format.
-  index-medium.json
-                the same, with only the files and generated files of the
-                medium scope: the engine loads this one by default
-  generated/<scope>/
-                files that are not in a TeX Live package and differ between
-                the scopes: the kpathsea file lists (ls-R) and the files that
-                TeX Live generates for the tree (texmf-var: pdftex.map,
-                language.dat, ...).
+  index-medium.json      the packages of the medium scope (the default)
+  index-full-extra.json  the other packages: with index-medium.json, the full
+                         scope
+                Each package has its revision, archive size and SHA-512 (from
+                texlive.tlpdb), and its files with their sizes. Format:
+                docs/index-format.md, schema: docs/index.schema.json. The
+                release step (tex/release) adds the releaseArchive entries.
+  generated/<scope>/<tree>/<path>
+                files that are in no TeX Live package and differ between the
+                scopes: kpathsea's file lists (ls-R), and the texmf-var files
+                that pdfTeX reads (pdftex.map, language.dat). The list is
+                "generatedFiles" in package-sets.json.
   stats.json    counts and sizes, for docs/findings.md.
 
   python3 make_index.py --tlpdb texlive.tlpdb.xz --package-sets package-sets.json \
@@ -131,11 +132,6 @@ def dependency_closure(names, packages):
     return result
 
 
-def json_bytes(value):
-    text = json.dumps(value, separators=(",", ":")).encode()
-    return {"bytes": len(text), "gzipBytes": len(gzip.compress(text, compresslevel=9))}
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--tlpdb", required=True)
@@ -172,84 +168,86 @@ def main():
     if problems:
         raise SystemExit("\n".join(problems[:20]))
 
-    # Packages, in name order. Each package that has a file in the index gets a
-    # row; its layer is "medium" when its files are in the medium tree.
+    # The packages of each scope file: medium packages go into
+    # index-medium.json, all others into index-full-extra.json.
     unmapped = []
-    files_of_package = defaultdict(list)
-    for relative_path in full_files:
+    files_of_package = defaultdict(dict)
+    for relative_path, size in full_files.items():
         package_name = file_to_package.get("texmf-dist/" + relative_path)
         if package_name is None:
             unmapped.append(relative_path)
         else:
-            files_of_package[package_name].append(relative_path)
-    package_rows = []
-    package_number = {}
+            files_of_package[package_name][relative_path] = size
+    if unmapped:
+        # Files that are in the tree but in no TeX Live package. The index
+        # cannot say where to download them from.
+        problems.append(f"{len(unmapped)} files are in no TeX Live package, for example {unmapped[:5]}")
+    scope_packages = {"medium": {}, "full-extra": {}}
     for name in sorted(files_of_package):
         in_medium = [relative_path in medium_files for relative_path in files_of_package[name]]
         if any(in_medium) and not all(in_medium):
             problems.append(f"package {name} is only partly in the medium tree")
         package = packages[name]
-        package_number[name] = len(package_rows)
-        package_rows.append([name, package["revision"], package["containerBytes"], package["sha512"],
-                             "medium" if all(in_medium) else "full"])
-    if unmapped:
-        # Files that are in the tree but in no TeX Live package. The index
-        # cannot say where to download them from.
-        problems.append(f"{len(unmapped)} files are in no TeX Live package, for example {unmapped[:5]}")
+        scope_packages["medium" if all(in_medium) else "full-extra"][name] = {
+            "revision": package["revision"],
+            "archiveBytes": package["containerBytes"],
+            "sha512": package["sha512"],
+            "files": dict(sorted(files_of_package[name].items())),
+        }
     if problems:
         raise SystemExit("\n".join(problems[:20]))
 
-    files = [[f"{DIST_MOUNT}/{relative_path}", size, package_number[file_to_package["texmf-dist/" + relative_path]]]
-             for relative_path, size in sorted(full_files.items())]
-
-    # Generated files of each scope: texmf-var, and the two ls-R files.
-    generated = {}
+    texlive = {"year": int(config["release"]), "revision": int(config["revision"]), "frozen": config.get("frozen") == "1"}
+    keep_generated = set(package_sets["generatedFiles"])
     stats = {"texlive": config, "scopes": {}}
-    for scope, tree in scopes.items():
-        entries = []
+    for scope_file, tree_scope in (("medium", "medium"), ("full-extra", "full")):
+        tree = scopes[tree_scope]
+        # Generated files: the texmf-var files that pdfTeX reads, and an ls-R
+        # for each tree. The release has them at generated/<scope>/<tree>/<path>.
+        generated_root = out / "generated" / scope_file
         var_tree = os.path.join(tree, "share", "texmf-var")
-        var_paths = []
-        for relative_path, size in walk(var_tree, exclude_paths):
-            target = out / "generated" / scope / "texmf-var" / relative_path
+        var_files = {}
+        for relative_path in sorted(keep_generated):
+            source = os.path.join(var_tree, relative_path)
+            target = generated_root / "texmf-var" / relative_path
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(os.path.join(var_tree, relative_path), target)
-            entries.append([f"{VAR_MOUNT}/{relative_path}", size, f"generated/{scope}/texmf-var/{relative_path}"])
-            var_paths.append(relative_path)
-        dist_paths = sorted(scope_files[scope])
-        dist_ls_r_bytes, dist_directories = write_ls_r(out / "generated" / scope / "ls-R" / "texmf-dist", dist_paths)
-        var_ls_r_bytes, _ = write_ls_r(out / "generated" / scope / "ls-R" / "texmf-var", var_paths)
-        entries.append([f"{DIST_MOUNT}/ls-R", dist_ls_r_bytes, f"generated/{scope}/ls-R/texmf-dist"])
-        entries.append([f"{VAR_MOUNT}/ls-R", var_ls_r_bytes, f"generated/{scope}/ls-R/texmf-var"])
-        generated[scope] = sorted(entries)
-        stats["scopes"][scope] = {
-            "files": len(dist_paths),
-            "bytes": sum(scope_files[scope].values()),
-            "directories": dist_directories,
-            "packages": sum(1 for row in package_rows if scope == "full" or row[4] == "medium"),
-            "archiveBytes": sum(row[2] for row in package_rows if scope == "full" or row[4] == "medium"),
-            "lsRBytes": dist_ls_r_bytes,
-            "lsRGzipBytes": len(gzip.compress((out / "generated" / scope / "ls-R" / "texmf-dist").read_bytes(), compresslevel=9)),
-            "generated": {entry[0]: entry[1] for entry in entries},
+            shutil.copyfile(source, target)
+            var_files[relative_path] = target.stat().st_size
+        dist_paths = sorted(scope_files[tree_scope])
+        dist_ls_r_bytes, dist_directories = write_ls_r(generated_root / "texmf-dist" / "ls-R", dist_paths)
+        var_ls_r_bytes, _ = write_ls_r(generated_root / "texmf-var" / "ls-R", list(var_files))
+        var_files["ls-R"] = var_ls_r_bytes
+        index = {
+            "format": "quartz-tex-index",
+            "version": 1,
+            "scope": scope_file,
+            **({"extends": "medium"} if scope_file == "full-extra" else {}),
+            "texlive": texlive,
+            **({"trees": {"texmf-dist": DIST_MOUNT, "texmf-var": VAR_MOUNT}} if scope_file == "medium" else {}),
+            "packages": scope_packages[scope_file],
+            "generated": {"texmf-dist": {"ls-R": dist_ls_r_bytes}, "texmf-var": dict(sorted(var_files.items()))},
         }
-
-    index = {
-        "version": 2,
-        "texlive": {"year": int(config.get("release", 0)) or None, "revision": int(config["revision"]),
-                    "frozen": config.get("frozen") == "1"},
-        "packages": package_rows,
-        "files": files,
-        "generated": generated,
-    }
-    (out / "index.json").write_text(json.dumps(index, separators=(",", ":")))
-
-    # Index sizes: the whole index, and an index that holds only the medium scope.
-    medium_numbers = {number for number, row in enumerate(package_rows) if row[4] == "medium"}
-    medium_index = dict(index, files=[entry for entry in files if entry[2] in medium_numbers],
-                        generated={"medium": generated["medium"]})
-    (out / "index-medium.json").write_text(json.dumps(medium_index, separators=(",", ":")))
-    stats["indexSize"] = {"full": json_bytes(index), "medium": json_bytes(medium_index)}
-    largest = sorted(package_rows, key=lambda row: -row[2])
-    stats["largestArchives"] = {layer: [[row[0], row[2]] for row in largest if row[4] == layer][:15] for layer in ("medium", "full")}
+        index_text = json.dumps(index, separators=(",", ":")).encode()
+        (out / f"index-{scope_file}.json").write_bytes(index_text)
+        packages_in_scope = [package for scope_name in (["medium"] if scope_file == "medium" else ["medium", "full-extra"])
+                             for package in scope_packages[scope_name].values()]
+        stats["scopes"][tree_scope] = {
+            "files": len(dist_paths),
+            "bytes": sum(scope_files[tree_scope].values()),
+            "directories": dist_directories,
+            "packages": len(packages_in_scope),
+            "archiveBytes": sum(package["archiveBytes"] for package in packages_in_scope),
+            "lsRBytes": dist_ls_r_bytes,
+            "lsRGzipBytes": len(gzip.compress((generated_root / "texmf-dist" / "ls-R").read_bytes(), compresslevel=9)),
+            "generated": dict(var_files, **{"texmf-dist/ls-R": dist_ls_r_bytes}),
+            "indexFile": f"index-{scope_file}.json",
+            "indexBytes": len(index_text),
+            "indexGzipBytes": len(gzip.compress(index_text, compresslevel=9)),
+        }
+    largest = sorted(((name, package["archiveBytes"], scope_file) for scope_file, entries in scope_packages.items()
+                      for name, package in entries.items()), key=lambda row: -row[1])
+    stats["largestArchives"] = {scope_file: [[name, size] for name, size, owner in largest if owner == scope_file][:15]
+                                for scope_file in scope_packages}
     (out / "stats.json").write_text(json.dumps(stats, indent=2))
 
 

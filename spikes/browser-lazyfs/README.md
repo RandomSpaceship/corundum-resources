@@ -95,8 +95,9 @@ shape of `web/engine.js`.
   it. `toPreambleForm()` makes the form of a document that a `mylatexformat`
   format with a full preamble needs.
 - **Phase 3 additions.** These serve the TeX resources of `tex/`:
-  - `scopeFiles()` makes the file list of one scope (medium or full) from a
-    version 2 index (`docs/index-format.md`).
+  - `scopeFiles()` makes the file list of one scope (medium or full) from the
+    index files of the TeX resources (`docs/index-format.md`).
+  - `readTarBundle()` reads the bundle (`bundle.tar`) without copying files.
   - `lazyDirectories: true` registers the index as lazy directory nodes
     (`registerLazyDirectories()`). A directory gets its entries only when
     something first looks into it. Registration then takes 15–80 ms instead

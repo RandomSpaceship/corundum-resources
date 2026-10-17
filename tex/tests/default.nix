@@ -1,9 +1,11 @@
-# Phase 3: the site that the tests and the browser page use, and the Node
-# tests of the TeX resources (a flake check).
+# Phase 3: the site that the tests and the browser page use, and the checks
+# of the TeX resources.
 #
-#   site   engine, index (with generated files), bundle, archives, and the
-#          full tree at texlive/texmf-dist (a stand-in for the downloads)
-#   tests  node --test on tex/tests/*.test.cjs
+#   site          the release (tex/release), and the full tree at
+#                 texlive/texmf-dist as a stand-in for package downloads
+#   tests         node --test on tex/tests/*.test.cjs (the engine with the
+#                 resources)
+#   release-check check_release.py (formats, hashes, archive contents)
 {
   linkFarm,
   runCommand,
@@ -11,19 +13,18 @@
   poppler-utils,
   gnutar,
   xz,
-  engine,
-  index,
-  bundle,
-  archives,
+  python3,
+  release,
   texliveInputs,
   documents,
 }:
 let
   site = linkFarm "tex-site" {
-    "busytex" = engine;
-    "index" = index;
-    "bundle" = bundle;
-    "archives" = archives;
+    "manifest.json" = "${release}/manifest.json";
+    "busytex" = "${release}/busytex";
+    "bundle.tar" = "${release}/bundle.tar";
+    "index" = "${release}/index";
+    "archives" = "${release}/archives";
     "texlive/texmf-dist" = "${texliveInputs.full}/share/texmf";
   };
 
@@ -44,7 +45,17 @@ let
         node --test ${./.}/*.test.cjs
         touch $out
       '';
+
+  release-check =
+    runCommand "tex-release-check"
+      {
+        nativeBuildInputs = [ (python3.withPackages (packages: [ packages.jsonschema ])) ];
+      }
+      ''
+        python3 ${./check_release.py} --release ${release} --schemas ${../../docs}
+        touch $out
+      '';
 in
 {
-  inherit site tests;
+  inherit site tests release-check;
 }

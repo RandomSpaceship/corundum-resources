@@ -399,14 +399,15 @@ function render(results) {
   renderChecks(results.checks);
 }
 
-// The scopes suite (phase 3, needs the tex/ site: index version 2 and the
-// bundle of tex/bundle): for each scope, with and without lazy directories,
+// The scopes suite (phase 3, needs the tex/ site: the index files and the
+// bundle of tex/release): for each scope, with and without lazy directories,
 // cold workers that preload the bundle and register the scope's files, then
 // compile minimal (cold and warm) and chessboard (outside the medium scope).
 // Each worker runs between marks, so run_browser.py --pss gives the memory of
 // each configuration.
 const SCOPE_RUNS = 3;
-// The medium scope loads index-medium.json, the full scope index.json.
+// The medium scope loads index-medium.json, the full scope also
+// index-full-extra.json.
 const SCOPE_CONFIGS = [
   { scope: 'medium', lazyDirectories: false },
   { scope: 'medium', lazyDirectories: true },
@@ -423,8 +424,7 @@ async function runScopes(texSources, checks) {
       mark(`start ${label}`);
       const initStart = now();
       const engine = new EngineWorker(`${scope}-${Date.now()}-${Math.random().toString(36).slice(2)}`);
-      const init = await engine.call('init', { variant: 'B', lsR: true, resetMode: 'dirty', bundleName: 'resources', scope, lazyDirectories,
-        indexName: scope === 'medium' ? 'index-medium' : 'index' });
+      const init = await engine.call('init', { variant: 'B', lsR: true, resetMode: 'dirty', bundleName: 'resources', scope, lazyDirectories });
       init.pageMs = now() - initStart;
       const cold = await engine.call('compile', { texSource: texSources.minimal });
       const toPdfMs = now() - initStart;

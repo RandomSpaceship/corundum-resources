@@ -25,7 +25,7 @@ Work happens in phases (below). **Phase 1, the browser test, comes first.** Don'
 
 1. **Use upstream unforked.** Build upstream projects from their official sources and change behaviour only through build settings (e.g. `make VAR=…` overrides) and our own wrapper code. Keep patches to an absolute minimum, document each one, and contribute fixes upstream where possible. Avoiding unmaintained forks is the reason this repo exists.
 2. **Release matching pieces together.** Things that must come from the same build (the engine `.wasm`, its JS loader, the TeX bundle and the format file built by that engine) are published as **one versioned release** with a manifest. Never mix artifacts from different builds.
-3. **Manifest and hashes.** Every release includes a `manifest.json` listing each file with its SHA-256 and size, plus the upstream versions it was built from (BusyTeX commit, TeX Live version, Emscripten version, …). quartz verifies downloads against it.
+3. **Manifest and hashes.** Every release includes a `manifest.json` listing each file with its SHA-512 and size, plus the upstream versions it was built from (BusyTeX commit, TeX Live version, Emscripten version, …). quartz verifies downloads against it.
 4. **Licence compliance.** Artifacts include GPL software (pdfTeX is GPL-2.0-or-later), so every release must make the corresponding source available: exact upstream source references, plus source archives attached to the release. Track the licence of everything shipped.
 5. **Measure, don't guess.** Size, startup time, compile time, memory use and request counts are the point of this work. Record numbers with the conditions they were measured under.
 6. **Android is a target.** quartz will run on Android System WebView. Watch memory (no huge fixed allocations), download size and anything that only works in desktop browsers. On Android, compiles must work, but they may be slower than on desktop: few people will write diagrams on a phone (maintainer's decision, 2026-10-17). **macOS and iOS (WebKit) are best effort**: nobody tests them, so don't spend work on WebKit-specific support.
@@ -129,9 +129,9 @@ What has been settled, with the evidence in `docs/findings.md`:
 ### Phase 3 status: steps 1–7 done (2026-10-17), waiting for review
 
 `tex/` builds the TeX resources from the frozen TeX Live 2025 (see "Where the TeX files come from"). It has the scopes (`tex/texlive`), the version 2 file index (`tex/index`), the bundle (`tex/bundle`), the release archives (`tex/archives`) and the Node tests (`tex/tests`, a flake check). `docs/index-format.md` describes the files for quartz. It is a proposal, and the maintainer must review it. Results are in `docs/findings.md`, phase 3. The main points:
-- medium: 27,298 files, `index-medium.json` 2.7 MB; full: 161,329 files, `index.json` 14 MB.
+- medium: 27,298 files, `index-medium.json` 1.8 MB; full: 161,329 files, with `index-full-extra.json` (7.9 MB).
 - Bundle: 233 files from 32 packages plus `pdflatex.fmt`, 10.2 MB (4.9 MB gzipped).
-- Archives: 35 common packages (5.9 MB), and `medium.tar.xz` (177 MB). They are repacks from the Nix binary cache, verified by SHA-256 in their manifest.
+- Archives: 35 common packages (5.9 MB), and `medium.tar.xz` (177 MB). They are repacks from the Nix binary cache, verified by their SHA-512 in the index and the release manifest.
 - Lazy directory nodes (`lazyDirectories` in the spike's `web/engine.js`): worker start to first PDF 0.38 s (medium) and 0.63 s (full) in Chromium, instead of 0.64 s and 2.5 s.
 - The scope switch works in the tests: `chessboard.tex` fails in medium, `missingFilesInFullScope()` names its package, and it compiles in the full scope.
 

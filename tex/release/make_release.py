@@ -1,0 +1,96 @@
+"""Assemble the files of a release of the TeX resources, with their manifest.
+
+Writes into --out (docs/index-format.md describes each file):
+
+  manifest.json                 every other file with its size and SHA-512,
+                                and the upstream versions (quartz-tex-release)
+  busytex/busytex.js, busytex/busytex.wasm
+                                the engine (tex/engine)
+  bundle.tar                    the preloaded bundle (tex/bundle)
+  index/index-medium.json, index/index-full-extra.json
+                                the index (tex/index), with a releaseArchive
+                                entry for each package that the release hosts
+  index/generated/<scope>/<tree>/<path>
+                                the generated files of each scope
+  archives/common/<package>.r<revision>.tar.xz, archives/medium.tar.xz
+                                the package archives (tex/archives)
+
+  python3 make_release.py --engine ENGINE --bundle BUNDLE --index INDEX \
+      --archives ARCHIVES --release NAME --out OUT
+"""
+
+import argparse
+import hashlib
+import json
+import shutil
+from pathlib import Path
+
+
+def sha512_of(path):
+    digest = hashlib.sha512()
+    with open(path, "rb") as data:
+        for chunk in iter(lambda: data.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def copy(source, target):
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, target)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--engine", required=True)
+    parser.add_argument("--bundle", required=True)
+    parser.add_argument("--index", required=True)
+    parser.add_argument("--archives", required=True)
+    parser.add_argument("--release", required=True, help="the release name, for example tex-2025.1")
+    parser.add_argument("--out", required=True)
+    args = parser.parse_args()
+    engine, bundle, index_dir, archives_dir, out = (Path(value) for value in
+                                                    (args.engine, args.bundle, args.index, args.archives, args.out))
+
+    for name in ("busytex.js", "busytex.wasm"):
+        copy(engine / name, out / "busytex" / name)
+    copy(bundle / "bundle.tar", out / "bundle.tar")
+    shutil.copytree(index_dir / "generated", out / "index" / "generated")
+    archives = json.loads((archives_dir / "archives.json").read_text())
+    shutil.copytree(archives_dir / "common", out / "archives" / "common")
+    copy(archives_dir / "medium.tar.xz", out / "archives" / "medium.tar.xz")
+
+    # The index files, with a releaseArchive entry for each hosted package.
+    texlive = None
+    for scope in ("medium", "full-extra"):
+        index = json.loads((index_dir / f"index-{scope}.json").read_text())
+        texlive = index["texlive"]
+        for name, package in index["packages"].items():
+            archive = archives["common"].get(name)
+            if archive:
+                files = package.pop("files")
+                package["releaseArchive"] = {"file": f"archives/{archive['file']}", "bytes": archive["bytes"],
+                                             "sha512": archive["sha512"]}
+                package["files"] = files
+        (out / "index" / f"index-{scope}.json").write_text(json.dumps(index, separators=(",", ":")))
+
+    engine_info = json.loads((engine / "engine.json").read_text())
+    manifest = {
+        "format": "quartz-tex-release",
+        "version": 1,
+        "release": args.release,
+        "upstream": {
+            "busytex": engine_info["busytex"],
+            "texliveSource": engine_info["texliveSource"],
+            "emscripten": engine_info["emscripten"],
+            "texliveData": texlive,
+        },
+        "files": {},
+    }
+    for path in sorted(item for item in out.rglob("*") if item.is_file()):
+        relative_path = path.relative_to(out).as_posix()
+        manifest["files"][relative_path] = {"bytes": path.stat().st_size, "sha512": sha512_of(path)}
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()

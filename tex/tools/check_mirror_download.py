@@ -11,7 +11,7 @@ This needs the network, so it is not part of `nix flake check`. Run it by
 hand, for example once for each new TeX Live year:
 
   python3 tex/tools/check_mirror_download.py \
-      --index $(nix build --print-out-paths .#tex-index)/index.json \
+      --index $(nix build --print-out-paths .#tex-release)/index \
       --tree $(nix build --print-out-paths .#texlive-full | grep -v -- -man$)/share/texmf \
       chessboard chessfss skaknew
 """
@@ -28,32 +28,31 @@ from pathlib import Path
 
 DEFAULT_MIRROR = "https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/{year}/tlnet-final"
 USER_AGENT = "quartz-resources-check (+https://github.com/RandomSpaceship/quartz-resources)"
-DIST_MOUNT = "/texlive/texmf-dist/"
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--index", required=True, help="index.json (tex/index)")
+    parser.add_argument("--index", required=True, help="the index folder of a release (index-medium.json, index-full-extra.json)")
     parser.add_argument("--mirror", help="tlnet-final URL (default: the University of Utah historic archive)")
     parser.add_argument("--tree", help="share/texmf of the full tree, to compare the file contents")
     parser.add_argument("--out", default=".scratch/mirror-check", help="where to unpack the packages")
     parser.add_argument("packages", nargs="+")
     args = parser.parse_args()
 
-    index = json.loads(Path(args.index).read_text())
-    mirror = args.mirror or DEFAULT_MIRROR.format(year=index["texlive"]["year"])
-    package_numbers = {row[0]: number for number, row in enumerate(index["packages"])}
+    indexes = [json.loads((Path(args.index) / f"index-{scope}.json").read_text()) for scope in ("medium", "full-extra")]
+    mirror = args.mirror or DEFAULT_MIRROR.format(year=indexes[0]["texlive"]["year"])
+    packages = {name: (package, index["scope"]) for index in indexes for name, package in index["packages"].items()}
     out = Path(args.out) / "texmf-dist"
     out.mkdir(parents=True, exist_ok=True)
     failures = 0
 
     for name in args.packages:
-        if name not in package_numbers:
+        if name not in packages:
             print(f"{name}: not in the index")
             failures += 1
             continue
-        number = package_numbers[name]
-        _, revision, archive_bytes, sha512, layer = index["packages"][number]
+        package, scope = packages[name]
+        revision, archive_bytes, sha512 = package["revision"], package["archiveBytes"], package["sha512"]
         url = f"{mirror}/archive/{name}.r{revision}.tar.xz"
         start = time.monotonic()
         request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
@@ -66,7 +65,7 @@ def main():
         if hashlib.sha512(data).hexdigest() != sha512:
             problems.append("SHA-512 does not match the index")
 
-        indexed = {path[len(DIST_MOUNT):]: size for path, size, package in index["files"] if package == number}
+        indexed = package["files"]
         unpacked = {}
         extra = []
         if not problems:
@@ -92,7 +91,7 @@ def main():
 
         failures += bool(problems)
         status = "OK" if not problems else "FAILED: " + "; ".join(problems[:5])
-        print(f"{name} r{revision} ({layer}): {len(data)} bytes in {download_ms:.0f} ms, "
+        print(f"{name} r{revision} ({scope}): {len(data)} bytes in {download_ms:.0f} ms, "
               f"{len(unpacked)} of {len(indexed)} indexed files"
               + (f" (same bytes as the tree)" if args.tree and not problems else "")
               + (f", {len(extra)} files not in the index" if extra else "")

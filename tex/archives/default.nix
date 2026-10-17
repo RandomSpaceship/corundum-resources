@@ -18,7 +18,7 @@ runCommand "tex-archives"
     ];
   }
   ''
-    PYTHONPATH=${../index} python3 ${./make_archives.py} --index ${index}/index.json \
+    PYTHONPATH=${../index} python3 ${./make_archives.py} --index ${index} \
       --tlpdb ${texliveInputs.tlpdb} --package-sets ${../texlive/package-sets.json} \
       --bundle-stats ${bundle}/stats.json --tree ${texliveInputs.full}/share/texmf --out $out
   ''

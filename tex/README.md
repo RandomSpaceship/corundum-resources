@@ -10,21 +10,26 @@ for quartz. [`docs/findings.md`](../docs/findings.md) has the measurements
 |---|---|---|
 | [`engine/`](engine/) | `engine` | The pdfTeX-only BusyTeX engine (`busytex.js`, `busytex.wasm`), from BusyTeX's scripts and TeX Live 2026.1 source (phase 2). |
 | [`texlive/`](texlive/) | `texlive-medium`, `texlive-full` | The two scopes, as TeX trees from nixpkgs' frozen TeX Live 2025. [`package-sets.json`](texlive/package-sets.json) defines them. |
-| [`index/`](index/) | `tex-index` | `index.json` and `index-medium.json`: each file with its size and package, each package with its SHA-512 and layer. Also the generated files of each scope (`ls-R`, `texmf-var`). |
-| [`bundle/`](bundle/) | `tex-bundle`, `tex-bundle-trace` | The preloaded bundle: the files that the documents of [`bundle-documents.json`](bundle/bundle-documents.json) read, plus `pdflatex.fmt`. |
+| [`index/`](index/) | `tex-index` | `index-medium.json` and `index-full-extra.json`: each package with its revision, SHA-512 and files. Also the generated files of each scope (`ls-R`, `pdftex.map`, `language.dat`). |
+| [`bundle/`](bundle/) | `tex-bundle`, `tex-bundle-trace` | The preloaded bundle (`bundle.tar`): the files that the documents of [`bundle-documents.json`](bundle/bundle-documents.json) read, plus `pdflatex.fmt`. |
 | [`archives/`](archives/) | `tex-archives` | The package archives of a release: the common packages, and `medium.tar.xz` for offline use. |
-| [`tests/`](tests/) | `tex-site`, check `tex-resources` | The site that the tests and the browser page use, and the Node tests. |
+| [`release/`](release/) | `tex-release` | All files of a release, with `manifest.json`. It adds the `releaseArchive` entries to the index files. |
+| [`tests/`](tests/) | `tex-site`, checks `tex-resources` and `tex-release` | The site that the tests and the browser page use, the Node tests, and `check_release.py` (schemas, hashes, archive contents). |
+| [`testdocs/`](testdocs/) | | The test documents, shared with the spike. |
+| [`tools/`](tools/) | | `check_mirror_download.py`: a manual test of real downloads from a TeX Live mirror. |
 
 ## How the pieces fit together
 
 ```
 nixpkgs TeX Live 2025 ── texlive/ ── medium tree ──┐
-(frozen, from the        (package-sets.json)        ├── index/ ── index.json, index-medium.json, generated/
+(frozen, from the        (package-sets.json)        ├── index/ ── index-medium.json, index-full-extra.json, generated/
  Nix binary cache)                  full tree ──────┘      │
-                                                           ├── bundle/ ── bundle.bin + bundle.json
+                                                           ├── bundle/ ── bundle.tar
 engine/ ── busytex.js, busytex.wasm ───────────────────────┘    (engine runs the documents in Node)
                                                                  │
-index/ + bundle/ + full tree ── archives/ ── common/*.tar.xz, medium.tar.xz, manifest.json
+index/ + bundle/ + full tree ── archives/ ── common/*.tar.xz, medium.tar.xz
+                                                                 │
+engine/ + bundle/ + index/ + archives/ ── release/ ── all release files + manifest.json
 ```
 
 ## Common tasks

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RandomSpaceship/quartz-resources/docs/release-manifest.schema.json",
+  "title": "quartz-tex-release",
+  "description": "manifest.json of a release of the TeX resources. See docs/index-format.md.",
+  "type": "object",
+  "required": ["format", "version", "release", "upstream", "files"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "quartz-tex-release" },
+    "version": { "const": 1 },
+    "release": { "description": "The release name.", "type": "string", "minLength": 1 },
+    "upstream": {
+      "description": "The upstream versions that the release was built from.",
+      "type": "object",
+      "required": ["busytex", "texliveSource", "emscripten", "texliveData"],
+      "additionalProperties": false,
+      "properties": {
+        "busytex": { "description": "BusyTeX commit.", "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "texliveSource": { "description": "URL of the TeX Live source archive of the engine.", "type": "string" },
+        "emscripten": { "type": "string" },
+        "texliveData": {
+          "description": "The TeX Live release of the TeX files (as 'texlive' in the index).",
+          "type": "object",
+          "required": ["year", "revision", "frozen"],
+          "additionalProperties": false,
+          "properties": {
+            "year": { "type": "integer" },
+            "revision": { "type": "integer" },
+            "frozen": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "files": {
+      "description": "Every other file of the release, by path, with its size and SHA-512.",
+      "type": "object",
+      "propertyNames": { "type": "string", "pattern": "^(?!/)(?!.*(^|/)\\.\\.?(/|$)).+$" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["bytes", "sha512"],
+        "additionalProperties": false,
+        "properties": {
+          "bytes": { "type": "integer", "minimum": 0 },
+          "sha512": { "type": "string", "pattern": "^[0-9a-f]{128}$" }
+        }
+      }
+    }
+  }
+}

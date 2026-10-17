@@ -59,26 +59,32 @@ let engine = null;
 
 const handlers = {
   // bundleName: a preloaded standard bundle from bundles/ ('full' or 'read'),
-  // 'resources' for the phase 3 bundle (bundle/, tex/bundle), or none.
-  // scope: for a version 2 index (tex/index), 'medium' or 'full'.
+  // 'resources' for the TeX resources of tex/ (bundle.tar and the index files
+  // index-medium.json and index-full-extra.json), or none.
+  // scope: with 'resources', 'medium' or 'full'.
   // lazyDirectories: see registerLazyDirectories in engine.js.
-  // indexName: the index file in index/ (tex/index also has index-medium).
-  async init({ variant, lsR, resetMode, bundleName, scope = 'medium', lazyDirectories = false, indexName = 'index' }) {
+  async init({ variant, lsR, resetMode, bundleName, scope = 'medium', lazyDirectories = false }) {
+    const resources = bundleName === 'resources';
     const indexStart = performance.now();
-    const indexResponse = await fetch(`index/${indexName}.json` + urlSuffix);
-    const indexText = await indexResponse.text();
+    const indexNames = !resources ? ['index'] : scope === 'medium' ? ['index-medium'] : ['index-medium', 'index-full-extra'];
+    const indexTexts = await Promise.all(indexNames.map(async (indexName) =>
+      (await fetch(`index/${indexName}.json` + urlSuffix)).text()));
     const indexFetchMs = performance.now() - indexStart;
-    const index = JSON.parse(indexText);
-    const indexFiles = index.version === 2 ? BusytexEngine.scopeFiles(index, scope) : index.files;
+    const indexes = indexTexts.map((text) => JSON.parse(text));
+    const indexFiles = resources ? BusytexEngine.scopeFiles(indexes) : indexes[0].files;
     const indexMs = performance.now() - indexStart;
     let bundle = null;
     let bundleFetch = null;
-    if (bundleName) {
+    if (resources) {
       const fetchStart = performance.now();
-      const bundlePath = bundleName === 'resources' ? 'bundle/bundle' : `bundles/${bundleName}`;
+      const tarBytes = new Uint8Array(await (await fetch('bundle.tar' + urlSuffix)).arrayBuffer());
+      bundle = BusytexEngine.readTarBundle(tarBytes);
+      bundleFetch = { ms: performance.now() - fetchStart, bytes: tarBytes.length };
+    } else if (bundleName) {
+      const fetchStart = performance.now();
       const [manifestResponse, blobResponse] = await Promise.all([
-        fetch(`${bundlePath}.json${urlSuffix}`),
-        fetch(`${bundlePath}.bin${urlSuffix}`),
+        fetch(`bundles/${bundleName}.json${urlSuffix}`),
+        fetch(`bundles/${bundleName}.bin${urlSuffix}`),
       ]);
       bundle = { manifest: (await manifestResponse.json()).manifest, bytes: new Uint8Array(await blobResponse.arrayBuffer()) };
       bundleFetch = { ms: performance.now() - fetchStart, bytes: bundle.bytes.length };
@@ -93,7 +99,7 @@ const handlers = {
       scriptsMs,
       indexMs,
       indexFetchMs,
-      indexBytes: indexText.length,
+      indexBytes: indexTexts.reduce((total, text) => total + text.length, 0),
       indexFiles: indexFiles.length,
       bundleFetch,
       preload: engine.preload,

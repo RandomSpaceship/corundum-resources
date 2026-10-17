@@ -1,14 +1,27 @@
 {
   "comment": "TeX Live package sets for the TeX resources (phase 3). See tex/texlive/default.nix and AGENTS.md, 'Where the TeX files come from'.",
-  "excludeCollections": ["collection-context", "collection-luatex", "collection-xetex"],
+  "excludeCollections": [
+    "collection-context",
+    "collection-luatex",
+    "collection-xetex"
+  ],
   "medium": {
     "scheme": "scheme-medium",
-    "addCollections": ["collection-latexextra", "collection-pictures", "collection-bibtexextra"]
+    "addCollections": [
+      "collection-latexextra",
+      "collection-pictures",
+      "collection-bibtexextra"
+    ]
   },
   "full": {
     "scheme": "scheme-full"
   },
-  "common": ["pgfplots", "circuitikz", "tikz-cd", "siunitx"],
+  "common": [
+    "pgfplots",
+    "circuitikz",
+    "tikz-cd",
+    "siunitx"
+  ],
   "excludePaths": [
     "tex/context",
     "tex/luatex",
@@ -19,5 +32,10 @@
     "tex/optex",
     "fonts/opentype",
     "fonts/misc/xetex"
+  ],
+  "_generatedFilesComment": "The files of texmf-var that pdfTeX reads. The index keeps only these, and an ls-R for each tree.",
+  "generatedFiles": [
+    "fonts/map/pdftex/updmap/pdftex.map",
+    "tex/generic/config/language.dat"
   ]
 }

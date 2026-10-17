@@ -689,8 +689,9 @@ The Nix binary cache does not have TeX Live's own archives. To publish them, a
 build with an empty Nix store must download them from the volunteer mirrors:
 about 212 MB for the medium layer, which includes all common packages (1.3 GB
 for all packages). We use the repacks to avoid this. A repack is not
-byte-identical to TeX Live's archive. The release manifest's SHA-256 values verify our archives. The index's
-SHA-512 values verify downloads from the mirrors.
+byte-identical to TeX Live's archive. Their own SHA-512 values (in the index
+and the release manifest) verify our archives. The SHA-512 values from
+`texlive.tlpdb` verify downloads from the mirrors.
 
 The bundle's packages are common for this reason: the device downloads a whole
 package on its first miss, also when the bundle has most of its files. In the
@@ -806,10 +807,39 @@ with the index and with our tree. The test used `chessboard`, `chessfss` and
 TeX Live's archives store their files relative to `texmf-dist`, with a
 `tlpkg/` folder, as `docs/index-format.md` says.
 
+### Format changes after review (2026-10-17)
+
+After review with the maintainer, the formats changed (`docs/index-format.md`).
+The measurements above use the earlier formats.
+
+- **Index:** named keys, files grouped by package, paths relative to
+  `texmf-dist`, and one file for each scope: `index-medium.json` (1.8 MB,
+  0.49 MB gzipped) and `index-full-extra.json` (7.9 MB, 0.84 MB gzipped). The
+  earlier `index.json` was 14 MB. JSON Schemas check both files.
+- **Hashes:** SHA-512 everywhere. TeX Live gives only SHA-512, so our files
+  use it too.
+- **Archives:** no separate archive manifest. Each hosted package has a
+  `releaseArchive` entry in the index, and the release manifest
+  (`manifest.json`) lists every file of the release.
+- **Bundle:** one uncompressed tar file (`bundle.tar`, 10.35 MB, 4.9 MB
+  gzipped), instead of a blob and a JSON manifest. The tar headers add 180 KB.
+- **Generated files:** only the four files that pdfTeX reads (two `ls-R`,
+  `pdftex.map`, `language.dat`).
+- **Scope switch:** the check also finds a missing TikZ library, and a
+  pgfplots library under its other file name. It joins log lines that TeX
+  breaks after 79 characters.
+
+Chromium, after the change (`results/20261017-235451-chromium.json`):
+worker start to first PDF 0.40 s (medium, lazy directories) and 0.77 s (full,
+lazy directories), against 0.38 s and 0.63 s before. The full index is smaller
+but takes longer to use: JavaScript makes the file list from objects with
+named keys more slowly than from arrays. Phase 6 can build the directory
+table directly from the package objects.
+
 ### Recommendations
 
 1. **Phase 6 (wrapper):** use lazy directories and `index-medium.json` by
-   default. Load `index.json` only at the switch to the full scope.
+   default. Load `index-full-extra.json` only at the switch to the full scope.
 2. **Index size:** the full index (14 MB) costs 65–125 ms to fetch and parse
    and makes the memory peak. A more compact format (for example paths
    grouped by directory) is possible. Do it only if quartz needs the full scope

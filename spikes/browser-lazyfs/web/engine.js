@@ -254,59 +254,136 @@
     return result;
   }
 
-  // The file list of one scope of a version 2 index (tex/index,
+  // The file list of a scope of the TeX resources (tex/index,
   // docs/index-format.md), in the form that registerIndex takes:
-  // [path, size, false, url]. Package files have no url: the server serves
-  // them at their own path. Generated files (ls-R, texmf-var) have a url
-  // relative to the index, so prefix is the index's location on the site.
-  //   scope 'medium': the files of medium packages, and medium's generated files
-  //   scope 'full':   all files, and full's generated files
-  function scopeFiles(index, scope, prefix = 'index/') {
-    if (index.version !== 2) throw new Error(`index version ${index.version} is not 2`);
-    if (!index.generated[scope]) throw new Error(`the index has no scope ${scope}`);
-    const inScope = index.packages.map(([, , , , layer]) => scope === 'full' || layer === scope);
-    const files = [];
-    for (const [path, size, packageNumber] of index.files) {
-      if (inScope[packageNumber]) files.push([path, size, false]);
+  // [path, size, false, url]. indexes is [index-medium.json] for the medium
+  // scope, or [index-medium.json, index-full-extra.json] for the full scope.
+  // Package files have no url: the server serves them at their own path.
+  // Generated files come from the last index that has them (the full scope's
+  // replace the medium ones), at <prefix>generated/<scope>/<tree>/<path>.
+  function scopeFiles(indexes, prefix = 'index/') {
+    for (const index of indexes) {
+      if (index.format !== 'quartz-tex-index' || index.version !== 1) {
+        throw new Error(`not a quartz-tex-index version 1 file: ${index.format} ${index.version}`);
+      }
     }
-    for (const [path, size, url] of index.generated[scope]) files.push([path, size, false, prefix + url]);
+    const { trees } = indexes[0];
+    const files = [];
+    for (const index of indexes) {
+      for (const packageEntry of Object.values(index.packages)) {
+        for (const [relativePath, size] of Object.entries(packageEntry.files)) {
+          files.push([`${trees['texmf-dist']}/${relativePath}`, size, false]);
+        }
+      }
+    }
+    const generatedIndex = indexes[indexes.length - 1];
+    for (const [tree, entries] of Object.entries(generatedIndex.generated)) {
+      for (const [relativePath, size] of Object.entries(entries)) {
+        files.push([`${trees[tree]}/${relativePath}`, size, false,
+          `${prefix}generated/${generatedIndex.scope}/${tree}/${relativePath}`]);
+      }
+    }
     return files;
   }
 
-  // Errors that TeX and pdfTeX write to the log when a file is missing. Each
-  // pattern gives the file name, and the extension to add when it has none.
+  // TeX breaks log lines after max_print_line (79) characters. Join such lines
+  // again, so that a file name or message is on one line.
+  function unwrapTexLog(log) {
+    const lines = (log || '').split('\n');
+    const joined = [];
+    let current = '';
+    for (const line of lines) {
+      current += line;
+      if (line.length !== 79) {
+        joined.push(current);
+        current = '';
+      }
+    }
+    if (current) joined.push(current);
+    return joined.join('\n');
+  }
+
+  // Errors that TeX, LaTeX, TikZ and pdfTeX write to the log when a file is
+  // missing. Each pattern gives the file names to look for, from its match.
   const MISSING_FILE_PATTERNS = [
-    [/^! LaTeX Error: File `([^']+)' not found\./gm, '.tex'],
-    [/^! I can't find file `([^']+)'\./gm, '.tex'],
-    [/^! Font \\[^=]+=([^\s]+)(?: at [^ ]+)? not loadable: Metric \(TFM\) file not found/gm, '.tfm'],
-    [/^!pdfTeX error: [^(]*\(file ([^)]+)\): cannot open/gm, ''],
+    [/^! LaTeX Error: File `([^']+)' not found\./gm, (name) => withExtension(name, '.tex')],
+    [/^! I can't find file `([^']+)'\./gm, (name) => {
+      // pgfplots tries pgflibrarypgfplots.<name>.code.tex last, but the
+      // library can also be tikzlibrarypgfplots.<name>.code.tex.
+      const library = /^pgflibrarypgfplots\.(.+)\.code\.tex$/.exec(name);
+      return library ? [name, `tikzlibrarypgfplots.${library[1]}.code.tex`] : withExtension(name, '.tex');
+    }],
+    [/^! Package tikz Error: I did not find the tikz library '([^']+)'\./gm,
+      (library) => [`tikzlibrary${library}.code.tex`, `pgflibrary${library}.code.tex`]],
+    [/^! Font \\[^=]+=([^\s]+)(?: at [^ ]+)? not loadable: Metric \(TFM\) file not found/gm, (name) => withExtension(name, '.tfm')],
+    [/^!pdfTeX error: [^(]*\(file ([^)]+)\): cannot open/gm, (name) => [name]],
   ];
+  function withExtension(name, extension) {
+    return /\.[a-z0-9]+$/i.test(name) ? [name, name + extension] : [name + extension, name];
+  }
 
   // The files that a failed compile in the medium scope did not find, and that
-  // the full scope has: [{name, path, packageName}]. An empty list means that
-  // the full scope would not help. The caller then switches to the full scope
-  // and compiles again (see tex/tests).
-  function missingFilesInFullScope(log, index) {
-    if (!index.fullOnlyByName) {
+  // the full scope has: [{name, path, packageName}]. extraIndex is
+  // index-full-extra.json. An empty list means that the full scope would not
+  // help. The caller then switches to the full scope and compiles again (see
+  // tex/tests).
+  function missingFilesInFullScope(log, extraIndex) {
+    if (!extraIndex.filesByName) {
       const byName = new Map();
-      const inMedium = index.packages.map(([, , , , layer]) => layer === 'medium');
-      for (const [path, , packageNumber] of index.files) {
-        if (inMedium[packageNumber]) continue;
-        const name = path.slice(path.lastIndexOf('/') + 1);
-        if (!byName.has(name)) byName.set(name, { path, packageName: index.packages[packageNumber][0] });
+      for (const [packageName, packageEntry] of Object.entries(extraIndex.packages)) {
+        for (const relativePath of Object.keys(packageEntry.files)) {
+          const name = relativePath.slice(relativePath.lastIndexOf('/') + 1);
+          if (!byName.has(name)) byName.set(name, { path: relativePath, packageName });
+        }
       }
-      Object.defineProperty(index, 'fullOnlyByName', { value: byName, enumerable: false });
+      Object.defineProperty(extraIndex, 'filesByName', { value: byName, enumerable: false });
     }
     const found = [];
-    for (const [pattern, defaultExtension] of MISSING_FILE_PATTERNS) {
-      for (const match of (log || '').matchAll(pattern)) {
-        let name = match[1].slice(match[1].lastIndexOf('/') + 1);
-        if (!index.fullOnlyByName.has(name) && !/\.[a-z0-9]+$/i.test(name)) name += defaultExtension;
-        const entry = index.fullOnlyByName.get(name);
-        if (entry && !found.some((item) => item.name === name)) found.push({ name, ...entry });
+    const unwrapped = unwrapTexLog(log);
+    for (const [pattern, candidatesOf] of MISSING_FILE_PATTERNS) {
+      for (const match of unwrapped.matchAll(pattern)) {
+        const reported = match[1].slice(match[1].lastIndexOf('/') + 1);
+        for (const name of candidatesOf(reported)) {
+          const entry = extraIndex.filesByName.get(name);
+          if (entry && !found.some((item) => item.name === name)) {
+            found.push({ name, ...entry });
+            break;
+          }
+        }
       }
     }
     return found;
+  }
+
+  // Read a bundle in tar form (ustar, uncompressed; tex/bundle) into the form
+  // that preloadBundle takes: {manifest: [[path, offset, size]], bytes}. The
+  // files stay views into the same bytes, so nothing is copied. Paths in the
+  // tar are relative to the file system root.
+  function readTarBundle(bytes) {
+    const decoder = new TextDecoder();
+    const field = (offset, length) => {
+      const raw = bytes.subarray(offset, offset + length);
+      const end = raw.indexOf(0);
+      return decoder.decode(end === -1 ? raw : raw.subarray(0, end));
+    };
+    const manifest = [];
+    let offset = 0;
+    while (offset + 512 <= bytes.length) {
+      if (bytes.subarray(offset, offset + 512).every((byte) => byte === 0)) break;
+      if (field(offset + 257, 5) !== 'ustar') throw new Error(`bundle: no ustar header at byte ${offset}`);
+      const name = field(offset, 100);
+      const prefix = field(offset + 345, 155);
+      const size = parseInt(field(offset + 124, 12).trim() || '0', 8);
+      const type = String.fromCharCode(bytes[offset + 156] || 48);
+      const dataOffset = offset + 512;
+      if (type === '0') {
+        manifest.push(['/' + (prefix ? `${prefix}/${name}` : name), dataOffset, size]);
+      } else if (type !== '5') {
+        throw new Error(`bundle: tar entry type '${type}' is not supported (${name})`);
+      }
+      offset = dataOffset + Math.ceil(size / 512) * 512;
+    }
+    return { manifest, bytes };
   }
 
   async function createEngine({ busytex, locateFile, files: indexFiles, variant = 'B', lsR = true, resetMode = 'dirty', baseUrl, urlSuffix = '', fetchSync, bundle = null, lazyDirectories = false }) {
@@ -547,7 +624,7 @@
     return ['% standard preamble: in the format', '\\endofdump', ...body].join('\n');
   }
 
-  const api = { createEngine, scopeFiles, missingFilesInFullScope, registerIndex, preloadBundle, createIndexedLazyFile, engineEnvironment, resetHeap, toPreambleForm, formatSource, HEAP_HEADER_BYTES };
+  const api = { createEngine, scopeFiles, missingFilesInFullScope, unwrapTexLog, readTarBundle, registerIndex, preloadBundle, createIndexedLazyFile, engineEnvironment, resetHeap, toPreambleForm, formatSource, HEAP_HEADER_BYTES };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalScope.BusytexEngine = api;
 })(typeof self !== 'undefined' ? self : globalThis);

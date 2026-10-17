@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RandomSpaceship/quartz-resources/docs/index.schema.json",
+  "title": "quartz-tex-index",
+  "description": "An index file of the TeX resources: index-medium.json or index-full-extra.json. See docs/index-format.md.",
+  "type": "object",
+  "required": ["format", "version", "scope", "texlive", "packages", "generated"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "quartz-tex-index" },
+    "version": { "const": 1 },
+    "scope": {
+      "description": "medium: the default scope. full-extra: the packages that the full scope adds to medium.",
+      "enum": ["medium", "full-extra"]
+    },
+    "extends": {
+      "description": "The scope that this file adds to. Only in index-full-extra.json.",
+      "const": "medium"
+    },
+    "texlive": {
+      "description": "The TeX Live release that the packages come from.",
+      "type": "object",
+      "required": ["year", "revision", "frozen"],
+      "additionalProperties": false,
+      "properties": {
+        "year": { "type": "integer", "minimum": 2000 },
+        "revision": { "description": "Revision of texlive.tlpdb.", "type": "integer", "minimum": 1 },
+        "frozen": { "description": "true for a final (tlnet-final) release.", "type": "boolean" }
+      }
+    },
+    "trees": {
+      "description": "Where each tree is in the engine's file system. Only in index-medium.json.",
+      "type": "object",
+      "required": ["texmf-dist", "texmf-var"],
+      "additionalProperties": false,
+      "properties": {
+        "texmf-dist": { "$ref": "#/$defs/absolutePath" },
+        "texmf-var": { "$ref": "#/$defs/absolutePath" }
+      }
+    },
+    "packages": {
+      "description": "The TeX Live packages of this scope, by name.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/package" }
+    },
+    "generated": {
+      "description": "Files that are in no package and differ between the scopes, by tree. Each file is at index/generated/<scope>/<tree>/<path> in the release.",
+      "type": "object",
+      "required": ["texmf-dist", "texmf-var"],
+      "additionalProperties": false,
+      "properties": {
+        "texmf-dist": { "$ref": "#/$defs/fileSizes" },
+        "texmf-var": { "$ref": "#/$defs/fileSizes" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "scope": { "const": "medium" } } },
+      "then": { "required": ["trees"], "not": { "required": ["extends"] } },
+      "else": { "required": ["extends"], "not": { "required": ["trees"] } }
+    }
+  ],
+  "$defs": {
+    "absolutePath": { "type": "string", "pattern": "^/[^\\s]*[^/]$" },
+    "relativePath": {
+      "description": "A path relative to its tree: no leading '/', and no '.' or '..' parts.",
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(^|/)\\.\\.?(/|$)).+$"
+    },
+    "sha512": { "type": "string", "pattern": "^[0-9a-f]{128}$" },
+    "fileSizes": {
+      "description": "Size in bytes of each file, by path relative to its tree.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/relativePath" },
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "package": {
+      "type": "object",
+      "required": ["revision", "archiveBytes", "sha512", "files"],
+      "additionalProperties": false,
+      "properties": {
+        "revision": { "description": "TeX Live revision of the package.", "type": "integer", "minimum": 1 },
+        "archiveBytes": { "description": "Size of TeX Live's archive of the package.", "type": "integer", "minimum": 1 },
+        "sha512": { "description": "SHA-512 of TeX Live's archive (texlive.tlpdb, containerchecksum).", "$ref": "#/$defs/sha512" },
+        "releaseArchive": {
+          "description": "The package's archive in this release, if the release hosts one. It is not byte-identical to TeX Live's archive.",
+          "type": "object",
+          "required": ["file", "bytes", "sha512"],
+          "additionalProperties": false,
+          "properties": {
+            "file": { "description": "Path in the release.", "$ref": "#/$defs/relativePath" },
+            "bytes": { "type": "integer", "minimum": 1 },
+            "sha512": { "$ref": "#/$defs/sha512" }
+          }
+        },
+        "files": {
+          "description": "The package's files that the engine can read, relative to the texmf-dist tree.",
+          "$ref": "#/$defs/fileSizes",
+          "minProperties": 1
+        }
+      }
+    }
+  }
+}

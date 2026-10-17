@@ -1,175 +1,228 @@
-# TeX resources: index and archive formats (proposal)
+# TeX resources: release, index and archive formats
 
-Status: proposal for review by the maintainer, 2026-10-17. quartz reads these
-files, so changes need agreement. The phase 3 builds in `tex/` write them.
-Version: index version 2.
+Status: agreed with the maintainer on 2026-10-17 (named keys, two index files,
+SHA-512 everywhere, the bundle as a tar). quartz reads these files, so changes
+need agreement. `tex/release` writes them. JSON Schemas:
+[`index.schema.json`](index.schema.json) and
+[`release-manifest.schema.json`](release-manifest.schema.json). The flake
+check `tex-release` checks each build against them.
 
 ## Overview
 
 A release of the TeX resources contains these files. They all come from one
-build, and from the frozen TeX Live 2025 (`tlnet-final`, database revision
-78234).
+build. The TeX files come from the frozen TeX Live 2025 (`tlnet-final`,
+database revision 78234).
 
-| File | Built by | Use |
-|---|---|---|
-| `busytex.js`, `busytex.wasm` | `tex/engine` | The engine. |
-| `bundle/bundle.bin`, `bundle/bundle.json` | `tex/bundle` | The preloaded bundle. It includes `pdflatex.fmt`. |
-| `index/index-medium.json` | `tex/index` | The index of the medium scope. The engine loads it by default. |
-| `index/index.json` | `tex/index` | The index of the full scope. The engine loads it only after a switch to the full scope. |
-| `index/generated/<scope>/...` | `tex/index` | The generated files of each scope (`ls-R`, `pdftex.map`, ...). |
-| `archives/common/<package>.r<revision>.tar.xz` | `tex/archives` | Archives of the common packages. |
-| `archives/medium.tar.xz` | `tex/archives` | All files of the medium layer, for offline use. |
-| `archives/manifest.json` | `tex/archives` | SHA-256 and size of each archive. |
+| Path in the release | Use |
+|---|---|
+| `manifest.json` | Every other file, with its size and SHA-512, and the upstream versions. |
+| `busytex/busytex.js`, `busytex/busytex.wasm` | The engine. |
+| `bundle.tar` | The preloaded bundle. It includes `pdflatex.fmt`. |
+| `index/index-medium.json` | The index of the medium scope. The engine loads it by default. |
+| `index/index-full-extra.json` | The packages that the full scope adds. quartz loads it only after a switch to the full scope. |
+| `index/generated/<scope>/<tree>/<path>` | The generated files of each index file (`ls-R`, `pdftex.map`, `language.dat`). |
+| `archives/common/<package>.r<revision>.tar.xz` | Archives of the common packages. |
+| `archives/medium.tar.xz` | All files of the medium packages, for offline use. |
 
-quartz ships (or downloads once) the engine, the bundle, both index files and
+quartz ships (or downloads once) the engine, the bundle, the index files and
 the generated files. It downloads TeX packages when the engine reads a file
 for the first time.
+
+GitHub release assets cannot be in folders. Phase 7 decides how the paths of
+the release map to asset names.
 
 ## Terms
 
 | Term | Meaning |
 |---|---|
 | Package | A TeX Live package, for example `pgfplots`. TeX Live distributes each package as one archive (`.tar.xz`). |
-| Layer | `medium`: the package is in the medium scope. `full`: the package is only in the full scope (the "long tail"). |
-| Scope | The set of files that the engine can see. `medium` (default): the medium layer. `full`: all packages. |
-| Generated file | A file that is in no package, and that differs between the scopes: `ls-R` (kpathsea's file list) and the files in `texmf-var` (for example `pdftex.map`). |
-| Common package | A package that quartz-resources hosts as its own archive: the packages in `tex/texlive/package-sets.json` ("common") with their dependencies, and every package that has a file in the bundle. |
+| Scope | The set of files that the engine can see. `medium` (the default): the packages of `index-medium.json`. `full`: the packages of both index files. |
+| Tree | A folder of TeX files in the engine's file system: `texmf-dist` (the packages) or `texmf-var` (generated files). |
+| Generated file | A file that is in no package and that differs between the scopes: `ls-R` (kpathsea's file list), `pdftex.map` and `language.dat`. |
+| Common package | A package that the release hosts as its own archive: the packages in `tex/texlive/package-sets.json` ("common") with their dependencies, and every package that has a file in the bundle. |
 
-## `index.json` and `index-medium.json`
+All hashes are SHA-512, as 128 lowercase hex digits.
 
-One JSON object. The two files have the same format. `index-medium.json` has
-only the files of the medium layer and only the medium generated files.
+## Index files
+
+`index-medium.json`:
 
 ```json
 {
-  "version": 2,
+  "format": "quartz-tex-index",
+  "version": 1,
+  "scope": "medium",
   "texlive": { "year": 2025, "revision": 78234, "frozen": true },
-  "packages": [["pgf", 78116, 718196, "8723...", "medium"], ...],
-  "files": [["/texlive/texmf-dist/tex/latex/pgf/basiclayer/pgf.sty", 1090, 2673], ...],
+  "trees": { "texmf-dist": "/texlive/texmf-dist", "texmf-var": "/texlive/texmf-var" },
+  "packages": {
+    "pgf": {
+      "revision": 78116,
+      "archiveBytes": 718196,
+      "sha512": "872356a5…",
+      "releaseArchive": { "file": "archives/common/pgf.r78116.tar.xz", "bytes": 714116, "sha512": "…" },
+      "files": { "tex/latex/pgf/basiclayer/pgf.sty": 1090, "…": 0 }
+    }
+  },
   "generated": {
-    "medium": [["/texlive/texmf-dist/ls-R", 572479, "generated/medium/ls-R/texmf-dist"], ...],
-    "full": [...]
+    "texmf-dist": { "ls-R": 572479 },
+    "texmf-var": { "ls-R": 259, "fonts/map/pdftex/updmap/pdftex.map": 388789, "tex/generic/config/language.dat": 5052 }
   }
 }
 ```
 
-- `packages`: one row for each package that has a file in the index, sorted
-  by name. The columns are:
-  1. name;
-  2. TeX Live revision;
-  3. size of TeX Live's archive in bytes (`containersize` in `texlive.tlpdb`);
-  4. SHA-512 of TeX Live's archive (`containerchecksum`), as 128 hex digits;
-  5. layer: `"medium"` or `"full"`.
-- `files`: one row for each file that the engine can read. The columns are:
-  1. the path in the engine's file system (under `/texlive/texmf-dist/`);
-  2. size in bytes;
-  3. the row number of the file's package in `packages`, from 0.
-- `generated`: for each scope, one row for each generated file. The columns
-  are the path in the engine's file system, the size in bytes, and the URL of
-  the file relative to the index file.
+`index-full-extra.json` has the same form, with `"scope": "full-extra"` and
+`"extends": "medium"`, and without `trees`. It has only the packages that are
+not in `index-medium.json`.
+
+| Key | Meaning |
+|---|---|
+| `texlive` | The TeX Live release of the packages: year, revision of `texlive.tlpdb`, and `frozen` for a final release. |
+| `trees` | Where each tree is in the engine's file system. Only in `index-medium.json`. |
+| `packages.<name>.revision` | The package's TeX Live revision. |
+| `packages.<name>.archiveBytes` | The size of TeX Live's archive of the package. |
+| `packages.<name>.sha512` | The SHA-512 of TeX Live's archive, from `texlive.tlpdb`. |
+| `packages.<name>.releaseArchive` | Only if the release hosts the package: the archive's path in the release, its size and its SHA-512. This archive is not byte-identical to TeX Live's archive. |
+| `packages.<name>.files` | The package's files that pdfTeX can read, by path relative to `texmf-dist`, with their sizes. |
+| `generated` | The generated files of this file's scope, by tree and path, with their sizes. Each file is at `index/generated/<scope>/<tree>/<path>` in the release. |
 
 The index has only the files that pdfTeX can read: the `tex`, `fonts` and
-`web2c` trees, without the files of other engines (`package-sets.json`,
-`excludePaths`). The ConTeXt, LuaTeX and XeTeX collections are not in either
-scope.
+`web2c` folders, without the folders of other engines (`excludePaths` in
+`package-sets.json`). The ConTeXt, LuaTeX and XeTeX collections are not in
+either scope.
 
-Sizes, measured 2026-10-17:
+Sizes (2026-10-17):
 
-| | Files | Index file | gzip | `ls-R` |
-|---|---|---|---|---|
-| medium | 27,298 | 2.7 MB | 0.58 MB | 0.57 MB |
-| full | 161,329 | 14 MB | 1.3 MB | 4.0 MB |
+| File | Packages | Files | Size (gzip) |
+|---|---|---|---|
+| `index-medium.json` | 2,830 | 27,298 | 1.8 MB (0.49 MB) |
+| `index-full-extra.json` | 1,167 | 134,031 | 7.9 MB (0.84 MB) |
 
-## `archives/manifest.json`
+## The release manifest
 
 ```json
 {
-  "texlive": { "year": 2025, "revision": 78234, "frozen": true },
-  "common": {
-    "pgf": { "path": "common/pgf.r78116.tar.xz", "revision": 78116, "sha256": "...",
-             "bytes": 714176, "files": 481, "fileBytes": 4983201, "listed": true, "inBundle": true }
+  "format": "quartz-tex-release",
+  "version": 1,
+  "release": "development",
+  "upstream": {
+    "busytex": "eb36aae169f7d71e70760a84ef80156b33c0f820",
+    "texliveSource": "https://github.com/TeX-Live/texlive-source/archive/refs/heads/tags/texlive-2026.1.tar.gz",
+    "emscripten": "5.0.6",
+    "texliveData": { "year": 2025, "revision": 78234, "frozen": true }
   },
-  "medium": { "path": "medium.tar.xz", "sha256": "...", "bytes": 177117892,
-              "files": 27298, "fileBytes": 477432197, "packages": 2830 }
+  "files": {
+    "archives/medium.tar.xz": { "bytes": 177125064, "sha512": "…" },
+    "bundle.tar": { "bytes": 10352640, "sha512": "…" },
+    "…": {}
+  }
 }
 ```
 
+`files` lists every file of the release except `manifest.json`. quartz
+verifies each file that it downloads from the release against this list.
+
+## Archives
+
 Each archive is a `tar` file, compressed with `xz`. Each entry is a file at
-its path relative to `texmf-dist/`, for example
-`tex/latex/pgfplots/pgfplots.sty`, as in TeX Live's own archives. An archive
-has exactly the files of the index, not TeX Live's documentation or source
-files.
+its path relative to `texmf-dist`, for example
+`tex/latex/pgfplots/pgfplots.sty`. TeX Live's own archives use the same
+paths, and they also have a `tlpkg/` folder.
 
-The archives of quartz-resources are not byte-identical to TeX Live's
-archives. Verify them with the SHA-256 values in this manifest. Verify a
-download from a TeX Live mirror with the SHA-512 value in the index.
+- A release archive has exactly the files of the package in the index. It is a
+  repack of the unpacked package from the Nix binary cache, so it is not
+  byte-identical to TeX Live's archive. Verify it with `releaseArchive.sha512`.
+- A TeX Live archive can have more files than the index lists, for example
+  files for other engines. Verify it with the package's `sha512`.
 
-## `bundle/bundle.json` and `bundle/bundle.bin`
+## The bundle
 
-`bundle.bin` is the bundle's files, one after another. `bundle.json` is
-`{"manifest": [[path, offset, size], ...]}`. The last file is
-`/home/web_user/fmt/pdflatex.fmt`. The engine preloads every file before it
-registers the index. The bundle has no generated files.
+`bundle.tar` is an uncompressed tar file in the ustar format. Each entry is a
+regular file at its path in the engine's file system, without the leading
+`/`: for example `texlive/texmf-dist/tex/latex/pgf/basiclayer/pgf.sty`, and
+`home/web_user/fmt/pdflatex.fmt`. It has no generated files.
+
+The engine reads it with `readTarBundle()` (in the spike's `web/engine.js`).
+Each file stays a view into the tar's bytes, so nothing is copied. The tar is
+not compressed, so that the reader stays small. Compression during transport
+(HTTP) or in quartz's app package does that work.
 
 ## How quartz uses the files
 
 ### At engine start
 
-1. Load `index-medium.json` and give the engine the medium scope: the files
-   of `files`, and the rows of `generated.medium`.
-2. Preload the bundle.
+1. Load `index-medium.json`, and give the engine the medium scope: the files
+   of all its packages, and its generated files.
+2. Preload `bundle.tar`.
 3. The engine reads each other file with a synchronous request to quartz's
-   custom scheme, at the file's path.
+   custom scheme, at the file's path in the engine's file system.
 
 ### When the engine requests a file
 
-1. A generated file comes from the local copy of `generated/<scope>/`.
+1. A generated file comes from the local copy of `index/generated/`.
 2. A package file comes from the local package cache. If the package is not
    in the cache, quartz installs the package first:
-   1. If `manifest.json` has the package in `common`, download the archive
-      from the release, and verify its SHA-256.
+   1. If the package has a `releaseArchive`, download that file from the
+      release, and verify its SHA-512 against `releaseArchive.sha512`.
    2. If not, download `archive/<name>.r<revision>.tar.xz` from a TeX Live
-      historic mirror (`<mirror>/systems/texlive/2025/tlnet-final/`), and
-      verify its SHA-512 from the index.
-   3. Unpack the archive into the cache's `texmf-dist/`. A TeX Live archive
-      also has a `tlpkg/` directory, and files that the index does not list
-      (for example files of other engines). Keep only the files of the index.
+      historic mirror (`<mirror>/systems/texlive/<year>/tlnet-final/`), and
+      verify its SHA-512 against the package's `sha512`.
+   3. Unpack the archive into the cache's `texmf-dist/`. Follow the safety
+      rules below.
 3. Return the file.
 
-The download of a package blocks the engine until it is complete, because the
-request is synchronous. A large package (for example `cm-super`, 65 MB) can
-cause a long wait. quartz can show a message during the download.
+The download blocks the engine until it is complete, because the request is
+synchronous. A large package (for example `cm-super`, 65 MB) can cause a long
+wait. quartz can show a message during the download.
+
+### Safety rules for unpacking
+
+Archives from the mirrors come from outside, so treat every archive as
+untrusted, also after the hash check:
+
+1. Verify the SHA-512 before you unpack anything.
+2. Unpack only regular files. Ignore directories, and reject links, device
+   files and other entry types.
+3. Reject an entry whose path starts with `/`, or has a `..` part, or has a
+   `\` or a drive letter.
+4. Write only the entries that the package's `files` lists, and check each
+   size against the index. Ignore all other entries (for example `tlpkg/`).
+5. Write each file into the cache's `texmf-dist/` folder, at the path from
+   `files`, never at a path from the archive.
 
 ### Switch to the full scope
 
-When a compile in the medium scope fails, give the log to the check for
-missing files (`missingFilesInFullScope` in the spike's `web/engine.js`). It
-reads TeX's "file not found" errors, and looks for each name in the full
-scope. If it finds a name:
+When a compile in the medium scope fails, give the log and
+`index-full-extra.json` to the check for missing files
+(`missingFilesInFullScope()` in the spike's `web/engine.js`). The check reads
+TeX's errors for a missing file, font or TikZ library, and looks for each name
+in the full scope's extra packages. If it finds a name:
 
-1. Load `index.json`.
-2. Start a new engine in the full scope (the files of all packages, and
-   `generated.full`).
+1. Load `index-full-extra.json`, if it is not loaded yet.
+2. Start a new engine in the full scope: the files of the packages of both
+   index files, and the generated files of `index-full-extra.json`.
 3. Compile again, once.
 
-Keep the full scope for the device from then on. The full scope costs about
-0.2 s more at engine start with lazy directory nodes, and about 100 ms more
-for each compile (kpathsea reads a larger `ls-R`). See `docs/findings.md`,
-phase 3.
+Keep the full scope for the device from then on. In the full scope, each
+compile takes about 100 ms more on a desktop, because pdfTeX and kpathsea read
+a larger `ls-R` and `pdftex.map`. See `docs/findings.md`, phase 3.
 
 ### Offline use
 
-To prepare a device for offline use, download `medium.tar.xz`, verify it, and
-unpack it into the package cache. After that, documents in the medium scope do
-not need the network.
+To prepare a device for offline use, download `archives/medium.tar.xz`,
+verify it against the manifest, and unpack it into the package cache with the
+safety rules. After that, documents in the medium scope do not need the
+network.
 
 ## Open points
 
 - The package cache: its location, size limit and cleanup (phase 6, with
   quartz).
-- Whether quartz ships the full index, or downloads it at the first switch.
+- Whether quartz ships `index-full-extra.json` or downloads it at the first
+  switch. Recommendation: download it at the first switch.
 - The mirror list for the long tail, and the User-Agent text.
+- How the release paths map to GitHub release asset names (phase 7).
 - The target design (phase 6) changes the long tail to current TeX Live, with
-  a dated snapshot for the pinned layers. The index format can stay the same.
-  The long tail then needs the current `texlive.tlpdb` for SHA-512 values and
-  revisions, and the engine needs file nodes that work without a known size.
+  a dated snapshot for the pinned packages. The index format can stay the
+  same. The long tail then needs the current `texlive.tlpdb` for the SHA-512
+  values and revisions, and the engine needs file nodes that work without a
+  known size.

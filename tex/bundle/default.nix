@@ -4,7 +4,7 @@
 #
 #   site-medium  engine, index and the medium tree, as the trace reads them
 #   trace        pdflatex.fmt and the files each traced run reads
-#   bundle       bundle.bin, bundle.json, stats.json
+#   bundle       bundle.tar, stats.json
 {
   linkFarm,
   runCommand,

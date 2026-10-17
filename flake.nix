@@ -41,11 +41,14 @@
         bundle = tex-bundle.bundle;
         inherit texliveInputs;
       };
-      tex-tests = pkgs.callPackage ./tex/tests {
+      tex-release = pkgs.callPackage ./tex/release {
         engine = engine.wasm;
-        index = tex-index;
         bundle = tex-bundle.bundle;
+        index = tex-index;
         archives = tex-archives;
+      };
+      tex-tests = pkgs.callPackage ./tex/tests {
+        release = tex-release;
         inherit texliveInputs;
         documents = ./tex/testdocs;
       };
@@ -85,7 +88,7 @@
         inherit tex-index;
         tex-bundle-trace = tex-bundle.trace;
         tex-bundle = tex-bundle.bundle;
-        inherit tex-archives;
+        inherit tex-archives tex-release;
         tex-site = tex-tests.site;
       };
 
@@ -138,6 +141,7 @@
         browser-lazyfs-engine-custom = browser-lazyfs-custom.engine-tests;
         browser-lazyfs-format-contents = browser-lazyfs.format-contents-check;
         tex-resources = tex-tests.tests;
+        tex-release = tex-tests.release-check;
       };
 
       # Tools for working on the spike by hand: Node for the tests, Chromium for
