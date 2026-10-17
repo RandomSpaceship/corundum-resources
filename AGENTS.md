@@ -147,7 +147,12 @@ Things phase 1 and the review of `obsidian-swiftlatex-render` raised for quartz 
 - **Request cost over the custom scheme (measured on WebView2).** About 1.1 ms per request (p90 1.2–1.4 ms, max under 2 ms) with a debug-build Rust handler, the same for synchronous XHR and `fetch()`. No per-request stall. Large files: about 105–117 MB/s. With the preloaded bundle, the test documents' lazy loads cost about 0–55 ms. Phase 1 measured about 1.9 ms per request against a local HTTP server.
 - **Persistent cache of lazily fetched TeX files (not decided).** Keep them in local app data across restarts, never in the vault.
 - **SVG cache cleanup (not decided).** Remove a cached SVG when no note uses it any more, as the plugin does with its PDFs.
-- **Scope of the lazy tree (open, phase 3).** The current tree is `texliveMedium` + latexextra, pictures and bibtexextra. A pinned `scheme-full` tree behind the same per-file index would make any package work and stay version-matched, unlike the plugin's live CTAN downloads. It costs a larger index (estimate 10–15 MB raw), slower registration (needs lazy directory nodes) and several GB to host. Decide with measurements in phase 3.
+- **Scope of the lazy tree (proposed 2026-10-17, phase 3).** All TeX files come from one frozen TeX Live year (now 2025). The engine can be newer: pdfTeX is backward compatible, and the 2026.1 engine gives pixel-identical pages on the 2025 tree. A format must come from the exact engine build that loads it. The layers:
+  1. the preloaded bundle;
+  2. `medium` (the current tree: `texliveMedium` + latexextra, pictures and bibtexextra), hosted here, one file per request;
+  3. the rest of TeX Live (trimmed: no docs, no source, no XeTeX/LuaTeX-only packages), downloaded by quartz's Rust side one package at a time (`.tar.xz`) from the year's `tlnet-final` historic mirrors, checked against the SHA-512 values in `texlive.tlpdb`. A copy hosted here can be a fallback mirror.
+
+  `ls-R` starts with `medium`. On the first "file not found" for a file in the full index, quartz switches that device to the full index and compiles again once. Optional offline prefetch levels (for example "common", "medium") are possible. The pinned nixpkgs tree is exactly the frozen 2025 `tlnet-final` (checked; `docs/findings.md`, "TeX Live source of the TeX files"). Still to measure in phase 3: the size of the full index and `ls-R`, and the registration time (may need lazy directory nodes).
 
 ## Repo layout
 
