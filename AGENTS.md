@@ -8,7 +8,7 @@ quartz-resources ([GitHub](https://github.com/RandomSpaceship/quartz-resources))
 
 The first resource is the **LaTeX/TikZ engine**: pdfTeX compiled to WebAssembly (with [BusyTeX](https://github.com/busytex/busytex)), a bundle of TeX files, and a precompiled format. quartz uses it to show TikZ diagrams on desktop and on Android. More resources can follow.
 
-The work has phases (see below). Phases 1, 2, 3 and 5 are complete. Phase 6 (the wrapper library) is on hold (maintainer, 2026-10-18).
+The work has phases (see below). Phases 1, 2, 3 and 5 are complete. Phase 6 (the wrapper library) is in progress.
 
 ## Environment
 
@@ -138,11 +138,15 @@ quartz converts the PDF to SVG in Rust, so this repo builds no converter. `tex/r
 ## Later phases
 
 4. **Format file:** phase 3 did `pdflatex.fmt` (in the bundle). The shared TikZ format belongs to quartz. The screening tool and its check stay here. Still to do: a test that a format built on the device is the same as one built in Node.
-6. **JS wrapper library:** the small, typed API that quartz imports (load the engine, supply files, compile → PDF or errors; quartz converts the PDF to SVG). It runs in a worker.
-   - Keep it independent of Tauri. quartz supplies the file-fetching layer.
-   - It owns the lazy file node, the lazy directories, the scope switch and the cleanup after each run (stack pointer, open files, heap reset). It must restart the worker if the engine aborts.
+6. **JS wrapper library (in progress, 2026-10-18):** `js/`, a TypeScript library that quartz imports. It returns a PDF or structured errors. quartz converts the PDF to SVG in Rust.
+   - A client on the main thread (async API) and a worker that holds the engine. quartz makes the worker (`createWorker`), because a worker must come from the app's origin. The library keeps it independent of Tauri.
    - quartz passes in the scheme's base URL, because it differs by platform: `http://<scheme>.localhost/` on Windows and Android, `<scheme>://localhost/` on macOS, iOS and Linux.
-   - Build the directory table directly from the index's package objects (phase 3 found that the named-key index is slower to turn into a file list).
+   - **Downloads happen outside the compile (decided 2026-10-18).** The engine sees only the installed packages. A compile that needs more returns `needsPackages` (with the `depends` closure) or `needsScope`. quartz shows a warning and progress, downloads, and compiles again. The engine never waits for the network.
+   - The client starts the worker early (`start()`), keeps it alive, stops it after a timeout (default 60 s) or an abort, and loads the formats again into a new worker. It reports the progress of a start (`onProgress`).
+   - It owns the lazy file nodes, the lazy directories, the log parsing (errors, missing files), the long-tail report and the cleanup after each run.
+   - It builds the directory table directly from the index's package objects (phase 3 found that the named-key index is slower to turn into a file list).
+   - It is part of each release, and `manifest.json` pins it with the engine and the bundle.
+   - The spike keeps its own `web/engine.js` for its measurements. `tex/` uses the library.
 7. **Release pipeline:** GitHub Actions builds everything, attaches the source archives, and publishes a versioned release. `tex/release` already writes the files and `manifest.json`. Still to decide: how the release paths map to GitHub asset names.
 8. **Mobile measurements:** memory and compile time in a real Android WebView (Pixel 9). iOS is not planned (best effort).
 
@@ -164,9 +168,9 @@ Phase 1 and the review of `obsidian-swiftlatex-render` raised these points for q
   - With the bundle, the test documents make 3 lazy requests (generated files only). So **the number of lazy requests matters on Android**, but the bundle keeps it low. The maintainer accepts slower compiles there. Measure the real engine over the scheme on the phone before any change to the lazy loading.
 - **Package downloads and cache (`docs/index-format.md`).**
   - quartz's Rust side serves each file that the engine requests.
-  - On a package's first use, it downloads the whole package archive: from the release for a package with a `releaseArchive`, or else from a TeX Live historic mirror.
-  - It verifies the archive's SHA-512, and unpacks it into a package cache in local app data, never in the vault. Follow the safety rules for unpacking in `docs/index-format.md`.
-  - The engine waits during the download (synchronous request), so show a message for large packages.
+  - The engine sees only the installed packages. When a compile needs a package that is not installed, the wrapper library returns `needsPackages`. quartz then downloads the whole package archive: from the release for a package with a `releaseArchive`, or else from a TeX Live historic mirror. It shows a warning for the long tail, and the progress.
+  - It verifies the archive's SHA-512, and unpacks it into a package cache in local app data, never in the vault. Follow the safety rules for unpacking in `docs/index-format.md`. Then it compiles again.
+  - The engine never waits for the network (decided 2026-10-18).
   - Cache size and cleanup: not decided (phase 6).
 - **SVG cache cleanup (not decided).** Remove a cached SVG when no note uses it any more, as the plugin does with its PDFs.
 - **Where the TeX files come from (decided 2026-10-17).** The pinned TeX files come from one TeX Live year. The engine can be newer: pdfTeX is backward compatible, and the 2026.1 engine gives pixel-identical pages on the 2025 tree. A format must come from the exact engine build that loads it.

@@ -150,29 +150,52 @@ not compressed, so that the reader stays small. Compression during transport
 
 ### At engine start
 
-1. Load `index-medium.json`, and give the engine the medium scope: the files
-   of all its packages, and its generated files.
+1. Load `index-medium.json`, and give the engine the medium scope and the
+   list of the packages in the package cache.
 2. Preload `bundle.tar`.
-3. The engine reads each other file with a synchronous request to quartz's
-   custom scheme, at the file's path in the engine's file system.
+3. The engine sees the files of the bundle, the generated files, and the
+   files of the installed packages. It reads each file that is not in the
+   bundle with a synchronous request to quartz's custom scheme, at the
+   file's path in the engine's file system. The files of other packages are
+   not visible to TeX.
 
 ### When the engine requests a file
 
 1. A generated file comes from the local copy of `index/generated/`.
-2. A package file comes from the local package cache. If the package is not
-   in the cache, quartz installs the package first:
+2. A package file comes from the local package cache. The engine requests
+   only files of installed packages. The request never starts a download.
+
+### When a compile needs packages
+
+The engine never waits for the network (maintainer's decision, 2026-10-18).
+When TeX stops because a file is missing, the wrapper library finds the
+file in the index, and the compile result tells quartz what to do:
+
+- **`needsPackages`:** the file is in a package of the current scope that is
+  not installed. The result lists that package and each package of its
+  `depends` closure that is not installed, with its archive size and
+  source.
+- **`needsScope`:** the file is only in the full scope (see below).
+- **An error:** no index has the file (for example a wrong package name).
+
+For `needsPackages`, quartz:
+
+1. Shows the packages, their sizes and their source. A package without a
+   `releaseArchive` comes from the TeX Live mirrors (the long tail). Show a
+   warning for it, because the result can differ between devices and over
+   time.
+2. Downloads each archive asynchronously, with progress, and lets the user
+   cancel:
    1. If the package has a `releaseArchive`, download that file from the
       release, and verify its SHA-512 against `releaseArchive.sha512`.
    2. If not, download `archive/<name>.r<revision>.tar.xz` from a TeX Live
       historic mirror (`<mirror>/systems/texlive/<year>/tlnet-final/`), and
       verify its SHA-512 against the package's `sha512`.
-   3. Unpack the archive into the cache's `texmf-dist/`. Follow the safety
-      rules below.
-3. Return the file.
-
-The download blocks the engine until it is complete, because the request is
-synchronous. A large package (for example `cm-super`, 65 MB) can cause a long
-wait. quartz can show a message during the download.
+3. Unpacks each archive into the cache's `texmf-dist/`, with the safety rules
+   below.
+4. Tells the engine the new packages, and compiles again. One document can
+   need more than one round, if it uses unrelated packages that are not
+   installed.
 
 ### Safety rules for unpacking
 
@@ -191,16 +214,15 @@ untrusted, also after the hash check:
 
 ### Switch to the full scope
 
-When a compile in the medium scope fails, give the log and
-`index-full-extra.json` to the check for missing files
-(`missingFilesInFullScope()` in the spike's `web/engine.js`). The check reads
-TeX's errors for a missing file, font or TikZ library, and looks for each name
-in the full scope's extra packages. If it finds a name:
+When a file is in no package of the medium scope, the wrapper library loads
+`index-full-extra.json` and looks for the file there. If it finds the file,
+the result is `needsScope: "full"`. Then quartz:
 
-1. Load `index-full-extra.json`, if it is not loaded yet.
-2. Start a new engine in the full scope: the files of the packages of both
-   index files, and the generated files of `index-full-extra.json`.
-3. Compile again, once.
+1. Shows a warning, and saves the full scope for the device.
+2. Starts the engine in the full scope: the files of the packages of both
+   index files, and the generated files of `index-full-extra.json`. The
+   library reports the progress of the start.
+3. Compiles again. The result is then usually `needsPackages`.
 
 Keep the full scope for the device from then on. In the full scope, each
 compile takes about 100 ms more on a desktop, because pdfTeX and kpathsea read
@@ -217,8 +239,9 @@ network.
 
 - The package cache: its location, size limit and cleanup (phase 6, with
   quartz).
-- Whether quartz ships `index-full-extra.json` or downloads it at the first
-  switch. Recommendation: download it at the first switch.
+- Whether quartz ships `index-full-extra.json` or downloads it when it is
+  first necessary. The library loads it when a file is in no package of the
+  medium scope.
 - The mirror list for the long tail, and the User-Agent text.
 - How the release paths map to GitHub release asset names (phase 7).
 - The target design (phase 6) changes the long tail to current TeX Live, with
