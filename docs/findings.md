@@ -764,6 +764,48 @@ Conditions: the WSL development machine, a local Python server, requests to
   Firefox PSS values changed by up to 350 MB between equal runs, so they are
   not used.
 
+### Pixel 9 (2026-10-17)
+
+The same suite on the maintainer's Pixel 9, in Chrome 155 (the browser, not
+Tauri), against the server on the development machine
+(`results/20261017-231722-pixel-9.json`). All 24 checks passed. Medians:
+
+| Configuration | Index ms | Register ms | Worker start → PDF ms | `minimal` cold / warm ms | `chessboard` ms |
+|---|---|---|---|---|---|
+| medium | 129 | 315 | 1,401 | 419 / 237 | fails (expected) |
+| medium, lazy dirs | 122 | 33 | 1,121 | 424 / 236 | fails (expected) |
+| full | 540 | 2,740 | 4,598 | 824 / 395 | 1,530 |
+| full, lazy dirs | 534 | 132 | 2,047 | 848 / 368 | 1,537 |
+
+- The phone is about 2–3 times slower than the desktop. With lazy
+  directories, the first PDF comes 1.1 s after worker start in the medium
+  scope, and 2.0 s in the full scope.
+- Lazy directories save 0.3 s (medium) and 2.6 s (full) at each start.
+- The full index costs about 530 ms to fetch and parse on the phone (65 ms on
+  the desktop). This is a reason to keep `index-medium.json` as the default,
+  and to make the full index smaller if quartz needs it often.
+- The requests went over the network to the development machine (about
+  45 ms each for `chessboard`), not over Tauri's custom scheme (9–15 ms
+  each). So the request times here are not the times in quartz.
+- Bundle fetch (10.2 MB): about 300 ms. In quartz the bundle comes from the
+  app's own files.
+
+### Download from a TeX Live mirror (2026-10-17)
+
+`tex/tools/check_mirror_download.py` downloads packages from the frozen
+release on a historic mirror, as quartz will do for the long tail. It checks
+the SHA-512 against the index, unpacks the archive, and compares the files
+with the index and with our tree. The test used `chessboard`, `chessfss` and
+`skaknew` from `ftp.math.utah.edu` (194 KB in total):
+
+- All three SHA-512 values match the index.
+- Every indexed file is in the archive, with the same bytes as in our tree.
+- `skaknew` also has 5 files that the index leaves out (OpenType fonts).
+- Each download took 0.6–1.3 s from the development machine (one connection each).
+
+TeX Live's archives store their files relative to `texmf-dist`, with a
+`tlpkg/` folder, as `docs/index-format.md` says.
+
 ### Recommendations
 
 1. **Phase 6 (wrapper):** use lazy directories and `index-medium.json` by
