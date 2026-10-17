@@ -13,7 +13,7 @@ Work happens in phases (below). **Phase 1, the browser test, comes first.** Don'
 ## Environment
 
 - Development happens in a **NixOS WSL** instance (`/home/james/Projects/quartz-resources`). Nix flakes are enabled.
-- **Everything must be reproducible through Nix.** Pin toolchains (Emscripten, TeX Live, BusyTeX source, …) in a `flake.nix`, and give each workflow a `nix develop` shell or `nix run` app. Don't rely on tools installed outside Nix.
+- **Every build must be easy to replicate and repeat**, on the dev machine and on GitHub Actions. Nix is the default: pin toolchains (Emscripten, TeX Live, BusyTeX source, …) in `flake.nix`, and give each workflow a `nix develop` shell or `nix run` app. Byte-identical output (`nix build --rebuild`) is good to have, but not required (maintainer, 2026-10-17). Other tools are acceptable when they suit the task better, for example `uv` to run Python scripts. Do not depend on tools that are only on one machine.
 - The quartz app itself is developed on Windows. Don't assume access to it from here except through published artifacts.
 - `flake.nix` follows `nixos-26.05`; `flake.lock` pins the same revision as the dev machine, so the TeX Live trees are already in the local store. After a system update, run `nix flake update` here too. Avoid `nixpkgs-unstable` (large downloads) unless an up-to-date program is critical, and ask first.
 - Browser tests use the pinned nixpkgs Chromium. Firefox is the dev machine's install (from unstable, not pinned by this flake); the maintainer accepted that.
