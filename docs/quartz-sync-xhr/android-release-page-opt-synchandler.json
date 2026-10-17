@@ -1,0 +1,89 @@
+{
+  "date": "2026-10-17T12:43:24.800Z",
+  "userAgent": "Mozilla/5.0 (Linux; Android 10; K; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/156.0.0.0 Mobile Safari/537.36",
+  "tauriVersion": "2.12.4",
+  "pageOrigin": "http://tauri.localhost",
+  "base": "http://qtex.localhost/",
+  "fileCount": 206,
+  "worker": {
+    "syncText": "works (3877 chars)",
+    "syncArrayBuffer": "works",
+    "sync": {
+      "small": {
+        "count": 200,
+        "median": 14.599999904632568,
+        "p90": 21.5,
+        "max": 27.799999952316284,
+        "mean": 15.404499997496606,
+        "total": 3080.899999499321
+      },
+      "largeMBps": 26.861518391798523,
+      "largeTimes": [
+        42,
+        59.10000002384186,
+        70.40000009536743,
+        81,
+        176.89999997615814
+      ],
+      "errors": []
+    },
+    "async": {
+      "small": {
+        "count": 200,
+        "median": 9.299999952316284,
+        "p90": 14.700000047683716,
+        "max": 50.39999997615814,
+        "mean": 10.530999998450278,
+        "total": 2106.199999690056
+      },
+      "largeMBps": 26.589064080447674,
+      "largeTimes": [
+        38,
+        43,
+        108.60000002384186,
+        90.20000004768372,
+        154
+      ],
+      "errors": []
+    },
+    "features": {
+      "crossOriginIsolated": false,
+      "sharedArrayBuffer": false,
+      "atomicsWait": "unavailable",
+      "jspi": {
+        "suspending": "function",
+        "promising": "function"
+      }
+    }
+  },
+  "main": {
+    "async": {
+      "small": {
+        "count": 200,
+        "median": 9.900000095367432,
+        "p90": 13.799999952316284,
+        "max": 46.799999952316284,
+        "mean": 11.233499998450279,
+        "total": 2246.699999690056
+      },
+      "largeMBps": 28.95164657941505,
+      "largeTimes": [
+        45.200000047683716,
+        43,
+        76.60000002384186,
+        76.5,
+        157.10000002384186
+      ],
+      "errors": []
+    },
+    "features": {
+      "crossOriginIsolated": false,
+      "sharedArrayBuffer": false,
+      "atomicsWait": "unavailable",
+      "jspi": {
+        "suspending": "function",
+        "promising": "function"
+      }
+    }
+  }
+}

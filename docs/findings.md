@@ -466,9 +466,12 @@ scheme works.** `responseType = 'arraybuffer'` works too. All 206 test files
 had the correct size and checksum, in every run. The lazy file node from
 phase 1 (variant B) can fetch its files over the custom scheme as designed.
 
-Android System WebView and WKWebView (iOS) are **not tested yet**. quartz has
-no mobile project yet. The maintainer is installing the Android tools. WebKit
-is still the most likely to fail.
+**Android System WebView (Pixel 9): it works too, but each request costs about
+9–15 ms**, against about 1.1 ms on Windows. All content was correct. See
+"Android" below.
+
+WKWebView (iOS) is **not tested yet**. It needs a Mac to build. WebKit is
+still the most likely to fail.
 
 ### Conditions
 
@@ -535,20 +538,53 @@ large files (1 MB = 1,000,000 bytes).
 - Fallback 2 (JSPI) is available on WebView2 155 without any setting.
 - Fallback 3 (Asyncify) needs no webview feature.
 
+### Android (2026-10-17)
+
+Conditions: Pixel 9, Android 17, Android System WebView 156.0.8078.25, Tauri
+2.12.4. Production page only (a debug APK). The `tauri android dev` page did
+not load, for a cause not examined yet. The same files and handler as on
+Windows, except where the table says otherwise.
+
+| Run | Sync XHR (worker): median / p90 / max | Sync XHR: large files | `fetch()` (worker): median / p90 / max | `fetch()` (main thread): median / p90 / max |
+|---|---|---|---|---|
+| debug Rust | 13.60 / 17.10 / 29.00 ms | 31.1 MB/s | 12.90 / 15.30 / 19.20 ms | 13.80 / 16.30 / 25.50 ms |
+| optimized Rust | 12.70 / 18.40 / 41.50 ms | 33.6 MB/s | 8.80 / 10.60 / 28.50 ms | 10.40 / 15.50 / 36.50 ms |
+| optimized Rust, synchronous handler | 14.60 / 21.50 / 27.80 ms | 26.9 MB/s | 9.30 / 14.70 / 50.40 ms | 9.90 / 13.80 / 46.80 ms |
+| optimized Rust, COOP/COEP set | 13.50 / 19.50 / 31.00 ms | 21.6 MB/s | 9.20 / 14.20 / 51.30 ms | 10.00 / 13.50 / 46.10 ms |
+
+- **About 9–15 ms for each request.** Optimized Rust
+  (`CARGO_PROFILE_DEV_OPT_LEVEL=3`) and Tauri's synchronous handler
+  (`register_uri_scheme_protocol`) did not change it much. So the cost is in
+  Android WebView's request interception and Tauri's Android bridge, not in
+  the handler. Synchronous XHR is a little slower than `fetch()` in a worker.
+- **Large files: 22–34 MB/s** with synchronous XHR, 27–51 MB/s with `fetch()`.
+- **Cross-origin isolation did not work.** With `app.security.headers` set,
+  `crossOriginIsolated` stayed false, so fallback 1 is not available on
+  Android. The cause is not known: Tauri may not send the headers on Android,
+  or Android WebView may not support isolation.
+- **JSPI is available** (`WebAssembly.Suspending` and `promising`).
+- **Android WebView does not give the handler a request body.** A `POST` to
+  the scheme arrived with an empty body. Only use `GET` on the scheme. Send
+  data to Rust with Tauri commands.
+
 ### What this means for the next phases
 
-1. **Phase 3 (TeX resources):** each lazy request costs about 1.1 ms on
-   Windows. With the preloaded bundle, the total is small (0–55 ms for the test
-   documents). Thus packing small lazy files into larger chunks gives little
-   on Windows. Decide that after the Android and iOS numbers.
+1. **Phase 3 (TeX resources):** on Android, the request count is the main
+   lazy-loading cost. The test documents' 0–34 lazy requests cost about
+   0–0.5 s, and `pgfplots` or `circuitikz` (17–34 requests) about 0.2–0.5 s
+   on first use. Without a bundle, a typical diagram (100–170 requests) costs
+   about 1.3–2.3 s. On Windows (about 1.1 ms each), the same counts cost little.
+   So on Android, fewer and larger requests matter: for example, fetch a
+   package's files from the `medium` layer in one request, or preload more.
+   Measure the real engine over the scheme on the phone before choosing.
 2. **Phase 3:** the custom scheme can serve one whole file for each request,
    with sizes from the index. It does not need `HEAD`, `Range` or compression.
 3. **Phase 6 (JS wrapper):** the wrapper gets the scheme's base URL from quartz
    (`convertFileSrc('', '<scheme>')` in quartz). The URL differs by platform:
    `http://<scheme>.localhost/` on Windows and Android, and
    `<scheme>://localhost/` on macOS, iOS and Linux.
-4. **Not measured yet:** the real engine and file node over the scheme, a
-   release (optimized) Rust handler, and the mobile webviews (phase 8).
+4. **Not measured yet:** the real engine and file node over the scheme, and
+   WKWebView on iOS (phase 8).
 
 ## TeX Live source of the TeX files (2026-10-17)
 

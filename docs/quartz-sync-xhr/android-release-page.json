@@ -1,0 +1,89 @@
+{
+  "date": "2026-10-17T12:38:55.769Z",
+  "userAgent": "Mozilla/5.0 (Linux; Android 10; K; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/156.0.0.0 Mobile Safari/537.36",
+  "tauriVersion": "2.12.4",
+  "pageOrigin": "http://tauri.localhost",
+  "base": "http://qtex.localhost/",
+  "fileCount": 206,
+  "worker": {
+    "syncText": "works (3877 chars)",
+    "syncArrayBuffer": "works",
+    "sync": {
+      "small": {
+        "count": 200,
+        "median": 13.600000023841858,
+        "p90": 17.100000023841858,
+        "max": 29,
+        "mean": 13.028499997258187,
+        "total": 2605.6999994516373
+      },
+      "largeMBps": 31.106623510720283,
+      "largeTimes": [
+        51.10000002384186,
+        49.300000071525574,
+        72.5,
+        77.89999997615814,
+        120
+      ],
+      "errors": []
+    },
+    "async": {
+      "small": {
+        "count": 200,
+        "median": 12.899999976158142,
+        "p90": 15.299999952316284,
+        "max": 19.200000047683716,
+        "mean": 13.134499998092652,
+        "total": 2626.8999996185303
+      },
+      "largeMBps": 51.24094182535192,
+      "largeTimes": [
+        40.89999997615814,
+        34.299999952316284,
+        48.59999990463257,
+        25.700000047683716,
+        75.60000002384186
+      ],
+      "errors": []
+    },
+    "features": {
+      "crossOriginIsolated": false,
+      "sharedArrayBuffer": false,
+      "atomicsWait": "unavailable",
+      "jspi": {
+        "suspending": "function",
+        "promising": "function"
+      }
+    }
+  },
+  "main": {
+    "async": {
+      "small": {
+        "count": 200,
+        "median": 13.799999952316284,
+        "p90": 16.300000071525574,
+        "max": 25.5,
+        "mean": 13.637500000596047,
+        "total": 2727.5000001192093
+      },
+      "largeMBps": 44.499753119165334,
+      "largeTimes": [
+        33.199999928474426,
+        40.89999997615814,
+        57.699999928474426,
+        44.10000002384186,
+        83.29999995231628
+      ],
+      "errors": []
+    },
+    "features": {
+      "crossOriginIsolated": false,
+      "sharedArrayBuffer": false,
+      "atomicsWait": "unavailable",
+      "jspi": {
+        "suspending": "function",
+        "promising": "function"
+      }
+    }
+  }
+}
