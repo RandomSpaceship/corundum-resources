@@ -1,7 +1,9 @@
 """Pack the preloaded bundle from the trace of trace_bundle.cjs.
 
 The bundle holds every package file that the traced runs read, plus
-pdflatex.fmt. It holds no generated file (ls-R, texmf-var): those differ
+pdflatex.fmt. The run that builds pdflatex.fmt is not used: the bundle ships
+that format, so the device never reads its inputs (mostly hyphenation
+patterns). It holds no generated file (ls-R, texmf-var): those differ
 between the scopes, and come with the index (tex/index). Writes into --out:
 
   bundle.bin    the files, one after another
@@ -34,7 +36,7 @@ def main():
     generated_paths = {entry[0] for entries in index["generated"].values() for entry in entries}
     files_read = json.loads((trace / "files-read.json").read_text())
 
-    read_paths = sorted({path for paths in files_read.values() for path in paths})
+    read_paths = sorted({path for run, paths in files_read.items() if run != "format:pdflatex" for path in paths})
     unknown = [path for path in read_paths if path not in package_files and path not in generated_paths]
     if unknown:
         raise SystemExit(f"files read but not in the index: {unknown[:5]}")
@@ -65,7 +67,7 @@ def main():
             run: {"files": len([path for path in paths if path not in package_files]),
                   "bytes": sum(entry[1] for entries in index["generated"].values() for entry in entries
                                if entry[0] in paths and entry[2].startswith("generated/medium/"))}
-            for run, paths in files_read.items()
+            for run, paths in files_read.items() if run != "format:pdflatex"
         },
     }
     (out / "stats.json").write_text(json.dumps(stats, indent=2))
