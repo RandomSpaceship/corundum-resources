@@ -1,0 +1,88 @@
+{
+  "date": "2026-10-17T01:43:42.218Z",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36 Edg/155.0.0.0",
+  "tauriVersion": "2.12.4",
+  "base": "http://qtex.localhost/",
+  "fileCount": 206,
+  "worker": {
+    "syncText": "works (3877 chars)",
+    "syncArrayBuffer": "works",
+    "sync": {
+      "small": {
+        "count": 200,
+        "median": 1.125,
+        "p90": 1.26500004529953,
+        "max": 1.8650000095367432,
+        "mean": 1.1407000017166138,
+        "total": 228.14000034332275
+      },
+      "largeMBps": 117.52940698676657,
+      "largeTimes": [
+        10.830000042915344,
+        9.399999976158142,
+        17.77999997138977,
+        18.37000000476837,
+        41.75999999046326
+      ],
+      "errors": []
+    },
+    "async": {
+      "small": {
+        "count": 200,
+        "median": 1.074999988079071,
+        "p90": 1.199999988079071,
+        "max": 4.2799999713897705,
+        "mean": 1.0996749982237817,
+        "total": 219.93499964475632
+      },
+      "largeMBps": 121.7729730128197,
+      "largeTimes": [
+        10.739999949932098,
+        9.2950000166893,
+        17.50499999523163,
+        17.0349999666214,
+        40.14500004053116
+      ],
+      "errors": []
+    },
+    "features": {
+      "crossOriginIsolated": true,
+      "sharedArrayBuffer": true,
+      "atomicsWait": "works (timed-out)",
+      "jspi": {
+        "suspending": "function",
+        "promising": "function"
+      }
+    }
+  },
+  "main": {
+    "async": {
+      "small": {
+        "count": 200,
+        "median": 1.0849999785423279,
+        "p90": 1.2649999856948853,
+        "max": 2.209999978542328,
+        "mean": 1.1175750020146369,
+        "total": 223.5150004029274
+      },
+      "largeMBps": 122.87563651234774,
+      "largeTimes": [
+        8.850000023841858,
+        9.365000009536743,
+        17.3299999833107,
+        17.875,
+        40.44999998807907
+      ],
+      "errors": []
+    },
+    "features": {
+      "crossOriginIsolated": true,
+      "sharedArrayBuffer": true,
+      "atomicsWait": "TypeError: Atomics.wait cannot be called in this context",
+      "jspi": {
+        "suspending": "function",
+        "promising": "function"
+      }
+    }
+  }
+}

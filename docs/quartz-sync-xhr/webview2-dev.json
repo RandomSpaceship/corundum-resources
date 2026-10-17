@@ -1,0 +1,88 @@
+{
+  "date": "2026-10-17T01:42:32.422Z",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36 Edg/155.0.0.0",
+  "tauriVersion": "2.12.4",
+  "base": "http://qtex.localhost/",
+  "fileCount": 206,
+  "worker": {
+    "syncText": "works (3877 chars)",
+    "syncArrayBuffer": "works",
+    "sync": {
+      "small": {
+        "count": 200,
+        "median": 1.100000023841858,
+        "p90": 1.399999976158142,
+        "max": 1.800000011920929,
+        "mean": 1.1354999992251396,
+        "total": 227.09999984502792
+      },
+      "largeMBps": 104.57240252722937,
+      "largeTimes": [
+        11.5,
+        15.600000023841858,
+        20.099999964237213,
+        21.100000023841858,
+        42
+      ],
+      "errors": []
+    },
+    "async": {
+      "small": {
+        "count": 200,
+        "median": 1.0999999642372131,
+        "p90": 1.300000011920929,
+        "max": 3.599999964237213,
+        "mean": 1.1069999995827675,
+        "total": 221.3999999165535
+      },
+      "largeMBps": 122.57530276059,
+      "largeTimes": [
+        10.699999988079071,
+        9.5,
+        17.100000023841858,
+        16.900000035762787,
+        39.90000003576279
+      ],
+      "errors": []
+    },
+    "features": {
+      "crossOriginIsolated": false,
+      "sharedArrayBuffer": false,
+      "atomicsWait": "unavailable",
+      "jspi": {
+        "suspending": "function",
+        "promising": "function"
+      }
+    }
+  },
+  "main": {
+    "async": {
+      "small": {
+        "count": 200,
+        "median": 1.199999988079071,
+        "p90": 1.5,
+        "max": 5.800000011920929,
+        "mean": 1.2509999993443488,
+        "total": 250.19999986886978
+      },
+      "largeMBps": 119.40306430007415,
+      "largeTimes": [
+        10,
+        9.299999952316284,
+        18,
+        19.299999952316284,
+        40
+      ],
+      "errors": []
+    },
+    "features": {
+      "crossOriginIsolated": false,
+      "sharedArrayBuffer": false,
+      "atomicsWait": "unavailable",
+      "jspi": {
+        "suspending": "function",
+        "promising": "function"
+      }
+    }
+  }
+}

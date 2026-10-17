@@ -132,7 +132,7 @@ What has been settled, with the evidence in `docs/findings.md`:
 3. **TeX resources:** reproducible generation, from pinned TeX Live, of (a) the **standard bundle** that ships preloaded and (b) the **lazy-load tree and file index** for everything else, including `texmf.cnf`/`ls-R`. Both come from the same TeX Live version as the engine and format.
 4. **Format file:** generated with the phase 2 engine from the phase 3 bundle, with the standard preamble (TikZ plus common libraries). Decide that library list with the maintainer. From phase 1: ship `pdflatex.fmt` (its build takes about 8 s) and a shared TikZ format. Check each library in the list for changes to the output of documents that do not load it. Consider a format for each preamble, built on the device and cached by engine version, bundle version and preamble hash.
 5. **SVG output:** choose between PDF → `pdftocairo` (WebAssembly) and DVI → `dvisvgm` (WebAssembly build needed). Compare output quality, size and speed.
-6. **JS wrapper library:** the small, typed API quartz will import (load engine, supply files, compile → SVG/errors), designed to run in a worker. Keep it independent of Tauri; quartz provides the file-fetching layer. From phase 1: it owns the lazy file node and the per-run cleanup (stack pointer, open files, heap reset), and must restart the worker if the engine aborts. quartz's file server should be checked for per-request stalls (Nagle/delayed ACK cost 43 ms per request with Python's server).
+6. **JS wrapper library:** the small, typed API quartz will import (load engine, supply files, compile → SVG/errors), designed to run in a worker. Keep it independent of Tauri; quartz provides the file-fetching layer. From phase 1: it owns the lazy file node and the per-run cleanup (stack pointer, open files, heap reset), and must restart the worker if the engine aborts. quartz serves the files from a Tauri custom scheme, which has no per-request stall (measured on WebView2; Nagle/delayed ACK cost 43 ms per request with Python's server). The scheme's base URL differs by platform (`http://<scheme>.localhost/` on Windows and Android, `<scheme>://localhost/` on macOS, iOS and Linux), so quartz passes it in.
 7. **Release pipeline:** CI (GitHub Actions, using Nix) that builds everything, writes `manifest.json` with hashes and upstream versions, attaches source archives, and publishes a versioned release.
 8. **Mobile measurements:** memory and compile time on real iOS and Android webviews.
 
@@ -140,11 +140,11 @@ What has been settled, with the evidence in `docs/findings.md`:
 
 Things phase 1 and the review of `obsidian-swiftlatex-render` raised for quartz itself. Coordinate them with the maintainer.
 
-- **Synchronous XHR to the Tauri custom URL scheme (critical, not tested yet).** The lazy file loader depends on synchronous XHR from a worker. Check it on WebView2 (Windows), Android System WebView and WKWebView (iOS). The maintainer will test this. If one webview fails, the fallback order is:
-  1. a `SharedArrayBuffer` + `Atomics.wait` helper: the engine worker blocks while a second worker fetches asynchronously (needs cross-origin isolation, no engine rebuild);
-  2. JSPI (JavaScript Promise Integration), where the webview supports it;
+- **Synchronous XHR to the Tauri custom URL scheme (critical; works on WebView2, mobile not tested yet).** The lazy file loader depends on synchronous XHR from a worker. On WebView2 155 (Windows, Tauri 2.12.4, 2026-10-17) it works, with `arraybuffer` responses and correct content. Android System WebView and WKWebView (iOS) are still to test; the maintainer is setting up the Android tools. Details: `docs/findings.md`, "quartz: synchronous XHR over a Tauri custom scheme". If one webview fails, the fallback order is:
+  1. a `SharedArrayBuffer` + `Atomics.wait` helper: the engine worker blocks while a second worker fetches asynchronously (needs cross-origin isolation, no engine rebuild). Works on WebView2 with COOP/COEP set; the scheme's responses then also need `Cross-Origin-Resource-Policy: cross-origin`;
+  2. JSPI (JavaScript Promise Integration), where the webview supports it. Available on WebView2 155 without any setting;
   3. an Asyncify build of the engine (works everywhere, larger and slower; the plugin's SwiftLaTeX fork uses it).
-- **Request cost over the custom scheme.** Phase 1 measured about 1.9 ms per lazy request on localhost. Measure it in quartz, and check the file handler for per-request stalls (Nagle/delayed ACK).
+- **Request cost over the custom scheme (measured on WebView2).** About 1.1 ms per request (p90 1.2–1.4 ms, max under 2 ms) with a debug-build Rust handler, the same for synchronous XHR and `fetch()`. No per-request stall. Large files: about 105–117 MB/s. With the preloaded bundle, the test documents' lazy loads cost about 0–55 ms. Phase 1 measured about 1.9 ms per request against a local HTTP server.
 - **Persistent cache of lazily fetched TeX files (not decided).** Keep them in local app data across restarts, never in the vault.
 - **SVG cache cleanup (not decided).** Remove a cached SVG when no note uses it any more, as the plugin does with its PDFs.
 - **Scope of the lazy tree (open, phase 3).** The current tree is `texliveMedium` + latexextra, pictures and bibtexextra. A pinned `scheme-full` tree behind the same per-file index would make any package work and stay version-matched, unlike the plugin's live CTAN downloads. It costs a larger index (estimate 10–15 MB raw), slower registration (needs lazy directory nodes) and several GB to host. Decide with measurements in phase 3.
@@ -157,6 +157,7 @@ Things phase 1 and the review of `obsidian-swiftlatex-render` raised for quartz 
   - `spikes/browser-lazyfs/`: phase 1. Its `README.md` explains the architecture; `default.nix` lists its Nix outputs. `web/engine.js` (engine wrapper, shared by the worker and Node tests), `web/worker.js`, `web/main.js` (measurement suite), `tools/` (index builder, server, headless runner), `tests/` (Node tests, run by `nix flake check`), `testdocs/`, `results/` (raw JSON behind the findings).
 - `tex/engine/`: the pdfTeX-only BusyTeX build (phase 2): `sources`, `native-tools`, `wasm`.
 - `docs/findings.md`: measurements and conclusions, dated, with versions and conditions.
+- `docs/quartz-sync-xhr/`: raw JSON from the synchronous XHR test that ran in quartz.
 - `.scratch/`: git-ignored scratch space.
 - Planned: more of `tex/` (bundle and format builds, phases 3–5) and `js/` (the wrapper library, phase 6).
 
