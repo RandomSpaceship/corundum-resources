@@ -27,6 +27,15 @@
         busytexSrc = busytex;
         texliveSource = "2023.0";
       };
+      # Phase 3: the TeX resources.
+      texliveInputs = pkgs.callPackage ./tex/texlive { };
+      tex-index = pkgs.callPackage ./tex/index { inherit texliveInputs; };
+      tex-bundle = pkgs.callPackage ./tex/bundle {
+        engine = engine.wasm;
+        index = tex-index;
+        inherit texliveInputs;
+        documents = ./spikes/browser-lazyfs/testdocs;
+      };
       browser-lazyfs = pkgs.callPackage ./spikes/browser-lazyfs { };
       browser-lazyfs-custom = pkgs.callPackage ./spikes/browser-lazyfs {
         engine = engine.wasm;
@@ -51,6 +60,12 @@
         engine-native-tools = engine.native-tools;
         site-custom = browser-lazyfs-custom.site;
         engine-texlive2023 = engine-texlive2023.wasm;
+        # Phase 3: the TeX trees of the two scopes, and the file index.
+        texlive-medium = texliveInputs.medium;
+        texlive-full = texliveInputs.full;
+        inherit tex-index;
+        tex-bundle-trace = tex-bundle.trace;
+        tex-bundle = tex-bundle.bundle;
       };
 
       apps.${system} = {

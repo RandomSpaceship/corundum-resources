@@ -1,0 +1,23 @@
+{
+  "comment": "TeX Live package sets for the TeX resources (phase 3). See tex/texlive/default.nix and AGENTS.md, 'Where the TeX files come from'.",
+  "excludeCollections": ["collection-context", "collection-luatex", "collection-xetex"],
+  "medium": {
+    "scheme": "scheme-medium",
+    "addCollections": ["collection-latexextra", "collection-pictures", "collection-bibtexextra"]
+  },
+  "full": {
+    "scheme": "scheme-full"
+  },
+  "common": ["pgfplots", "circuitikz", "tikz-cd", "siunitx"],
+  "excludePaths": [
+    "tex/context",
+    "tex/luatex",
+    "tex/lualatex",
+    "tex/luameta",
+    "tex/xetex",
+    "tex/xelatex",
+    "tex/optex",
+    "fonts/opentype",
+    "fonts/misc/xetex"
+  ]
+}

@@ -164,6 +164,25 @@
     return { ms: now() - startTime, files: fileCount, dirs: makeDirectories.count() - directoriesBefore, bytes: totalBytes };
   }
 
+  // The file list of one scope of a version 2 index (tex/index,
+  // docs/index-format.md), in the form that registerIndex takes:
+  // [path, size, false, url]. Package files have no url: the server serves
+  // them at their own path. Generated files (ls-R, texmf-var) have a url
+  // relative to the index, so prefix is the index's location on the site.
+  //   scope 'medium': the files of medium packages, and medium's generated files
+  //   scope 'full':   all files, and full's generated files
+  function scopeFiles(index, scope, prefix = 'index/') {
+    if (index.version !== 2) throw new Error(`index version ${index.version} is not 2`);
+    if (!index.generated[scope]) throw new Error(`the index has no scope ${scope}`);
+    const inScope = index.packages.map(([, , , , layer]) => scope === 'full' || layer === scope);
+    const files = [];
+    for (const [path, size, packageNumber] of index.files) {
+      if (inScope[packageNumber]) files.push([path, size, false]);
+    }
+    for (const [path, size, url] of index.generated[scope]) files.push([path, size, false, prefix + url]);
+    return files;
+  }
+
   async function createEngine({ busytex, locateFile, files: indexFiles, variant = 'B', lsR = true, resetMode = 'dirty', baseUrl, urlSuffix = '', fetchSync, bundle = null }) {
     const timings = {};
     const output = { stdout: '', stderr: '' };
@@ -401,7 +420,7 @@
     return ['% standard preamble: in the format', '\\endofdump', ...body].join('\n');
   }
 
-  const api = { createEngine, registerIndex, preloadBundle, createIndexedLazyFile, engineEnvironment, resetHeap, toPreambleForm, formatSource, HEAP_HEADER_BYTES };
+  const api = { createEngine, scopeFiles, registerIndex, preloadBundle, createIndexedLazyFile, engineEnvironment, resetHeap, toPreambleForm, formatSource, HEAP_HEADER_BYTES };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalScope.BusytexEngine = api;
 })(typeof self !== 'undefined' ? self : globalThis);
