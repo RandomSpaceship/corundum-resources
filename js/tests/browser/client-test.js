@@ -13,7 +13,13 @@ const check = (what, pass, detail = null) => {
   document.getElementById('output').textContent = results.map((result) => `${result.pass ? 'PASS' : 'FAIL'} ${result.what}`).join('\n');
 };
 const isPdf = (bytes) => bytes && new TextDecoder().decode(bytes.subarray(0, 5)) === '%PDF-';
-const brief = (result) => ({ ...result, pdf: result.pdf ? result.pdf.length : null, log: result.log ? result.log.slice(-400) : null });
+// A result for the report: byte arrays as their lengths, and the end of the log.
+const brief = (result) => ({
+  ...result,
+  ...('pdf' in result ? { pdf: result.pdf ? result.pdf.length : null } : {}),
+  ...('fmt' in result ? { fmt: result.fmt ? result.fmt.length : null } : {}),
+  log: result.log ? result.log.slice(-400) : null,
+});
 
 const MINIMAL = '\\documentclass{standalone}\\usepackage{tikz}\\begin{document}\\tikz\\draw (0,0) -- (1,1);\\end{document}\n';
 const TIKZ_CD = '\\documentclass{standalone}\\usepackage{tikz-cd}\\begin{document}\\begin{tikzcd} A \\arrow[r] & B \\end{tikzcd}\\end{document}\n';
@@ -94,6 +100,16 @@ async function run() {
 
   const timings = { start: started.timings, minimalRunMs: minimal.runMs, formatRunMs: format.runMs };
   engine.stop();
+
+  // A scope change right after start(), without a wait: the start and the
+  // scope change must not stop each other's worker.
+  const second = createTexEngine({ baseUrl: new URL('/', location.href).href, createWorker: () => new Worker('/js/worker.js') });
+  const [secondStart, secondScope] = await Promise.all([second.start(), second.setScope('full')]);
+  const secondCompile = await second.compile(MINIMAL);
+  check('queue: start() and then setScope() at once give the full scope, and a compile works',
+    secondStart.scope === 'medium' && secondScope && secondScope.scope === 'full' && secondCompile.status === 'ok',
+    { secondStart: secondStart.scope, secondScope: secondScope && secondScope.scope, compile: brief(secondCompile) });
+  second.stop();
   return timings;
 }
 

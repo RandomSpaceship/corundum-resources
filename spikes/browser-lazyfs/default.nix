@@ -9,10 +9,9 @@
 #   hybrid-inputs   formats and files-read lists, made by the wasm engine in Node
 #   bundles         the preloaded standard bundles "full" and "read"
 #   site            site-base plus the bundles: what the server serves
-#   engine-tests    Node correctness tests (tests/), used as a flake check
-#   screen-libraries      `nix run .#browser-lazyfs-screen`: which libraries change other documents
-#   format-contents-check flake check: format-contents.json holds none of those
-#   serve           `nix run .#browser-lazyfs`: the page and site on a local server
+#   engine-tests    Node correctness tests (tests/). With the custom engine
+#                   and the published one as reference, a flake check
+#   serve          `nix run .#browser-lazyfs`: the page and site on a local server
 #   browser-test    `nix run .#browser-lazyfs-test`: the suite in headless Chromium
 # See README.md in this directory for how the pieces fit together.
 {
@@ -169,32 +168,6 @@ let
       exec python3 ${./.}/tools/serve.py --site ${site} --testdocs ${testdocs} --results "$results" "$@"
     '';
   };
-  # Screen TikZ libraries and packages for changes to documents that do not
-  # load them (tools/screen_libraries.py), with native pdfLaTeX.
-  screen-libraries = writeShellApplication {
-    name = "screen-libraries";
-    runtimeInputs = [
-      python3
-      texmf-lazy
-      poppler-utils
-    ];
-    text = ''
-      exec python3 ${./tools/screen_libraries.py} --docs ${testdocs} "$@"
-    '';
-  };
-
-  # Check: nothing in tex/testdocs/format-contents.json changes the probe pages.
-  format-contents-check =
-    runCommand "browser-lazyfs-format-contents-check"
-      {
-        nativeBuildInputs = [ screen-libraries ];
-      }
-      ''
-        export HOME=$TMPDIR
-        screen-libraries --format-contents
-        touch $out
-      '';
-
   browser-test = writeShellApplication {
     name = "test-browser-lazyfs${variant}";
     runtimeInputs = [ python3 ];
@@ -218,8 +191,6 @@ in
     bundles
     site
     engine-tests
-    format-contents-check
-    screen-libraries
     serve
     browser-test
     ;

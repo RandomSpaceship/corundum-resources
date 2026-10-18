@@ -85,6 +85,41 @@ progress view for all rounds of a compile.
   files next to it must come from its folder (`${./.}/script.py`). A browser
   test page that was not there gave a 404, and the test waited for its full
   time limit.
+- **A document with the shared format can read files that the bundle did not
+  have** (found 2026-10-18 by `tex/tests/formats.test.cjs`). With `amsmath`
+  in the format before the class, the 12pt class of `control-loop` and
+  `fm-plots` reads `cm/cmex10.tfm`. Without the format, it does not. The
+  compile then returned `needsPackages`. The bundle trace now also compiles
+  each document with each format. The bundle has 235 files (233 before), from
+  the same packages. `bundle.tar` has the same size (10,352,640 bytes), and
+  its gzip size is 852 bytes larger. With a format, the test documents make
+  3 lazy requests (generated files only).
+
+## Parallel start (2026-10-18, after the review)
+
+The worker now downloads the index files, the bundle and `busytex.wasm` at
+the same time. It compiles the WebAssembly during the download
+(`WebAssembly.compileStreaming`), and gives the compiled module to
+`busytex.js`. Conditions as above, median of 5 runs each, the same session
+(`js/tests/results/20261018-chromium-start-{before,after}-*.json`):
+
+| Step | Before | Parallel |
+|---|---|---|
+| `busytex.js` | 5.1 ms | 5.1 ms |
+| Downloads (index, bundle, wasm compile) | 21.9 + 15.8 ms, one after the other | 41.8 ms, all together |
+| Scope table | 20.5 ms | 18.5 ms |
+| WebAssembly start | 10.8 ms | 5.0 ms |
+| **Worker ready** | **87.1 ms** | **86.7 ms** |
+| First compile of `minimal.tex` | 256 ms | 260 ms |
+
+- **No gain on the desktop.** The downloads overlap, but together they take
+  as long as before. The local Python server limits the throughput, not the
+  order of the requests.
+- The WebAssembly start is 5.8 ms shorter, because the compile now runs
+  during the downloads.
+- On the Pixel 9, the spike's downloads took 392 ms and the WebAssembly start
+  68 ms. Measure there (phase 8) before you count on a gain. Keep the change
+  if it does not make the start slower.
 
 ## Not done
 

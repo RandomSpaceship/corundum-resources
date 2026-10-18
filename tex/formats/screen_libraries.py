@@ -10,9 +10,9 @@ compares the rendered pages (pdftoppm, 200 dpi).
   screen_libraries.py --docs testdocs                  all candidates below
   screen_libraries.py --docs testdocs --format-contents
       only the contents of testdocs/format-contents.json; exits 1 if one of
-      them changes a probe page (used by `nix flake check`)
+      them changes a probe page (the flake check tex-format-contents)
 
-Needs pdflatex and pdftoppm on PATH (`nix run .#browser-lazyfs-screen` or
+Needs pdflatex and pdftoppm on PATH (`nix run .#tex-screen-libraries` or
 `nix develop`). The probe pages only cover ordinary TikZ and math, so a
 "same" result is evidence, not proof.
 """

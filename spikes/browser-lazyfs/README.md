@@ -49,13 +49,13 @@ shape of `web/engine.js`.
 | `tools/make_index.py` | Walks the TeX trees, writes `index.json`, `ls-R` and `stats.json`. |
 | `tools/prepare_hybrid.cjs` | Runs the wasm engine in Node: builds the formats and lists the files that each test document reads. |
 | `tools/make_bundle.py` | Packs the preloaded bundles "full" and "read" (a blob and a manifest each). |
-| `tools/screen_libraries.py` | Finds TikZ libraries and packages that change documents that do not load them (native pdfLaTeX and `pdftoppm`). |
 | `tools/serve.py` | Local HTTP server: routes, headers, request counter, results upload. |
 | `tools/run_browser.py` | Starts the server and a headless browser, waits for results, prints a summary. |
 | `web/engine.js` | The engine wrapper. A classic script shared by the worker (`importScripts`) and Node tests (`require`). |
 | `web/worker.js` | Worker glue: XHR logging, message protocol (`init`, `buildFormat`, `loadFormat`, `compile`). |
 | `web/main.js`, `web/index.html` | The page: runs the measurement suite, checks results, renders tables and PDFs, uploads JSON. |
-| `tests/engine.test.cjs` | Node tests: format build, compiles, reuse checks. Run by `nix flake check`. |
+| `tests/engine.test.cjs` | Node tests: format build, compiles, reuse checks. `nix flake check` runs the tests of this folder with our engine only (check `browser-lazyfs-engine-custom`). |
+| `tests/compare-engines.test.cjs` | Node tests: our engine must give the same pages as the published BusyTeX build. |
 | `tests/formats.test.cjs` | Node tests for TikZ formats: pages rendered with `pdftoppm` must match compiles without a format. |
 | `tests/hybrid.test.cjs` | Node tests for the hybrid mode: with a bundle, a document loads only the files outside it. |
 | `tests/helpers.cjs` | Shared test setup: engine creation, test documents, page rendering. |
@@ -108,11 +108,14 @@ shape of `web/engine.js`.
 ## Running
 
 ```sh
-nix flake check                                   # Node tests
+nix flake check                                   # Node tests (with our engine)
+nix build .#checks.x86_64-linux.browser-lazyfs-engine-custom   # only these tests
 nix run .#browser-lazyfs                          # page on http://127.0.0.1:8040/
 nix run .#browser-lazyfs-test -- --configs all    # headless Chromium, full matrix
-nix run .#browser-lazyfs-screen                   # screen TikZ libraries for side effects
 ```
+
+The screening tool for TikZ libraries is now in `tex/formats/`
+(`nix run .#tex-screen-libraries`).
 
 The `run_browser.py` options:
 

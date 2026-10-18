@@ -58,7 +58,7 @@ The release files at their release paths, and the installed packages:
 
 | Path | Contents |
 |---|---|
-| `busytex/busytex.js`, `busytex/busytex.wasm` | The engine. |
+| `busytex/busytex.js`, `busytex/busytex.wasm` | The engine. Serve `busytex.wasm` with `Content-Type: application/wasm`, so that the worker can compile it during the download. |
 | `bundle.tar`, `manifest.json` | The bundle, and the manifest (for `formatKey()`). |
 | `index/index-medium.json`, `index/index-full-extra.json`, `index/generated/…` | The index and the generated files. |
 | `texlive/texmf-dist/<path>` | The files of the installed packages, from the package cache. |
@@ -75,13 +75,14 @@ The worker reads TeX files with synchronous `GET` requests (`responseType`
 | `compile(source, { format, timeoutMs })` | Compiles a document. `format` is `'pdflatex'` (default) or a format that `buildFormat()` or `loadFormat()` gave. |
 | `buildFormat(name, source, { mylatexformat, timeoutMs })` | Builds a format on top of `pdflatex.fmt`. With `mylatexformat`, `source` is a document whose preamble goes into the format. Without it, `source` must end with `\dump`. |
 | `loadFormat(name, bytes)` | Loads a format from quartz's cache. |
-| `formatKey(source, { mylatexformat })` | The cache key of a format: a SHA-512 of the engine, the bundle and the source. |
+| `formatKey(source, { mylatexformat })` | The cache key of a format: a SHA-512 of the engine, the bundle, the index files, the upstream versions and the source. A new release with a changed package gives a new key. |
 | `packagesInstalled(names)` | Tells the engine about new packages in the package cache. |
 | `setScope(scope)` | Starts the worker again in another scope. |
 | `scope` | The current scope. |
 | `stop()` | Stops the worker. The next operation starts a new one. |
 
-One operation runs at a time. The others wait in order.
+One operation runs at a time, also `start()`. The others wait in order.
+Only `stop()` acts at once, also during a compile.
 
 ## Results
 
@@ -89,15 +90,22 @@ One operation runs at a time. The others wait in order.
 
 | Status | Fields |
 |---|---|
-| `ok` | `pdf` (or `fmt`), `longTailPackages`, `log`, `runMs` |
+| `ok` | `pdf` (or `fmt` for `buildFormat()`). `compile()` also gives `longTailPackages`. |
 | `needsPackages` | `packages`: `{ name, revision, bytes, sha512, releaseArchive }` for each package, with its dependencies. `releaseArchive` is `null` for a package from the TeX Live mirrors. Also `missingFiles`. |
 | `needsScope` | `scope: 'full'`, `missingFiles` |
 | `error` | `errors`: `{ message, line, context }`. `line` is the line of the document, or `null`. |
 | `timeout` | `timeoutMs`. The worker was stopped. |
 | `crashed` | `message`. The engine aborted, and the worker was stopped. |
 
+The results of a run (all except `timeout` and `crashed`) also have `log`,
+`runMs`, and `filesLoaded` and `bytesLoaded` (the files that the run read
+with a request).
+
 After `timeout` or `crashed`, the next operation starts a new worker with
 the same scope, packages and formats.
+
+An operation rejects its promise if the worker cannot start (for example, a
+file at `baseUrl` is missing). The next operation tries the start again.
 
 TeX stops at the first missing file, so a document can need more than one
 round of `needsPackages`. Show one progress view for all rounds of a compile.

@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {
-  SITE, library, mediumIndex, scopeTables, bundleDefinition, newEngine, outcomeOf, compileInRounds, readBundle, readDocument,
+  SITE, library, mediumIndex, extraFileNames, scopeTables, bundleDefinition, newEngine, outcomeOf, compileInRounds, readDocument,
   assertCompiled, renderFirstPage,
 } = require('./helpers.cjs');
 
@@ -131,7 +131,7 @@ test('long tail: a TikZ library outside the medium scope needs the full scope, t
 
 test('analysis: wrapped logs, pgfplots libraries, and errors that no package can fix', () => {
   const analyze = (log) => library.analyzeCompile({ succeeded: false, log }, scopeTables.medium, () => false,
-    (fileName) => require('./helpers.cjs').extraFileNames.has(fileName));
+    (fileName) => extraFileNames.has(fileName));
   // A TikZ error as TeX writes it: broken after every 79 characters.
   const message = "! Package tikz Error: I did not find the tikz library 'wargame.chit'. I looked "
     + 'for files named tikzlibrarywargame.chit.code.tex and pgflibrarywargame.chit.code.tex.';
@@ -203,6 +203,17 @@ test('engine: repeated compiles give the same PDF, and the heap does not grow', 
     assert.deepEqual(again.pdf, first.pdf, `run ${run + 2}: same PDF`);
   }
   assert.equal(engine.heapBytes(), heapAfterFirst);
-  const bundle = readBundle();
-  assert.ok(bundle.manifest.length > 0);
+});
+
+test('engine: a TeX error leaves the engine usable, and a warm compile makes no requests', async () => {
+  const { engine } = await newEngine();
+  const first = engine.compile(readDocument('minimal'));
+  assertCompiled(first, 'minimal');
+  const broken = engine.compile(readDocument('broken'));
+  assert.equal(broken.crashed, null);
+  assert.notEqual(broken.exitCode, 0);
+  const again = engine.compile(readDocument('minimal'));
+  assertCompiled(again, 'minimal after an error');
+  assert.deepEqual(again.pdf, first.pdf);
+  assert.deepEqual(again.filesLoaded, [], 'a warm compile requested files again');
 });

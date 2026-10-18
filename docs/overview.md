@@ -28,11 +28,11 @@ the decisions and their reasons.
 | Engine | Upstream pdfTeX from the TeX Live 2026.1 source, compiled to WebAssembly with BusyTeX's scripts and Emscripten. No patches. `busytex.wasm` is 1.4 MB. |
 | TeX files | The frozen TeX Live 2025, from nixpkgs. |
 | Index | Each TeX Live package with its files, sizes, SHA-512 and dependencies. `index-medium.json` is the default scope. `index-full-extra.json` adds the rest of TeX Live that pdfTeX can use. |
-| Bundle | `bundle.tar`: the files that typical diagrams read (233 files), and `pdflatex.fmt`. quartz ships it. |
+| Bundle | `bundle.tar`: the files that typical diagrams read (235 files), and `pdflatex.fmt`. quartz ships it. |
 | Package archives | The common packages (for example `pgfplots`, `circuitikz`), one archive each, and all of `medium` as one archive for offline use. They are on GitHub releases. The long tail comes from the TeX Live mirrors. |
 | Wrapper library | `js/`, in TypeScript. `client.js` is the API for quartz's main thread. `worker.js` holds the engine in a Web Worker. |
 | Release | All of the above, with `manifest.json`: the size and SHA-512 of each file, and the upstream versions. |
-| Tests | Node tests of the engine and the installs, a check of the release files, a browser test of the client in Chromium, and a reference set for SVG converters. `nix flake check` runs all of them, also on GitHub Actions. |
+| Tests | Node tests of the engine, the installs and the formats, a screening of the shared format's contents, a check of the release files, a browser test of the client in Chromium, and a reference set for SVG converters. `nix flake check` runs all of them, also on GitHub Actions. |
 
 ### Done in quartz
 
@@ -80,7 +80,8 @@ compile that starts from a format is faster.
 - `pdflatex.fmt` is in the bundle.
 - quartz builds the shared TikZ format, and one format for each user
   preamble, on the device with `buildFormat()`. It caches each format with the
-  key from `formatKey()`: the engine, the bundle and the source.
+  key from `formatKey()`: the engine, the bundle, the index files and the
+  source.
 - A format works only with the engine build that made it.
 
 ## How the work is done

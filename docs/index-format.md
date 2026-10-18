@@ -26,8 +26,8 @@ database revision 78234).
 | `js/client.js`, `js/worker.js`, `js/types/` | The wrapper library: the API for quartz, the engine's worker, and the TypeScript declarations. See [`js/README.md`](../js/README.md). |
 
 quartz ships (or downloads once) the engine, the bundle, the index files and
-the generated files. It downloads TeX packages when the engine reads a file
-for the first time.
+the generated files. It downloads a TeX package when a compile result asks
+for it (`needsPackages`, see below), never during a compile.
 
 GitHub release assets cannot be in folders. Phase 7 decides how the paths of
 the release map to asset names.
@@ -144,7 +144,7 @@ regular file at its path in the engine's file system, without the leading
 `/`: for example `texlive/texmf-dist/tex/latex/pgf/basiclayer/pgf.sty`, and
 `home/web_user/fmt/pdflatex.fmt`. It has no generated files.
 
-The engine reads it with `readTarBundle()` (in the spike's `web/engine.js`).
+The engine reads it with `readTarBundle()` (in `js/src/filesystem.ts`).
 Each file stays a view into the tar's bytes, so nothing is copied. The tar is
 not compressed, so that the reader stays small. Compression during transport
 (HTTP) or in quartz's app package does that work.
@@ -240,14 +240,14 @@ network.
 
 ## Open points
 
-- The package cache: its location, size limit and cleanup (phase 6, with
-  quartz).
+- The package cache: its location, size limit and cleanup (quartz's
+  integration).
 - Whether quartz ships `index-full-extra.json` or downloads it when it is
   first necessary. The library loads it when a file is in no package of the
   medium scope.
 - The mirror list for the long tail, and the User-Agent text.
 - How the release paths map to GitHub release asset names (phase 7).
-- The target design (phase 6) changes the long tail to current TeX Live, with
+- The target design (not scheduled) changes the long tail to current TeX Live, with
   a dated snapshot for the pinned packages. The index format can stay the
   same. The long tail then needs the current `texlive.tlpdb` for the SHA-512
   values and revisions, and the engine needs file nodes that work without a

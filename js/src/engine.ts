@@ -51,6 +51,9 @@ export interface EngineOptions {
   fetchSync: FetchSync;
   installedPackages: Iterable<string>;
   bundle?: TarBundle | null;
+  // busytex.wasm, already compiled, so that the compile can run during the
+  // other downloads. Without it, busytex.js fetches and compiles the file.
+  wasmModule?: WebAssembly.Module | null;
 }
 
 export interface RunResult {
@@ -92,18 +95,28 @@ export interface Engine {
 }
 
 export async function createEngine(options: EngineOptions): Promise<Engine> {
-  const { busytex, locateFile, scope, baseUrl, fetchSync, installedPackages, bundle = null } = options;
+  const { busytex, locateFile, scope, baseUrl, fetchSync, installedPackages, bundle = null, wasmModule = null } = options;
   const output = { stdout: '', stderr: '' };
 
   const instantiateStart = performance.now();
-  const Module = await busytex({
+  // Emscripten's instantiateWasm hook has no error callback, so a failed
+  // instantiation rejects this promise instead.
+  let rejectInstantiation: (error: unknown) => void = () => {};
+  const instantiationFailed = new Promise<never>((_, reject) => { rejectInstantiation = reject; });
+  const Module = await Promise.race([instantiationFailed, busytex({
     thisProgram: '/bin/busytex',
     noInitialRun: true,
     locateFile,
     print: (line: string) => { output.stdout += line + '\n'; },
     printErr: (line: string) => { output.stderr += line + '\n'; },
     preRun: [(emscriptenModule: { ENV: Record<string, string> }) => Object.assign(emscriptenModule.ENV, engineEnvironment())],
-  });
+    ...(wasmModule ? {
+      instantiateWasm(imports: WebAssembly.Imports, receiveInstance: (instance: WebAssembly.Instance, module: WebAssembly.Module) => void) {
+        WebAssembly.instantiate(wasmModule, imports).then((instance) => receiveInstance(instance, wasmModule), rejectInstantiation);
+        return {};
+      },
+    } : {}),
+  })]);
   const instantiateMs = performance.now() - instantiateStart;
   const FS: EmscriptenFS = Module.FS;
   if (typeof Module._emscripten_get_sbrk_ptr !== 'function') {

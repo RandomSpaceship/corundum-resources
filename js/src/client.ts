@@ -2,7 +2,8 @@
 // runs the engine in a Web Worker (worker.ts).
 //
 // - The worker starts at start() or at the first compile, and stays alive.
-// - One operation runs at a time. The others wait in order.
+// - One operation runs at a time (also start()). The others wait in order.
+//   Only stop() acts at once.
 // - After a timeout or an engine abort, the client stops the worker. The
 //   next operation starts a new one, with the same scope, packages and
 //   formats.
@@ -37,24 +38,16 @@ export interface TexEngineOptions {
   onProgress?: (progress: Progress) => void;
 }
 
-interface RunFields {
-  log: string | null;
-  runMs: number;
-  filesLoaded: number;
-  bytesLoaded: number;
-}
-
-// The result of a compile. 'ok' has the PDF. 'timeout' and 'crashed' stop
-// the worker; the next operation starts a new one.
-export type CompileResult =
-  | (Outcome & RunFields & { pdf: Uint8Array | null; longTailPackages: string[] })
+// 'timeout' and 'crashed' stop the worker; the next operation starts a new one.
+type WorkerStoppedResult =
   | { status: 'timeout'; timeoutMs: number }
   | { status: 'crashed'; message: string };
 
-export type FormatResult =
-  | (Outcome & RunFields & { fmt: Uint8Array | null })
-  | { status: 'timeout'; timeoutMs: number }
-  | { status: 'crashed'; message: string };
+// The result of a compile. 'ok' has the PDF.
+export type CompileResult = WorkerCompileResult | WorkerStoppedResult;
+
+// The result of a format build. 'ok' has the format.
+export type FormatResult = WorkerFormatResult | WorkerStoppedResult;
 
 class WorkerStopped extends Error {
   constructor(readonly reason: 'timeout' | 'crashed', message: string) {
@@ -86,14 +79,15 @@ export class TexEngine {
   }
 
   // Start the worker now, so that the first compile does not wait for it.
+  // The start is an operation in the queue, so it never overlaps another
+  // operation (for example setScope()).
   start(): Promise<InitResult> {
-    if (!this.starting) this.starting = this.startWorker();
-    return this.starting;
+    return this.enqueue(() => this.ensureStarted());
   }
 
   compile(source: string, { format = 'pdflatex', timeoutMs }: { format?: string; timeoutMs?: number } = {}): Promise<CompileResult> {
     return this.enqueue(async () => {
-      await this.start();
+      await this.ensureStarted();
       return this.runWithLimit<WorkerCompileResult>({ command: 'compile', args: { source, formatName: format } }, timeoutMs);
     });
   }
@@ -104,7 +98,7 @@ export class TexEngine {
   // it again into a new worker. quartz caches `fmt` (see formatKey()).
   buildFormat(name: string, source: string, { mylatexformat = false, timeoutMs }: { mylatexformat?: boolean; timeoutMs?: number } = {}): Promise<FormatResult> {
     return this.enqueue(async () => {
-      await this.start();
+      await this.ensureStarted();
       const result = await this.runWithLimit<WorkerFormatResult>({ command: 'buildFormat', args: { formatName: name, source, mylatexformat } }, timeoutMs);
       if (result.status === 'ok' && result.fmt) this.formats.set(name, result.fmt.slice());
       return result;
@@ -115,10 +109,9 @@ export class TexEngine {
   loadFormat(name: string, bytes: Uint8Array): Promise<void> {
     this.formats.set(name, bytes.slice());
     return this.enqueue(async () => {
-      // A worker that is still starting gets the format with the others.
-      if (this.starting && (await this.startedWithoutError())) {
-        await this.request({ command: 'loadFormat', args: { formatName: name, bytes: bytes.slice() } });
-      }
+      // In the queue, a worker is always started. Without one, the next
+      // start loads the format with the others.
+      if (this.worker) await this.request({ command: 'loadFormat', args: { formatName: name, bytes: bytes.slice() } });
     });
   }
 
@@ -126,10 +119,8 @@ export class TexEngine {
   packagesInstalled(names: string[]): Promise<void> {
     for (const name of names) this.installed.add(name);
     return this.enqueue(async () => {
-      // A worker that is still starting gets the list at its start.
-      if (this.starting && (await this.startedWithoutError())) {
-        await this.request({ command: 'installPackages', args: { names } });
-      }
+      // Without a worker, the next start gets the list.
+      if (this.worker) await this.request({ command: 'installPackages', args: { names } });
     });
   }
 
@@ -140,37 +131,52 @@ export class TexEngine {
       if (scope === this.scopeName && this.worker) return null;
       this.scopeName = scope;
       this.stopWorker();
-      return this.start();
+      return this.ensureStarted();
     });
   }
 
-  // A key for quartz's format cache: the engine and the bundle of the release,
-  // and the format's source (SHA-512, hex).
+  // A key for quartz's format cache (SHA-512, hex): the engine, the bundle
+  // and the index files of the release, its upstream versions, and the
+  // format's source. A format holds files that it read, so a change to any
+  // indexed package must give a new key.
   async formatKey(source: string, { mylatexformat = false }: { mylatexformat?: boolean } = {}): Promise<string> {
     if (!this.manifestHashes) {
       this.manifestHashes = fetch(this.options.baseUrl + 'manifest.json')
-        .then((response) => response.json())
-        .then((manifest: { files: Record<string, { sha512: string }> }) =>
-          ['busytex/busytex.wasm', 'busytex/busytex.js', 'bundle.tar'].map((path) => manifest.files[path].sha512).join('\n'));
+        .then((response) => {
+          if (!response.ok) throw new Error(`GET manifest.json: ${response.status}`);
+          return response.json();
+        })
+        .then((manifest: { upstream: unknown; files: Record<string, { sha512: string }> }) => [
+          ...['busytex/busytex.wasm', 'busytex/busytex.js', 'bundle.tar', 'index/index-medium.json', 'index/index-full-extra.json']
+            .map((path) => manifest.files[path].sha512),
+          JSON.stringify(manifest.upstream),
+        ].join('\n'));
+      // A failed read must not stay in the cache: the next call tries again.
+      this.manifestHashes.catch(() => { this.manifestHashes = null; });
     }
     const text = `${await this.manifestHashes}\n${mylatexformat ? 'mylatexformat' : 'dump'}\n${source}`;
     const digest = await crypto.subtle.digest('SHA-512', new TextEncoder().encode(text));
     return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
   }
 
-  // Stop the worker. The next operation starts a new one.
+  // Stop the worker now, also during a compile. The next operation starts a
+  // new one.
   stop(): void {
     this.stopWorker();
   }
 
-  // Wait for a worker start. A failed start is the next operation's error.
-  private async startedWithoutError(): Promise<boolean> {
-    try {
-      await this.starting;
-      return this.worker !== null;
-    } catch {
-      return false;
+  // Only for operations in the queue (an operation that called start() would
+  // wait for itself).
+  private ensureStarted(): Promise<InitResult> {
+    if (!this.starting) {
+      const starting = this.startWorker();
+      this.starting = starting;
+      // Do not keep a failed start: the next operation tries again.
+      starting.catch(() => {
+        if (this.starting === starting) this.starting = null;
+      });
     }
+    return this.starting;
   }
 
   private enqueue<T>(operation: () => Promise<T>): Promise<T> {
@@ -195,7 +201,7 @@ export class TexEngine {
     };
     worker.onerror = (event) => {
       event.preventDefault();
-      this.failWorker(new WorkerStopped('crashed', event.message || 'the worker stopped with an error'));
+      if (this.worker === worker) this.failWorker(new WorkerStopped('crashed', event.message || 'the worker stopped with an error'));
     };
     try {
       const result = (await this.request({
@@ -203,11 +209,14 @@ export class TexEngine {
         args: { baseUrl: this.options.baseUrl, scope: this.scopeName, installedPackages: [...this.installed] },
       })) as InitResult;
       for (const [formatName, bytes] of this.formats) {
+        if (this.worker !== worker) throw new WorkerStopped('crashed', 'the worker was stopped');
         await this.request({ command: 'loadFormat', args: { formatName, bytes: bytes.slice() } });
       }
       return result;
     } catch (error) {
-      this.stopWorker();
+      // setScope() or stop() can stop this worker during its start, and a
+      // new worker can start after that. Stop only this worker.
+      if (this.worker === worker) this.stopWorker();
       throw error;
     }
   }
@@ -222,7 +231,7 @@ export class TexEngine {
     });
   }
 
-  private async runWithLimit<T>(message: Omit<WorkerRequest, 'id'>, timeoutMs = this.options.timeoutMs ?? 60_000): Promise<T | { status: 'timeout'; timeoutMs: number } | { status: 'crashed'; message: string }> {
+  private async runWithLimit<T>(message: Omit<WorkerRequest, 'id'>, timeoutMs = this.options.timeoutMs ?? 60_000): Promise<T | WorkerStoppedResult> {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const limit = new Promise<never>((_, reject) => {
       // TeX runs synchronously in the worker, so the only way to stop a run

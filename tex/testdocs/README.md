@@ -16,17 +16,21 @@
 ## The shared format's contents
 
 `format-contents.json` is the one place to change what the shared format holds.
-`formatSource()` in `web/engine.js` makes the format sources from it, for Nix,
-the Node tests and the page.
+`formatSource()` makes the format sources from it: the library's copy
+(`js/src/formats.ts`) for the bundle trace and the tests in `tex/` and `js/`,
+and the spike's copy (`spikes/browser-lazyfs/web/engine.js`) for the spike's
+checks and page. The two copies must give the same sources.
 
 A library or package can go into the shared format only if it does not change
 documents that do not load it. To check a list:
 
 1. Edit `format-contents.json`.
-2. Run `nix flake check`. The `browser-lazyfs-format-contents` check compiles
-   the probe pages and `minimal.tex` with and without each entry, and fails if
-   a page changes. The Node tests compile all test documents with the format.
-3. To screen other candidates, run `nix run .#browser-lazyfs-screen`.
+2. Run `nix flake check`. The `tex-format-contents` check compiles the probe
+   pages and `minimal.tex` with native pdfLaTeX, with and without each entry,
+   and fails if a page changes. The Node tests (`tex/tests/formats.test.cjs`)
+   build the format with the release engine, and compile the probe pages and
+   the maintainer's documents with it.
+3. To screen other candidates, run `nix run .#tex-screen-libraries`.
 
 `arrows.meta` and `bending` are left out because they change the default
 arrow tips. Documents that use them load them, which takes a few milliseconds.
@@ -35,7 +39,7 @@ arrow tips. Documents that use them load them, which takes a few milliseconds.
 
 The preamble format holds a complete preamble. When a document is compiled
 with it, TeX skips the document's lines up to `\endofdump`. The tests and the
-page make this form of a document (`toPreambleForm()` in `web/engine.js`):
+page make this form of a document (`toPreambleForm()`, in both copies):
 
 1. A comment line.
 2. The line `\endofdump`.

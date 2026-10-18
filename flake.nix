@@ -13,8 +13,9 @@
   };
 
   # Phase 1: the browser-lazyfs spike. Phase 2: the custom engine (tex/engine)
-  # and the same spike run with it ("-custom" outputs). Later phases add the
-  # TeX resources and the release pipeline (see AGENTS.md and README.md).
+  # and the same spike run with it ("-custom" outputs). Phase 3: the TeX
+  # resources and the release files. Phase 5: the SVG reference set. Phase 6:
+  # the wrapper library (js/). See AGENTS.md and docs/overview.md.
   outputs =
     { nixpkgs, busytex, ... }:
     let
@@ -60,6 +61,11 @@
         inherit texliveInputs;
         js = tex-js;
         site = tex-tests.site;
+        documents = ./tex/testdocs;
+      };
+      # Phase 4: screening for the shared TikZ format.
+      tex-formats = pkgs.callPackage ./tex/formats {
+        inherit texliveInputs;
         documents = ./tex/testdocs;
       };
       browser-lazyfs = pkgs.callPackage ./spikes/browser-lazyfs { };
@@ -114,9 +120,9 @@
           meta.description = "Serve the browser-lazyfs spike page";
         };
         # Screen TikZ libraries for changes to documents that do not load them.
-        browser-lazyfs-screen = {
+        tex-screen-libraries = {
           type = "app";
-          program = "${browser-lazyfs.screen-libraries}/bin/screen-libraries";
+          program = "${tex-formats.screen-libraries}/bin/screen-libraries";
           meta.description = "Screen TikZ libraries for side effects on other documents";
         };
         # The same with the custom engine (tex/engine).
@@ -149,11 +155,13 @@
         };
       };
 
-      # `nix flake check`: engine correctness tests in Node.
+      # `nix flake check`: the resource and format tests in Node, the release
+      # check, the format contents screening, the SVG reference check, the
+      # library's test in Chromium, and our engine against the published
+      # BusyTeX build (the spike's tests with both engines).
       checks.${system} = {
-        browser-lazyfs-engine = browser-lazyfs.engine-tests;
         browser-lazyfs-engine-custom = browser-lazyfs-custom.engine-tests;
-        browser-lazyfs-format-contents = browser-lazyfs.format-contents-check;
+        tex-format-contents = tex-formats.format-contents-check;
         tex-resources = tex-tests.tests;
         tex-release = tex-tests.release-check;
         tex-reference = tex-reference.check;

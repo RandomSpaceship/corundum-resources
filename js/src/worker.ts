@@ -31,7 +31,7 @@ function fetchSync(url: string): Uint8Array {
 }
 
 // The worker reads only local files (quartz serves them over its scheme), so
-// a report at the start and at the end of each stage is enough. Real
+// a report at the start and at the end of each file is enough. Real
 // downloads happen in quartz's Rust side, which reports their progress.
 async function fetchBytes(url: string, stage: Progress['stage']): Promise<Uint8Array> {
   report({ stage, loaded: 0, total: null });
@@ -40,6 +40,19 @@ async function fetchBytes(url: string, stage: Progress['stage']): Promise<Uint8A
   const bytes = new Uint8Array(await response.arrayBuffer());
   report({ stage, loaded: bytes.length, total: bytes.length });
   return bytes;
+}
+
+// Compile busytex.wasm while it downloads. compileStreaming() needs the
+// Content-Type application/wasm. Without it, compile from the bytes, as
+// busytex.js would.
+async function compileWasm(url: string): Promise<WebAssembly.Module> {
+  try {
+    return await WebAssembly.compileStreaming(fetch(url));
+  } catch {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`GET ${url}: ${response.status}`);
+    return WebAssembly.compile(await response.arrayBuffer());
+  }
 }
 
 async function fetchJson<T>(url: string, stage: Progress['stage']): Promise<T> {
@@ -60,12 +73,19 @@ async function init({ baseUrl: newBaseUrl, scope, installedPackages }: InitArgum
   if (!self.busytex) throw new Error('busytex.js did not define busytex');
   const scriptMs = performance.now() - startTime;
 
+  // The downloads, and the compile of busytex.wasm, run at the same time.
+  // Each duration below starts with them.
+  const loadStart = performance.now();
+  const sinceLoadStart = <T>(promise: Promise<T>): Promise<[T, number]> =>
+    promise.then((value) => [value, performance.now() - loadStart]);
   const indexNames = scope === 'medium' ? ['index-medium'] : ['index-medium', 'index-full-extra'];
-  const indexes: TexIndex[] = [];
-  for (const indexName of indexNames) indexes.push(await fetchJson<TexIndex>(`${baseUrl}index/${indexName}.json`, 'index'));
-  const indexMs = performance.now() - startTime - scriptMs;
-  const bundle = readTarBundle(await fetchBytes(baseUrl + 'bundle.tar', 'bundle'));
-  const bundleMs = performance.now() - startTime - scriptMs - indexMs;
+  const [[wasmModule, wasmMs], [indexes, indexMs], [bundleBytes, bundleMs]] = await Promise.all([
+    sinceLoadStart(compileWasm(`${baseUrl}busytex/busytex.wasm`)),
+    sinceLoadStart(Promise.all(indexNames.map((indexName) => fetchJson<TexIndex>(`${baseUrl}index/${indexName}.json`, 'index')))),
+    sinceLoadStart(fetchBytes(baseUrl + 'bundle.tar', 'bundle')),
+  ]);
+  const loadMs = performance.now() - loadStart;
+  const bundle = readTarBundle(bundleBytes);
 
   report({ stage: 'files', loaded: 0, total: null });
   const tableStart = performance.now();
@@ -79,13 +99,13 @@ async function init({ baseUrl: newBaseUrl, scope, installedPackages }: InitArgum
     fetchSync,
     installedPackages,
     bundle,
+    wasmModule,
   });
-  if (scope === 'full') extraFileNames = packagesByFileNameOf([indexes[1]]);
   return {
     scope,
     files: scopeTable.fileCount,
     timings: {
-      scriptMs, indexMs, bundleMs, tableMs,
+      scriptMs, wasmMs, indexMs, bundleMs, loadMs, tableMs,
       instantiateMs: engine.timings.instantiateMs,
       preloadMs: engine.files.preload?.ms ?? 0,
       registrationMs: engine.files.registrationMs,
@@ -96,7 +116,7 @@ async function init({ baseUrl: newBaseUrl, scope, installedPackages }: InitArgum
 
 // The outcome of a run. In the medium scope, a file that no medium package
 // has makes the worker load index-full-extra.json once, to check whether
-// the full scope has it.
+// the full scope has it. The full scope has no other scope to check.
 async function outcomeOf(output: CompileOutput | FormatOutput, succeeded: boolean): Promise<Outcome> {
   const current = engine as Engine;
   const run = { succeeded, log: output.log, terminal: output.stdout };

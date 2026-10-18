@@ -14,7 +14,8 @@ for quartz. [`docs/findings.md`](../docs/findings.md) has the measurements
 | [`bundle/`](bundle/) | `tex-bundle`, `tex-bundle-trace` | The preloaded bundle (`bundle.tar`): the files that the documents of [`bundle-documents.json`](bundle/bundle-documents.json) read, plus `pdflatex.fmt`. |
 | [`archives/`](archives/) | `tex-archives` | The package archives of a release: the common packages, and `medium.tar.xz` for offline use. |
 | [`release/`](release/) | `tex-release` | All files of a release, with `manifest.json`. It adds the `releaseArchive` entries to the index files. |
-| [`tests/`](tests/) | `tex-site`, checks `tex-resources` and `tex-release` | The site that the tests and the browser page use, the Node tests, and `check_release.py` (schemas, hashes, archive contents). |
+| [`tests/`](tests/) | `tex-site`, checks `tex-resources` and `tex-release` | The site that the tests and the browser page use, the Node tests (resources, installs, formats), and `check_release.py` (schemas, hashes, archive contents). |
+| [`formats/`](formats/) | app `tex-screen-libraries`, check `tex-format-contents` | `screen_libraries.py`: finds TikZ libraries and packages that change documents that do not load them, with native pdfLaTeX. The check screens the contents of [`testdocs/format-contents.json`](testdocs/format-contents.json). |
 | [`reference/`](reference/) | `tex-reference`, check `tex-reference` | The reference set for quartz's PDF to SVG converter (phase 5): the engine's PDFs, page images, text, SVGs from `pdftocairo` and `dvisvgm`, and `compare_svg.py`. |
 | [`testdocs/`](testdocs/) | | The test documents, shared with the spike. |
 | [`tools/`](tools/) | | `check_mirror_download.py`: a manual test of real downloads from a TeX Live mirror. |

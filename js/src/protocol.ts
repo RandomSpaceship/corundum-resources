@@ -4,12 +4,16 @@ import type { Outcome } from './analysis';
 import type { ScopeName } from './scope';
 
 export interface Progress {
-  // engine: the engine's script and WebAssembly; index: the index files;
-  // bundle: bundle.tar; files: the file nodes; extraIndex:
-  // index-full-extra.json, to check whether the full scope has a file.
+  // engine: busytex.js and busytex.wasm; index: the index files; bundle:
+  // bundle.tar; files: the WebAssembly instance and the file nodes;
+  // extraIndex: index-full-extra.json, to check whether the full scope has a
+  // file. Each stage reports its start (loaded 0, total null). The index,
+  // bundle and extraIndex downloads also report their end. The downloads of
+  // engine, index and bundle run at the same time, so their reports can mix.
   stage: 'engine' | 'index' | 'bundle' | 'files' | 'extraIndex';
+  // Bytes (characters for the index files).
   loaded: number;
-  // Bytes, or null if not known.
+  // The same unit, or null if not known.
   total: number | null;
 }
 

@@ -25,7 +25,7 @@ import json
 import tarfile
 from pathlib import Path
 
-# The engine reads formats from here (FORMAT_DIRECTORY in web/engine.js).
+# The engine reads formats from here (FORMAT_DIRECTORY in js/src/engine.ts).
 FORMAT_PATH = "/home/web_user/fmt/pdflatex.fmt"
 
 
@@ -56,9 +56,8 @@ def main():
 
     with tarfile.open(out / "bundle.tar", "w", format=tarfile.USTAR_FORMAT) as archive:
         for path, source in sorted(entries):
-            data = source.read_bytes()
             info = tarfile.TarInfo(path.lstrip("/"))
-            info.size = len(data)
+            info.size = source.stat().st_size
             info.mtime = 0
             info.mode = 0o644
             with open(source, "rb") as handle:

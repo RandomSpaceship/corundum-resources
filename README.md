@@ -4,8 +4,8 @@ This repo builds and publishes the external resources that the
 [quartz](https://github.com/RandomSpaceship/quartz) note-taking app downloads.
 quartz does not build them itself. The first resource is the **LaTeX/TikZ
 engine**: pdfTeX compiled to WebAssembly (with
-[BusyTeX](https://github.com/busytex/busytex)), a bundle of TeX files, and
-precompiled formats. quartz uses them to show TikZ diagrams on desktop and
+[BusyTeX](https://github.com/busytex/busytex)), a bundle of TeX files with a
+precompiled format, and a JavaScript library that runs the engine. quartz uses them to show TikZ diagrams on desktop and
 mobile.
 
 **Start with [`docs/overview.md`](docs/overview.md)**: what this repo builds,
@@ -16,7 +16,8 @@ how quartz uses it, and how a compile works.
 ## Status
 
 Phases 1, 2, 3 and 5 are complete. Phase 6 (the wrapper library, in
-[`js/`](js/)) is in progress. Nothing is released yet.
+[`js/`](js/)) is complete in this repo, and quartz's integration is next.
+Nothing is released yet.
 [`docs/overview.md`](docs/overview.md) has the status of each phase.
 
 ## Terms
@@ -76,7 +77,7 @@ nix run .#tex-browser-test -- --configs scopes   # measure the scopes in headles
 nix run .#browser-lazyfs-custom    # serve the spike page with our engine
 nix run .#browser-lazyfs           # serve the spike page on http://127.0.0.1:8040/
 nix run .#browser-lazyfs-test      # run the measurement suite in headless Chromium
-nix run .#browser-lazyfs-screen    # find TikZ libraries that change other documents
+nix run .#tex-screen-libraries     # find TikZ libraries that change other documents
 nix develop                        # shell with Python, Node, Chromium, pdftoppm and native TeX Live
 ```
 

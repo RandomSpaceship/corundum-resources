@@ -1,7 +1,7 @@
 {
   "_comment": "The documents that define the preloaded bundle (phase 3): the bundle holds every package file that these documents and format builds read in the medium scope, plus pdflatex.fmt. Add a document here to add the files it reads. Documents are in tex/testdocs.",
   "documents": ["minimal", "control-loop", "motor-circuit", "fm-plots", "probe-tikz", "probe-math"],
-  "_formatsComment": "Format builds to trace, so that quartz can build these formats on the device without lazy loads. format-contents.json is a copy of quartz's shared TikZ format list (a test fixture here).",
+  "_formatsComment": "Format builds to trace, so that quartz can build these formats on the device without package installs. The trace also compiles each document with each format (preamble form for the preamble kind), because a document can read other files then. format-contents.json is a copy of quartz's shared TikZ format list (a test fixture here).",
   "formats": [
     { "name": "tikz-package", "contents": "format-contents.json", "kind": "package" },
     { "name": "tikz-preamble", "contents": "format-contents.json", "kind": "preamble" }

@@ -35,6 +35,8 @@ The work has phases (see below). Phases 1, 2, 3 and 5 are complete. Phase 6 (the
   - `nix run .#tex-serve` and `nix run .#tex-browser-test -- --configs scopes`: the spike page on the phase 3 resources.
   - `nix run .#browser-lazyfs` and `.#browser-lazyfs-custom`: the spike page with the published engine or our engine. `.#browser-lazyfs-test` and `.#browser-lazyfs-test-custom` run its suite in headless Chromium.
   - `nix build .#tex-reference`: the reference set for quartz's PDF to SVG converter, with `compare_svg.py` (phase 5).
+  - `nix build .#tex-js`: the wrapper library (phase 6).
+  - `nix run .#tex-screen-libraries`: find TikZ libraries and packages that change documents that do not load them (phase 4).
   - `nix develop`: a shell with Python, Node, Chromium, `pdftoppm` and native TeX Live.
 
 ## Principles
@@ -78,11 +80,11 @@ The quartz repo's [`AGENTS.md`](https://github.com/RandomSpaceship/quartz/blob/m
   - TikZ with `positioning`, `calc`, `fit`, `shapes.geometric`, `patterns`, `decorations.markings` and `decorations.pathmorphing`, and `amsmath`, `amssymb` and `mathtools`.
   - Not `arrows.meta` or `bending`. They change the arrow tips of documents that do not load them.
   - quartz owns the list, because it belongs with the `tikz` block's preamble. `tex/testdocs/format-contents.json` is a copy for the tests here. `nix flake check` rejects entries that change other documents, and the bundle trace builds both forms of the format.
-- **Personal formats (agreed):** quartz builds a format on the device from a preamble, for example a user's own TikZ preamble, and caches it. The cache is local app data, never in Git or in the synced notes. Its key is the engine version, the bundle version and a hash of the preamble. quartz clears it regularly.
+- **Personal formats (agreed):** quartz builds a format on the device from a preamble, for example a user's own TikZ preamble, and caches it. The cache is local app data, never in Git or in the synced notes. Its key is a hash of the engine, the bundle, the index files and the preamble (`formatKey()` in the library). quartz clears it regularly.
 - **Personal format rules (agreed 2026-10-17):**
   - Build a personal format in the background, after the first compile shows its result. The first diagram never waits for a format build.
   - Build one for each user-defined `tikz` preamble. Still open: one for a full-document preamble that more than one note uses.
-  - Cache size, age limits and removal: phase 6.
+  - Cache size, age limits and removal: not decided (quartz's integration).
 - **quartz's code blocks (maintainer's plan):**
   - `latex` and `latexsvg` (from the Obsidian plugin; quartz may change them to `latex` and `latexpdf`): a full LaTeX document in the block.
   - `tikz`: only the TikZ code. quartz adds a preamble, a prefix and a suffix around it, and users can define their own. This suits the preamble kind of format and personal formats (one for each user preamble).
@@ -120,7 +122,7 @@ What phase 1 settled:
 
 `tex/` builds the TeX resources from the frozen TeX Live 2025 (see "Where the TeX files come from"). `tex/README.md` explains the parts. Results: [`docs/findings/phase-3-tex-resources.md`](docs/findings/phase-3-tex-resources.md). Formats: [`docs/index-format.md`](docs/index-format.md) (agreed with the maintainer), with JSON Schemas in `docs/`.
 - Scopes: medium has 27,298 files (`index-medium.json`, 1.8 MB). Full has 161,329 files (with `index-full-extra.json`, 7.9 MB).
-- Bundle: `bundle.tar`, 233 files from 32 packages and `pdflatex.fmt`, 10.35 MB (4.9 MB gzipped).
+- Bundle: `bundle.tar`, 235 files from 32 packages and `pdflatex.fmt`, 10.35 MB (4.9 MB gzipped). The trace also compiles each document with each shared format.
 - Archives: 35 common packages (5.9 MB), and `medium.tar.xz` (177 MB). They are repacks from the Nix binary cache. Their SHA-512 values are in the index and the release manifest.
 - Lazy directory nodes (`lazyDirectories` in the spike's `web/engine.js`): the first PDF comes 0.40 s (medium) and 0.77 s (full) after worker start in Chromium. Without them, it comes 0.70 s and 3.1 s after the start. On the Pixel 9: 1.1 s and 2.0 s.
 - The scope switch works in the tests. It finds missing files, fonts and TikZ libraries.
@@ -139,7 +141,7 @@ quartz converts the PDF to SVG in Rust, so this repo builds no converter. `tex/r
 
 ## Later phases
 
-4. **Format file:** phase 3 did `pdflatex.fmt` (in the bundle). The shared TikZ format belongs to quartz. The screening tool and its check stay here. Still to do: a test that a format built on the device is the same as one built in Node.
+4. **Format file:** phase 3 did `pdflatex.fmt` (in the bundle). The shared TikZ format belongs to quartz. The screening tool and its check stay here (`tex/formats/`, check `tex-format-contents`), and `tex/tests/formats.test.cjs` tests the formats with the release engine. Still to do: a test that a format built on the device is the same as one built in Node.
 6. **JS wrapper library (complete, 2026-10-18):** `js/`, a TypeScript library that quartz imports. It returns a PDF or structured errors. quartz converts the PDF to SVG in Rust.
    - A client on the main thread (async API) and a worker that holds the engine. quartz makes the worker (`createWorker`), because a worker must come from the app's origin. The library keeps it independent of Tauri.
    - quartz passes in the scheme's base URL, because it differs by platform: `http://<scheme>.localhost/` on Windows and Android, `<scheme>://localhost/` on macOS, iOS and Linux.
@@ -149,7 +151,7 @@ quartz converts the PDF to SVG in Rust, so this repo builds no converter. `tex/r
    - It builds the directory table directly from the index's package objects (phase 3 found that the named-key index is slower to turn into a file list).
    - It is part of each release, and `manifest.json` pins it with the engine and the bundle.
    - The spike keeps its own `web/engine.js` for its measurements. `tex/` uses the library.
-   - Done (2026-10-18): the core, the client and the worker, in the release with the type declarations. Node tests and a Chromium test (20 checks) pass. The library is as fast as the spike: the worker is ready after 87 ms on the desktop. Results: [`docs/findings/phase-6-library.md`](docs/findings/phase-6-library.md). Next: quartz's integration, and measurements on the Pixel 9 (phase 8).
+   - Done (2026-10-18): the core, the client and the worker, in the release with the type declarations. Node tests and a Chromium test (21 checks) pass. The library is as fast as the spike: the worker is ready after 87 ms on the desktop. After the review: start() is an operation in the queue, the downloads of a start run in parallel (no gain on the desktop, not measured on the Pixel 9 yet), and the format key covers the index files. Results: [`docs/findings/phase-6-library.md`](docs/findings/phase-6-library.md). Next: quartz's integration, and measurements on the Pixel 9 (phase 8).
 7. **Release pipeline:** GitHub Actions builds everything, attaches the source archives, and publishes a versioned release. `tex/release` already writes the files and `manifest.json`. Still to decide: how the release paths map to GitHub asset names.
 8. **Mobile measurements:** memory and compile time in a real Android WebView (Pixel 9). iOS is not planned (best effort).
 
@@ -174,7 +176,7 @@ Phase 1 and the review of `obsidian-swiftlatex-render` raised these points for q
   - The engine sees only the installed packages. When a compile needs a package that is not installed, the wrapper library returns `needsPackages`. quartz then downloads the whole package archive: from the release for a package with a `releaseArchive`, or else from a TeX Live historic mirror. It shows a warning for the long tail, and the progress.
   - It verifies the archive's SHA-512, and unpacks it into a package cache in local app data, never in the vault. Follow the safety rules for unpacking in `docs/index-format.md`. Then it compiles again.
   - The engine never waits for the network (decided 2026-10-18).
-  - Cache size and cleanup: not decided (phase 6).
+  - Cache size and cleanup: not decided (quartz's integration).
 - **SVG cache cleanup (not decided).** Remove a cached SVG when no note uses it any more, as the plugin does with its PDFs.
 - **Where the TeX files come from (decided 2026-10-17).** The pinned TeX files come from one TeX Live year. The engine can be newer: pdfTeX is backward compatible, and the 2026.1 engine gives pixel-identical pages on the 2025 tree. A format must come from the exact engine build that loads it.
   1. **Bundle:** preloaded, shipped with quartz.
@@ -183,7 +185,7 @@ Phase 1 and the review of `obsidian-swiftlatex-render` raised these points for q
 
   The engine starts in the medium scope. When a compile fails because a file is only in the full scope, quartz changes that device to the full scope and compiles again, once. Keep traffic to the volunteer-run TeX mirrors small: GitHub carries the common traffic.
   - **Now:** everything is pinned to the frozen TeX Live 2025 (`tlnet-final`). The pinned nixpkgs tree is exactly that release ([`docs/findings/texlive-source.md`](docs/findings/texlive-source.md)).
-  - **Target (phase 6, with quartz's Rust side):** the pinned packages become a dated snapshot of the current year. A new snapshot comes every few months and after each yearly release. The long tail comes from current TeX Live on the CTAN mirror network. quartz verifies it against the current `texlive.tlpdb`, with checksums over HTTPS from `tug.org` or with TeX Live's GPG signature. quartz shows a warning for a diagram that uses the long tail, because the result can differ between devices and over time. quartz never replaces a pinned file with a newer one.
+  - **Target (not scheduled, with quartz's Rust side):** the pinned packages become a dated snapshot of the current year. A new snapshot comes every few months and after each yearly release. The long tail comes from current TeX Live on the CTAN mirror network. quartz verifies it against the current `texlive.tlpdb`, with checksums over HTTPS from `tug.org` or with TeX Live's GPG signature. quartz shows a warning for a diagram that uses the long tail, because the result can differ between devices and over time. quartz never replaces a pinned file with a newer one.
 
 ## Repo layout
 
@@ -191,11 +193,12 @@ Phase 1 and the review of `obsidian-swiftlatex-render` raised these points for q
 - `README.md`: terms, layout and commands for humans. `docs/overview.md`: how it works (keep it up to date with the phases).
 - `.github/workflows/check.yml`: runs `nix flake check` on GitHub Actions.
 - `spikes/`: throwaway experiments. Their results go in `docs/findings/`, not only in code.
-  - `spikes/browser-lazyfs/`: phase 1. Its `README.md` explains the architecture, and `default.nix` lists its Nix outputs. `web/engine.js` is the engine wrapper, shared by the worker, the Node tests and `tex/`. Also `web/worker.js`, `web/main.js` (measurement suite), `tools/` (index builder, server, headless runner), `tests/` (Node tests) and `results/` (raw JSON behind the findings).
+  - `spikes/browser-lazyfs/`: phase 1. Its `README.md` explains the architecture, and `default.nix` lists its Nix outputs. `web/engine.js` is the spike's engine wrapper, shared by its worker and its Node tests (`tex/` uses the library in `js/`). Also `web/worker.js`, `web/main.js` (measurement suite), `tools/` (index builder, server, headless runner), `tests/` (Node tests) and `results/` (raw JSON behind the findings).
 - `tex/`: the release contents. `tex/README.md` explains each part.
   - `tex/engine/`: the pdfTeX-only BusyTeX build (phase 2).
   - `tex/texlive/`, `tex/index/`, `tex/bundle/`, `tex/archives/`, `tex/release/`: the TeX resources and the release files (phase 3).
-  - `tex/tests/`: the Node tests and `check_release.py`. `tex/testdocs/`: the test documents. `tex/tools/`: manual tools.
+  - `tex/formats/`: the screening tool for the shared format's contents (phase 4).
+  - `tex/tests/`: the Node tests (resources and formats) and `check_release.py`. `tex/testdocs/`: the test documents. `tex/tools/`: manual tools.
   - `tex/reference/`: the reference set and the comparison tool for SVG converters (phase 5).
 - `docs/findings.md`: a list of the findings files. `docs/findings/`: measurements and conclusions, one file for each phase or test, with dates, versions and conditions.
 - `docs/index-format.md`, `docs/index.schema.json`, `docs/release-manifest.schema.json`: the formats of the release files.
