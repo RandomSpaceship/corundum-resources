@@ -44,10 +44,18 @@
         bundle = tex-bundle.bundle;
         inherit texliveInputs;
       };
+      tex-index-loads = pkgs.callPackage ./tex/index/loads.nix {
+        engine = engine.wasm;
+        js = tex-js;
+        index = tex-index;
+        archives = tex-archives;
+        inherit texliveInputs;
+      };
       tex-release = pkgs.callPackage ./tex/release {
         engine = engine.wasm;
         bundle = tex-bundle.bundle;
         index = tex-index;
+        loads = tex-index-loads;
         archives = tex-archives;
         js = tex-js;
       };
@@ -101,7 +109,7 @@
         # Phase 3: the TeX trees of the two scopes, and the file index.
         texlive-medium = texliveInputs.medium;
         texlive-full = texliveInputs.full;
-        inherit tex-index;
+        inherit tex-index tex-index-loads;
         tex-bundle-trace = tex-bundle.trace;
         tex-bundle = tex-bundle.bundle;
         inherit tex-archives tex-release;

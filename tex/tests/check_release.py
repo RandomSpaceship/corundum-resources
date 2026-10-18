@@ -3,8 +3,10 @@ consistency of its files. A flake check (tex-release) runs it.
 
 - index-medium.json and index-full-extra.json match docs/index.schema.json,
   and manifest.json matches docs/release-manifest.schema.json.
-- No package is in both index files. Each depends entry names a package of
-  the same index file or of index-medium.json.
+- No package is in both index files. Each depends and loads entry names a
+  package of the same index file or of index-medium.json. Each loads set is
+  in order and does not have its own package. A file has its own loads record
+  only in a measured package, and only if the set differs from the package's.
 - manifest.json lists every other file of the release, with the correct size
   and SHA-512.
 - Each releaseArchive entry agrees with the manifest. Each release archive
@@ -42,6 +44,11 @@ def sha512_of(path):
         for chunk in iter(lambda: data.read(1 << 20), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def file_sizes(package):
+    """{path: size} of a package. A file entry is a size, or {bytes, loads}."""
+    return {path: entry if isinstance(entry, int) else entry["bytes"] for path, entry in package["files"].items()}
 
 
 def safe_member(member):
@@ -93,6 +100,15 @@ def main():
             unknown = [dependency for dependency in package.get("depends", []) if dependency not in known]
             if unknown:
                 problem(f"index-{scope}.json: {name} depends on packages that are not in the index: {unknown}")
+            file_sets = {relative_path: entry["loads"] for relative_path, entry in package["files"].items() if isinstance(entry, dict)}
+            if file_sets and "loads" not in package:
+                problem(f"index-{scope}.json: {name} has loads records for files but not for the package")
+            for where, loads in ([("package", package["loads"])] if "loads" in package else []) + list(file_sets.items()):
+                if loads != sorted(loads) or name in loads or any(other not in known for other in loads):
+                    problem(f"index-{scope}.json: {name}: the loads of {where} are not in order, have the package itself, "
+                            f"or name packages that are not in the index")
+                if where != "package" and loads == package.get("loads"):
+                    problem(f"index-{scope}.json: {name}: {where} has the same loads as its package")
     if indexes["medium"]["texlive"] != indexes["full-extra"]["texlive"] or indexes["medium"]["texlive"] != manifest["upstream"]["texliveData"]:
         problem("the index files and the manifest disagree on the TeX Live release")
 
@@ -116,9 +132,9 @@ def main():
             if listed != {"bytes": archive["bytes"], "sha512": archive["sha512"]}:
                 problem(f"{name}: releaseArchive differs from the manifest")
                 continue
-            if archive_listing(release / archive["file"]) != package["files"]:
+            if archive_listing(release / archive["file"]) != file_sizes(package):
                 problem(f"{name}: the release archive does not hold exactly the indexed files")
-    medium_files = {path: size for package in indexes["medium"]["packages"].values() for path, size in package["files"].items()}
+    medium_files = {path: size for package in indexes["medium"]["packages"].values() for path, size in file_sizes(package).items()}
     if archive_listing(release / "archives" / "medium.tar.xz") != medium_files:
         problem("medium.tar.xz does not hold exactly the files of the medium packages")
 

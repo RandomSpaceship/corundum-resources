@@ -1,6 +1,6 @@
 # Plan: dependency closures, the scan, and the `needs` result
 
-Status: decided (maintainer, 2026-10-19). Nothing here is built yet.
+Status: decided (maintainer, 2026-10-19). Step 1 (the index records) is done. The other steps are not built yet.
 "Not decided here" lists the points for the repo split. This plan is for the generic
 repo after the repo split (see [`hosted-packages.md`](hosted-packages.md)).
 It changes the library API and the index format, which quartz uses.
@@ -185,9 +185,8 @@ Reasons:
   separate file that each downstream publishes) is a decision for the
   split.
 
-Optional: a top-level `loadsMeasurement` object with the engine version and
-the documents that the measurement used, so that a record can be
-reproduced. Not necessary for the lookup.
+No top-level `loadsMeasurement` object (maintainer, 2026-10-19). The build
+of the release records how to measure again.
 
 ## How to measure
 
@@ -416,9 +415,13 @@ Not decided yet (deferred, 2026-10-19):
 
 ## Next steps (in this order)
 
-1. **Index:** measure the hosted list (`loads`, file overrides), write the
-   records in `tex/index`, and update `docs/index-format.md`,
-   `docs/index.schema.json` and the check `tex-index`.
+1. **Index (done, 2026-10-19):** measure the hosted list (`loads`, file
+   overrides), write the records in `tex/index`, and update
+   `docs/index-format.md`, `docs/index.schema.json` and the check
+   `tex-release`. No top-level `loadsMeasurement` (maintainer, 2026-10-19).
+   The measurement uses the current hosted list, which will change
+   ([`hosted-packages.md`](hosted-packages.md)). Results:
+   [`findings/loads-measurement.md`](../findings/loads-measurement.md).
 2. **Library, the result:** `needs` with `reason`, `files` and
    `requiredBy`; no download data; `packagesRead` in `ok`; the lookup order
    for closures. Update `js/README.md`, the Node tests and the browser

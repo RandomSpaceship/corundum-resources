@@ -101,12 +101,37 @@
           "minItems": 1,
           "uniqueItems": true
         },
+        "loads": {
+          "description": "Present only if the package was measured, and then also when it is empty. All the packages that the measured documents of the package read (not only the direct ones), without the package itself. Each name is in the same index file, or in index-medium.json.",
+          "$ref": "#/$defs/packageSet"
+        },
         "files": {
-          "description": "The package's files that the engine can read, relative to the texmf-dist tree.",
-          "$ref": "#/$defs/fileSizes",
+          "description": "The package's files that the engine can read, relative to the texmf-dist tree. Each entry is the file's size, or {bytes, loads} for an entry file whose measured set differs from the package's loads.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/relativePath" },
+          "additionalProperties": {
+            "oneOf": [
+              { "type": "integer", "minimum": 0 },
+              {
+                "type": "object",
+                "required": ["bytes", "loads"],
+                "additionalProperties": false,
+                "properties": {
+                  "bytes": { "type": "integer", "minimum": 0 },
+                  "loads": { "$ref": "#/$defs/packageSet" }
+                }
+              }
+            ]
+          },
           "minProperties": 1
         }
       }
+    },
+    "packageSet": {
+      "description": "Package names, in alphabetical order.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
     }
   }
 }

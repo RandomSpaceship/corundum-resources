@@ -9,7 +9,9 @@ Writes into --out (docs/index-format.md describes each file):
   bundle.tar                    the preloaded bundle (tex/bundle)
   index/index-medium.json, index/index-full-extra.json
                                 the index (tex/index), with a releaseArchive
-                                entry for each package that the release hosts
+                                entry for each package that the release hosts,
+                                and the measured loads records (tex/index,
+                                measure_loads.cjs)
   index/generated/<scope>/<tree>/<path>
                                 the generated files of each scope
   archives/hosted/<package>.r<revision>.tar.xz, archives/medium.tar.xz
@@ -17,7 +19,7 @@ Writes into --out (docs/index-format.md describes each file):
   js/client.js, js/worker.js, js/types/*.d.ts
                                 the wrapper library (js/)
 
-  python3 make_release.py --engine ENGINE --bundle BUNDLE --index INDEX \
+  python3 make_release.py --engine ENGINE --bundle BUNDLE --index INDEX --loads LOADS \
       --archives ARCHIVES --js JS --release NAME --out OUT
 """
 
@@ -46,6 +48,7 @@ def main():
     parser.add_argument("--engine", required=True)
     parser.add_argument("--bundle", required=True)
     parser.add_argument("--index", required=True)
+    parser.add_argument("--loads", required=True, help="the output of measure_loads.cjs (loads.json)")
     parser.add_argument("--archives", required=True)
     parser.add_argument("--js", required=True, help="the output of nix build .#tex-js")
     parser.add_argument("--release", required=True, help="the release name, for example tex-2025.1")
@@ -68,18 +71,25 @@ def main():
     for declaration in sorted((js_dir / "types").glob("*.d.ts")):
         copy(declaration, out / "js" / "types" / declaration.name)
 
-    # The index files, with a releaseArchive entry for each hosted package.
+    # The index files, with a releaseArchive entry for each hosted package, and
+    # the loads records of each measured package (docs/index-format.md).
+    loads = json.loads((Path(args.loads) / "loads.json").read_text())
     texlive = None
     for scope in ("medium", "full-extra"):
         index = json.loads((index_dir / f"index-{scope}.json").read_text())
         texlive = index["texlive"]
         for name, package in index["packages"].items():
             archive = archives["hosted"].get(name)
+            record = loads.get(name)
+            files = package.pop("files")
+            if record:
+                package["loads"] = record["loads"]
+                for relative_path, file_loads in record["files"].items():
+                    files[relative_path] = {"bytes": files[relative_path], "loads": file_loads}
             if archive:
-                files = package.pop("files")
                 package["releaseArchive"] = {"file": f"archives/{archive['file']}", "bytes": archive["bytes"],
                                              "sha512": archive["sha512"]}
-                package["files"] = files
+            package["files"] = files
         (out / "index" / f"index-{scope}.json").write_text(json.dumps(index, separators=(",", ":")))
 
     engine_info = json.loads((engine / "engine.json").read_text())

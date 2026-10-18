@@ -10,13 +10,21 @@ export interface ReleaseArchive {
   sha512: string;
 }
 
+// A file's size, or for an entry file whose measured set differs from its
+// package's `loads`, its size and that set.
+export type IndexFile = number | { bytes: number; loads: string[] };
+
+export const fileBytes = (file: IndexFile): number => (typeof file === 'number' ? file : file.bytes);
+
 export interface IndexPackage {
   revision: number;
   archiveBytes: number;
   sha512: string;
   releaseArchive?: ReleaseArchive;
   depends?: string[];
-  files: Record<string, number>;
+  // Only in measured packages, and then also when it is empty.
+  loads?: string[];
+  files: Record<string, IndexFile>;
 }
 
 export interface TexIndex {
@@ -100,7 +108,7 @@ export function buildScopeTable(indexes: TexIndex[], generatedPrefix = 'index/ge
       let lastDirectory: string | null = null;
       let entries: Map<string, FileEntry | null> | null = null;
       for (const relativePath in packageEntry.files) {
-        const size = packageEntry.files[relativePath];
+        const size = fileBytes(packageEntry.files[relativePath]);
         const lastSlash = relativePath.lastIndexOf('/');
         const directory = lastSlash === -1 ? '' : relativePath.slice(0, lastSlash);
         if (directory !== lastDirectory || !entries) {

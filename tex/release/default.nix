@@ -7,6 +7,7 @@
   engine,
   bundle,
   index,
+  loads,
   archives,
   js,
   release ? "development",
@@ -16,6 +17,6 @@ runCommand "tex-release"
     nativeBuildInputs = [ python3 ];
   }
   ''
-    python3 ${./make_release.py} --engine ${engine} --bundle ${bundle} --index ${index} \
+    python3 ${./make_release.py} --engine ${engine} --bundle ${bundle} --index ${index} --loads ${loads} \
       --archives ${archives} --js ${js} --release ${release} --out $out
   ''

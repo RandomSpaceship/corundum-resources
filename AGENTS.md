@@ -31,7 +31,7 @@ The work has phases (see below). Phases 1, 2, 3 and 5 are complete. Phase 6 (the
 - Common commands:
   - `nix flake check`: all tests.
   - `nix build .#engine`: the engine (phase 2).
-  - `nix build .#tex-release`: all release files with `manifest.json` (phase 3). Also `.#tex-index`, `.#tex-bundle` and `.#tex-archives`.
+  - `nix build .#tex-release`: all release files with `manifest.json` (phase 3). Also `.#tex-index`, `.#tex-bundle`, `.#tex-archives` and `.#tex-index-loads` (the measured `loads` records).
   - `nix run .#tex-serve` and `nix run .#tex-browser-test -- --configs scopes`: the spike page on the phase 3 resources.
   - `nix run .#browser-lazyfs` and `.#browser-lazyfs-custom`: the spike page with the published engine or our engine. `.#browser-lazyfs-test` and `.#browser-lazyfs-test-custom` run its suite in headless Chromium.
   - `nix build .#tex-reference`: the reference set for quartz's PDF to SVG converter, with `compare_svg.py` (phase 5).
@@ -164,6 +164,7 @@ quartz converts the PDF to SVG in Rust, so this repo builds no converter. `tex/r
 - **Closures, the scan and the `needs` result** ([`docs/plans/dependency-closures.md`](docs/plans/dependency-closures.md), decided 2026-10-19):
   - `depends` stays as the fallback. Measure the hosted list first, and all of medium later (not now, so that development stays fast).
   - Index: `loads` in each measured package (also when empty), and `{ bytes, loads }` in `files` for an entry file that differs. Lookup: the file, then the package, then `depends`.
+  - Step 1 is done (2026-10-19): `tex/index/measure_loads.cjs` measures the hosted packages, and the release step writes the records into the index. No top-level `loadsMeasurement`. It uses the current hosted list, which will change. The library reads both forms of a file entry, but it does not use `loads` yet (step 2). quartz's Rust reader must also accept both forms. Results: [`docs/findings/loads-measurement.md`](docs/findings/loads-measurement.md).
   - The library scans the preamble (up to `\begin{document}`) before the compile.
   - One status, `needs`, replaces `needsPackages` and `needsScope`. It gives only what is needed: `packages` (each with a `reason` and its `files` or `requiredBy`), `files` that no loaded index has, and TeX's `errors`. No download data: the app reads it from the index. `ok` loses `mirrorPackages`.
   - Scopes belong to the app (a list of index files). The library has no fixed scope names, and a helper (`findScope()`) finds the smallest scope that has the files.
@@ -216,7 +217,7 @@ Phase 1 and the review of `obsidian-swiftlatex-render` raised these points for q
   - `spikes/browser-lazyfs/`: phase 1. Its `README.md` explains the architecture, and `default.nix` lists its Nix outputs. `web/engine.js` is the spike's engine wrapper, shared by its worker and its Node tests (`tex/` uses the library in `js/`). Also `web/worker.js`, `web/main.js` (measurement suite), `tools/` (index builder, server, headless runner), `tests/` (Node tests) and `results/` (raw JSON behind the findings).
 - `tex/`: the release contents. `tex/README.md` explains each part.
   - `tex/engine/`: the pdfTeX-only BusyTeX build (phase 2).
-  - `tex/texlive/`, `tex/index/`, `tex/bundle/`, `tex/archives/`, `tex/release/`: the TeX resources and the release files (phase 3).
+  - `tex/texlive/`, `tex/index/`, `tex/bundle/`, `tex/archives/`, `tex/release/`: the TeX resources and the release files (phase 3). `tex/index/measure_loads.cjs` measures the `loads` records.
   - `tex/formats/`: the screening tool for the shared format's contents (phase 4).
   - `tex/tests/`: the Node tests (resources and formats) and `check_release.py`. `tex/testdocs/`: the test documents. `tex/tools/`: manual tools (`check_mirror_download.py`, and `closure_sizes.py` for the hosted list).
   - `tex/reference/`: the reference set and the comparison tool for SVG converters (phase 5).

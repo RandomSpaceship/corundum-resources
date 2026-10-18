@@ -271,7 +271,9 @@
     const files = [];
     for (const index of indexes) {
       for (const packageEntry of Object.values(index.packages)) {
-        for (const [relativePath, size] of Object.entries(packageEntry.files)) {
+        for (const [relativePath, file] of Object.entries(packageEntry.files)) {
+          // A size, or { bytes, loads } for an entry file with its own record.
+          const size = typeof file === 'number' ? file : file.bytes;
           files.push([`${trees['texmf-dist']}/${relativePath}`, size, false]);
         }
       }

@@ -65,7 +65,8 @@ def main():
         if hashlib.sha512(data).hexdigest() != sha512:
             problems.append("SHA-512 does not match the index")
 
-        indexed = package["files"]
+        # A file entry is a size, or {bytes, loads} for a measured entry file.
+        indexed = {path: entry if isinstance(entry, int) else entry["bytes"] for path, entry in package["files"].items()}
         unpacked = {}
         extra = []
         if not problems:

@@ -1,8 +1,9 @@
 # TeX resources: release, index and archive formats
 
 Status: agreed with the maintainer on 2026-10-17 (named keys, two index files,
-SHA-512 everywhere, the bundle as a tar). quartz reads these files, so changes
-need agreement. `tex/release` writes them. JSON Schemas:
+SHA-512 everywhere, the bundle as a tar). The `loads` records were added on
+2026-10-19 ([`plans/dependency-closures.md`](plans/dependency-closures.md)).
+quartz reads these files, so changes need agreement. `tex/release` writes them. JSON Schemas:
 [`index.schema.json`](index.schema.json) and
 [`release-manifest.schema.json`](release-manifest.schema.json). The flake
 check `tex-release` checks each build against them.
@@ -63,7 +64,12 @@ All hashes are SHA-512, as 128 lowercase hex digits.
       "sha512": "872356a5…",
       "releaseArchive": { "file": "archives/hosted/pgf.r78116.tar.xz", "bytes": 714116, "sha512": "…" },
       "depends": ["atveryend", "fp", "graphics", "pdftexcmds", "xcolor"],
-      "files": { "tex/latex/pgf/basiclayer/pgf.sty": 1090, "…": 0 }
+      "loads": ["amsfonts", "epstopdf-pkg", "graphics", "graphics-cfg", "graphics-def", "kpathsea", "l3backend", "latex", "latexconfig", "xcolor"],
+      "files": {
+        "tex/latex/pgf/basiclayer/pgf.sty": 1090,
+        "tex/latex/pgf/utilities/pgfkeys.sty": { "bytes": 274, "loads": ["amsfonts", "kpathsea", "l3backend", "latex"] },
+        "…": 0
+      }
     }
   },
   "generated": {
@@ -86,13 +92,51 @@ not in `index-medium.json`.
 | `packages.<name>.sha512` | The SHA-512 of TeX Live's archive, from `texlive.tlpdb`. |
 | `packages.<name>.releaseArchive` | Only if the release hosts the package: the archive's path in the release, its size and its SHA-512. This archive is not byte-identical to TeX Live's archive. |
 | `packages.<name>.depends` | Optional. The packages that this package needs: TeX Live's `depend` entries, without collections and without packages that the index does not have. Only the direct dependencies, so the reader computes the closure. Each name is in the same index file or in `index-medium.json`. |
-| `packages.<name>.files` | The package's files that pdfTeX can read, by path relative to `texmf-dist`, with their sizes. |
+| `packages.<name>.loads` | Optional. Present only if the package was measured, and then also when it is empty. All the packages that the measured documents of the package read (not only the direct ones), without the package itself, in alphabetical order. See "Measured loads". |
+| `packages.<name>.files` | The package's files that pdfTeX can read, by path relative to `texmf-dist`. Each entry is the file's size, or `{ "bytes", "loads" }` for an entry file whose measured set is not the same as the package's `loads`. |
 | `generated` | The generated files of this file's scope, by tree and path, with their sizes. Each file is at `index/generated/<scope>/<tree>/<path>` in the release. |
 
 The index has only the files that pdfTeX can read: the `tex`, `fonts` and
 `web2c` folders, without the folders of other engines (`excludePaths` in
 `package-sets.json`). The ConTeXt, LuaTeX and XeTeX collections are not in
 either scope.
+
+A reader must accept both forms of a file entry: a size, or an object with
+`bytes` and `loads`. This applies to quartz's Rust reader too.
+
+### Measured loads
+
+`tex/index/measure_loads.cjs` measures the hosted packages (the list of
+`archives.json`), and the release step writes the records into the index.
+For each entry file of a package, the measurement compiles a small document
+in the full scope, and records the packages that the run opened:
+
+| Entry file | Document |
+|---|---|
+| `<name>.sty` | `\documentclass{article}\usepackage{<name>}` |
+| `<name>.cls` | `\documentclass{<name>}`, with an empty body |
+| `tikzlibrary<name>.code.tex` | `\usepackage{tikz}\usetikzlibrary{<name>}` (`pgfplots` instead of `tikz` for the libraries of pgfplots) |
+| `pgfplotslibrary<name>.code.tex` | `\usepackage{pgfplots}\usepgfplotslibrary{<name>}` |
+
+- A run counts only if it has no error and reads the entry file itself.
+  Obsolete files, LuaTeX-only libraries and files of the same name in another
+  package do not count.
+- The most frequent set of a package is its `loads`. On a tie, the set of its
+  main file (`<name>.sty`, then `<name>.cls`) is used. Each entry file with a
+  different set gets its own record in `files`.
+- A package with no entry files (for example `cm`) gets an empty `loads`.
+- A package whose entry files all fail does not get `loads`. It stays "not
+  measured" (for example `atveryend`: LaTeX loads its own file for
+  `\usepackage{atveryend}`).
+- A record is a lower bound. Package options and later commands can load more
+  files. The compile and its log find the rest.
+- Lookup for a missing file (the library, from step 2 of the plan): the
+  file's record, else its package's `loads`, else the `depends` closure.
+
+The hosted list is the current one, and it will change (see
+[`plans/hosted-packages.md`](plans/hosted-packages.md)). The measurement
+follows it without changes. Results:
+[`findings/loads-measurement.md`](findings/loads-measurement.md).
 
 Sizes (2026-10-17):
 
@@ -212,7 +256,7 @@ untrusted, also after the hash check:
 3. Reject an entry whose path starts with `/`, or has a `..` part, or has a
    `\` or a drive letter.
 4. Write only the entries that the package's `files` lists, and check each
-   size against the index. Ignore all other entries (for example `tlpkg/`).
+   size against the index (the entry, or its `bytes`). Ignore all other entries (for example `tlpkg/`).
 5. Write each file into the cache's `texmf-dist/` folder, at the path from
    `files`, never at a path from the archive.
 
