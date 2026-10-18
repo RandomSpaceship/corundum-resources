@@ -123,7 +123,7 @@ What phase 1 settled:
 `tex/` builds the TeX resources from the frozen TeX Live 2025 (see "Where the TeX files come from"). `tex/README.md` explains the parts. Results: [`docs/findings/phase-3-tex-resources.md`](docs/findings/phase-3-tex-resources.md). Formats: [`docs/index-format.md`](docs/index-format.md) (agreed with the maintainer), with JSON Schemas in `docs/`.
 - Scopes: medium has 27,298 files (`index-medium.json`, 1.8 MB). Full has 161,329 files (with `index-full-extra.json`, 7.9 MB).
 - Bundle: `bundle.tar`, 235 files from 32 packages and `pdflatex.fmt`, 10.35 MB (4.9 MB gzipped). The trace also compiles each document with each shared format.
-- Archives: 35 common packages (5.9 MB), and `medium.tar.xz` (177 MB). They are repacks from the Nix binary cache. Their SHA-512 values are in the index and the release manifest.
+- Archives: 35 hosted packages (5.9 MB), and `medium.tar.xz` (177 MB). They are repacks from the Nix binary cache. Their SHA-512 values are in the index and the release manifest.
 - Lazy directory nodes (`lazyDirectories` in the spike's `web/engine.js`): the first PDF comes 0.40 s (medium) and 0.77 s (full) after worker start in Chromium. Without them, it comes 0.70 s and 3.1 s after the start. On the Pixel 9: 1.1 s and 2.0 s.
 - The scope switch works in the tests. It finds missing files, fonts and TikZ libraries.
 - A real download from a TeX Live mirror passed (`tex/tools/check_mirror_download.py`).
@@ -147,7 +147,7 @@ quartz converts the PDF to SVG in Rust, so this repo builds no converter. `tex/r
    - quartz passes in the scheme's base URL, because it differs by platform: `http://<scheme>.localhost/` on Windows and Android, `<scheme>://localhost/` on macOS, iOS and Linux.
    - **Downloads happen outside the compile (decided 2026-10-18).** The engine sees only the installed packages. A compile that needs more returns `needsPackages` (with the `depends` closure) or `needsScope`. quartz shows a warning and progress, downloads, and compiles again. The engine never waits for the network.
    - The client starts the worker early (`start()`), keeps it alive, stops it after a timeout (default 60 s) or an abort, and loads the formats again into a new worker. It reports the progress of a start (`onProgress`).
-   - It owns the lazy file nodes, the lazy directories, the log parsing (errors, missing files), the long-tail report and the cleanup after each run.
+   - It owns the lazy file nodes, the lazy directories, the log parsing (errors, missing files), the mirror-package report and the cleanup after each run.
    - It builds the directory table directly from the index's package objects (phase 3 found that the named-key index is slower to turn into a file list).
    - It is part of each release, and `manifest.json` pins it with the engine and the bundle.
    - The spike keeps its own `web/engine.js` for its measurements. `tex/` uses the library.
@@ -173,19 +173,19 @@ Phase 1 and the review of `obsidian-swiftlatex-render` raised these points for q
   - With the bundle, the test documents make 3 lazy requests (generated files only). So **the number of lazy requests matters on Android**, but the bundle keeps it low. The maintainer accepts slower compiles there. Measure the real engine over the scheme on the phone before any change to the lazy loading.
 - **Package downloads and cache (`docs/index-format.md`).**
   - quartz's Rust side serves each file that the engine requests.
-  - The engine sees only the installed packages. When a compile needs a package that is not installed, the wrapper library returns `needsPackages`. quartz then downloads the whole package archive: from the release for a package with a `releaseArchive`, or else from a TeX Live historic mirror. It shows a warning for the long tail, and the progress.
+  - The engine sees only the installed packages. When a compile needs a package that is not installed, the wrapper library returns `needsPackages`. quartz then downloads the whole package archive: from the release for a package with a `releaseArchive`, or else from a TeX Live historic mirror. It shows a warning for mirror packages, and the progress.
   - It verifies the archive's SHA-512, and unpacks it into a package cache in local app data, never in the vault. Follow the safety rules for unpacking in `docs/index-format.md`. Then it compiles again.
   - The engine never waits for the network (decided 2026-10-18).
   - Cache size and cleanup: not decided (quartz's integration).
 - **SVG cache cleanup (not decided).** Remove a cached SVG when no note uses it any more, as the plugin does with its PDFs.
 - **Where the TeX files come from (decided 2026-10-17).** The pinned TeX files come from one TeX Live year. The engine can be newer: pdfTeX is backward compatible, and the 2026.1 engine gives pixel-identical pages on the 2025 tree. A format must come from the exact engine build that loads it.
   1. **Bundle:** preloaded, shipped with quartz.
-  2. **Pinned packages, on GitHub releases:** the common packages, one archive (`.tar.xz`) for each, and all of `medium` as one archive for offline use. The common packages are a listed few (`pgfplots`, `circuitikz`, `tikz-cd`, `siunitx`), their dependencies, and the packages of the bundle. The archives are repacks from the Nix binary cache, so their own SHA-512 values verify them.
-  3. **Long tail:** the rest of TeX Live (no docs, no source, no ConTeXt, LuaTeX or XeTeX collections). quartz downloads one package archive at a time from the TeX Live mirrors, and verifies and unpacks it. The engine still reads single files over the custom scheme. Large archives are acceptable: typical diagrams use none, and `cm-super` (65 MB) comes only with `\usepackage[T1]{fontenc}`.
+  2. **Hosted packages, on GitHub releases:** one archive (`.tar.xz`) for each, and all of `medium` as one archive for offline use. The hosted packages are the "hosted" list of `tex/texlive/package-sets.json` (`pgfplots`, `circuitikz`, `tikz-cd`, `siunitx`), their dependencies, and the packages of the bundle. The archives are repacks from the Nix binary cache, so their own SHA-512 values verify them.
+  3. **Mirror packages:** the rest of TeX Live (no docs, no source, no ConTeXt, LuaTeX or XeTeX collections). quartz downloads one package archive at a time from the TeX Live mirrors, and verifies and unpacks it. The engine still reads single files over the custom scheme. Large archives are acceptable: typical diagrams use none, and `cm-super` (65 MB) comes only with `\usepackage[T1]{fontenc}`.
 
   The engine starts in the medium scope. When a compile fails because a file is only in the full scope, quartz changes that device to the full scope and compiles again, once. Keep traffic to the volunteer-run TeX mirrors small: GitHub carries the common traffic.
   - **Now:** everything is pinned to the frozen TeX Live 2025 (`tlnet-final`). The pinned nixpkgs tree is exactly that release ([`docs/findings/texlive-source.md`](docs/findings/texlive-source.md)).
-  - **Target (not scheduled, with quartz's Rust side):** the pinned packages become a dated snapshot of the current year. A new snapshot comes every few months and after each yearly release. The long tail comes from current TeX Live on the CTAN mirror network. quartz verifies it against the current `texlive.tlpdb`, with checksums over HTTPS from `tug.org` or with TeX Live's GPG signature. quartz shows a warning for a diagram that uses the long tail, because the result can differ between devices and over time. quartz never replaces a pinned file with a newer one.
+  - **Target (not scheduled, with quartz's Rust side):** the hosted packages become a dated snapshot of the current year. A new snapshot comes every few months and after each yearly release. Mirror packages come from current TeX Live on the CTAN mirror network. quartz verifies them against the current `texlive.tlpdb`, with checksums over HTTPS from `tug.org` or with TeX Live's GPG signature. quartz shows a warning for a diagram that uses a mirror package, because the result can differ between devices and over time. quartz never replaces a pinned file with a newer one.
 
 ## Repo layout
 

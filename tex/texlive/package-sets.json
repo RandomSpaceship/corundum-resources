@@ -16,7 +16,7 @@
   "full": {
     "scheme": "scheme-full"
   },
-  "common": [
+  "hosted": [
     "pgfplots",
     "circuitikz",
     "tikz-cd",

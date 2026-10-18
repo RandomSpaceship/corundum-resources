@@ -27,7 +27,7 @@ import sys
 from pathlib import Path
 
 # Documents that draw nothing, so they have no use as a reference.
-LEFT_OUT = {"tikz-library-long-tail"}
+LEFT_OUT = {"tikz-library-mirror"}
 PNG_DPI = 600
 COMPARE_REDUCTION = 4  # 600 dpi to 150 dpi
 CONVERTERS = {

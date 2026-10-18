@@ -62,11 +62,11 @@ async function run() {
 
   const minimal = await engine.compile(MINIMAL);
   check('compile: a bundle document gives a PDF', minimal.status === 'ok' && isPdf(minimal.pdf), brief(minimal));
-  check('compile: no long-tail packages', minimal.longTailPackages && minimal.longTailPackages.length === 0, minimal.longTailPackages);
+  check('compile: no mirror packages', minimal.mirrorPackages && minimal.mirrorPackages.length === 0, minimal.mirrorPackages);
 
   const needs = await engine.compile(TIKZ_CD);
   check('needsPackages: tikz-cd is not installed', needs.status === 'needsPackages' && needs.packages.some(({ name }) => name === 'tikz-cd'), brief(needs));
-  check('needsPackages: tikz-cd comes from the release', needs.packages && needs.packages.find(({ name }) => name === 'tikz-cd')?.releaseArchive?.file?.startsWith('archives/common/'), needs.packages);
+  check('needsPackages: tikz-cd comes from the release', needs.packages && needs.packages.find(({ name }) => name === 'tikz-cd')?.releaseArchive?.file?.startsWith('archives/hosted/'), needs.packages);
   const { result: tikzCd } = await compileInRounds(engine, TIKZ_CD);
   check('needsPackages: after the install, it compiles', tikzCd.status === 'ok' && isPdf(tikzCd.pdf), brief(tikzCd));
 
@@ -96,7 +96,7 @@ async function run() {
   check('setScope: the worker starts again in the full scope, with progress', switched && switched.scope === 'full' && progress.some(({ stage }) => stage === 'index'), switched);
   const { result: chess, rounds } = await compileInRounds(engine, chessboard);
   check('full scope: chessboard compiles after its installs', chess.status === 'ok' && isPdf(chess.pdf), { rounds, result: brief(chess) });
-  check('full scope: the long-tail report names chessboard', chess.longTailPackages && chess.longTailPackages.includes('chessboard'), chess.longTailPackages);
+  check('full scope: the mirror-package report names chessboard', chess.mirrorPackages && chess.mirrorPackages.includes('chessboard'), chess.mirrorPackages);
 
   const timings = { start: started.timings, minimalRunMs: minimal.runMs, formatRunMs: format.runMs };
   engine.stop();

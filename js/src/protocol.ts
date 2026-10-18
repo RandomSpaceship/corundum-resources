@@ -40,7 +40,7 @@ export interface RunInfo {
 export type WorkerCompileResult = Outcome & RunInfo & {
   pdf: Uint8Array | null;
   // Packages that the compile read and that the release does not host.
-  longTailPackages: string[];
+  mirrorPackages: string[];
 };
 
 export type WorkerFormatResult = Outcome & RunInfo & { fmt: Uint8Array | null };

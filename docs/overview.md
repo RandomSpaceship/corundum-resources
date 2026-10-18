@@ -29,7 +29,7 @@ the decisions and their reasons.
 | TeX files | The frozen TeX Live 2025, from nixpkgs. |
 | Index | Each TeX Live package with its files, sizes, SHA-512 and dependencies. `index-medium.json` is the default scope. `index-full-extra.json` adds the rest of TeX Live that pdfTeX can use. |
 | Bundle | `bundle.tar`: the files that typical diagrams read (235 files), and `pdflatex.fmt`. quartz ships it. |
-| Package archives | The common packages (for example `pgfplots`, `circuitikz`), one archive each, and all of `medium` as one archive for offline use. They are on GitHub releases. The long tail comes from the TeX Live mirrors. |
+| Package archives | The hosted packages (for example `pgfplots`, `circuitikz`), one archive each, and all of `medium` as one archive for offline use. They are on GitHub releases. Mirror packages (all other packages) come from the TeX Live mirrors. |
 | Wrapper library | `js/`, in TypeScript. `client.js` is the API for quartz's main thread. `worker.js` holds the engine in a Web Worker. |
 | Release | All of the above, with `manifest.json`: the size and SHA-512 of each file, and the upstream versions. |
 | Tests | Node tests of the engine, the installs and the formats, a screening of the shared format's contents, a check of the release files, a browser test of the client in Chromium, and a reference set for SVG converters. `nix flake check` runs all of them, also on GitHub Actions. |
@@ -59,8 +59,8 @@ the decisions and their reasons.
 
    | Status | Meaning | What quartz does |
    |---|---|---|
-   | `ok` | A PDF, and the long-tail packages that the compile used. | Convert to SVG, and cache it. |
-   | `needsPackages` | Packages that are not installed, with their dependencies, sizes and sources. | Show a warning (for the long tail) and the progress. Download, verify the SHA-512, unpack, call `packagesInstalled()`, and compile again. |
+   | `ok` | A PDF, and the mirror packages that the compile used. | Convert to SVG, and cache it. |
+   | `needsPackages` | Packages that are not installed, with their dependencies, sizes and sources. | Show a warning (for mirror packages) and the progress. Download, verify the SHA-512, unpack, call `packagesInstalled()`, and compile again. |
    | `needsScope` | A file that only the full scope has. | Show a warning, call `setScope('full')` (with progress), and compile again. |
    | `error` | TeX's messages, with line numbers. | Show them in the editor. |
    | `timeout`, `crashed` | The compile did not finish. The client stopped the worker. | Show the error. The next compile starts a new worker, with the same packages and formats. |

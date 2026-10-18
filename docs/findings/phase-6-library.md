@@ -27,6 +27,8 @@ release site served from a local Python server with keep-alive and
 `TCP_NODELAY`, no HTTP cache, medium scope. The library: median of 5 runs
 (`js/tests/results/20261018-chromium-library-*.json`). The spike: median of 3
 workers, `medium+lazydirs` (`spikes/browser-lazyfs/results/20261018-021034-chromium.json`).
+The raw results are from before the rename of 2026-10-19, so they use the old
+field name `longTailPackages` (now `mirrorPackages`).
 
 | Step | Library | Spike |
 |---|---|---|

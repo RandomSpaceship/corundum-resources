@@ -37,7 +37,7 @@ Nothing is released yet.
 | Index | The list of all TeX files that the engine can ask for, with their sizes. |
 | Lazy loading | The engine downloads a file only when it first reads it. A typical diagram reads 100–170 files. |
 | Bundle | A set of TeX files that quartz ships with the app and loads before the first compile. All other files load lazily. |
-| Scope | The set of TeX files that the engine can see. *medium* (the default) has the common packages; *full* has all of TeX Live that pdfTeX can use. The engine changes to full when a document needs a file outside medium. |
+| Scope | The set of TeX files that the engine can see. *medium* (the default) has the frequently used parts of TeX Live; *full* has all of TeX Live that pdfTeX can use. The engine changes to full when a document needs a file outside medium. |
 | Package archive | One TeX Live package as a compressed file (`.tar.xz`). When a compile needs a package that is not installed, quartz downloads its archive, and compiles again. |
 | Format (`.fmt`) | A saved state of TeX after it read LaTeX, and optionally TikZ and other packages. A compile that starts from a format does not read those files again, so it is faster. A format only works with the engine build that made it. |
 | Shared format | A format with LaTeX, TikZ, common libraries and math packages. quartz builds it on the device. |

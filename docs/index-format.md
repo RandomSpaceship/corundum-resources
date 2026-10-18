@@ -21,7 +21,7 @@ database revision 78234).
 | `index/index-medium.json` | The index of the medium scope. The engine loads it by default. |
 | `index/index-full-extra.json` | The packages that the full scope adds. quartz loads it only after a switch to the full scope. |
 | `index/generated/<scope>/<tree>/<path>` | The generated files of each index file (`ls-R`, `pdftex.map`, `language.dat`). |
-| `archives/common/<package>.r<revision>.tar.xz` | Archives of the common packages. |
+| `archives/hosted/<package>.r<revision>.tar.xz` | Archives of the hosted packages. |
 | `archives/medium.tar.xz` | All files of the medium packages, for offline use. |
 | `js/client.js`, `js/worker.js`, `js/types/` | The wrapper library: the API for quartz, the engine's worker, and the TypeScript declarations. See [`js/README.md`](../js/README.md). |
 
@@ -40,7 +40,8 @@ the release map to asset names.
 | Scope | The set of files that the engine can see. `medium` (the default): the packages of `index-medium.json`. `full`: the packages of both index files. |
 | Tree | A folder of TeX files in the engine's file system: `texmf-dist` (the packages) or `texmf-var` (generated files). |
 | Generated file | A file that is in no package and that differs between the scopes: `ls-R` (kpathsea's file list), `pdftex.map` and `language.dat`. |
-| Common package | A package that the release hosts as its own archive: the packages in `tex/texlive/package-sets.json` ("common") with their dependencies, and every package that has a file in the bundle. |
+| Hosted package | A package that the release hosts as its own archive: the packages in the "hosted" list of `tex/texlive/package-sets.json` with their dependencies, and every package that has a file in the bundle. |
+| Mirror package | A package that the release does not host. quartz downloads TeX Live's archive of it from a TeX Live mirror. |
 
 All hashes are SHA-512, as 128 lowercase hex digits.
 
@@ -60,7 +61,7 @@ All hashes are SHA-512, as 128 lowercase hex digits.
       "revision": 78116,
       "archiveBytes": 718196,
       "sha512": "872356a5…",
-      "releaseArchive": { "file": "archives/common/pgf.r78116.tar.xz", "bytes": 714116, "sha512": "…" },
+      "releaseArchive": { "file": "archives/hosted/pgf.r78116.tar.xz", "bytes": 714116, "sha512": "…" },
       "depends": ["atveryend", "fp", "graphics", "pdftexcmds", "xcolor"],
       "files": { "tex/latex/pgf/basiclayer/pgf.sty": 1090, "…": 0 }
     }
@@ -184,7 +185,7 @@ file in the index, and the compile result tells quartz what to do:
 For `needsPackages`, quartz:
 
 1. Shows the packages, their sizes and their source. A package without a
-   `releaseArchive` comes from the TeX Live mirrors (the long tail). Show a
+   `releaseArchive` comes from the TeX Live mirrors (a mirror package). Show a
    warning for it, because the result can differ between devices and over
    time.
 2. Downloads each archive asynchronously, with progress, and lets the user
@@ -245,10 +246,10 @@ network.
 - Whether quartz ships `index-full-extra.json` or downloads it when it is
   first necessary. The library loads it when a file is in no package of the
   medium scope.
-- The mirror list for the long tail, and the User-Agent text.
+- The mirror list for mirror packages, and the User-Agent text.
 - How the release paths map to GitHub release asset names (phase 7).
-- The target design (not scheduled) changes the long tail to current TeX Live, with
+- The target design (not scheduled) changes mirror packages to current TeX Live, with
   a dated snapshot for the pinned packages. The index format can stay the
-  same. The long tail then needs the current `texlive.tlpdb` for the SHA-512
+  same. Mirror packages then need the current `texlive.tlpdb` for the SHA-512
   values and revisions, and the engine needs file nodes that work without a
   known size.

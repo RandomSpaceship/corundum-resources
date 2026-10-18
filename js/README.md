@@ -33,7 +33,7 @@ for (;;) {
   const result = await tex.compile(source, { format: 'pdflatex' });
   if (result.status === 'ok') { await convertAndCache(result.pdf); break; }
   if (result.status === 'needsPackages') {
-    // Warn for packages without releaseArchive (the long tail). Show progress.
+    // Warn for packages without releaseArchive (mirror packages). Show progress.
     await downloadVerifyUnpack(result.packages);
     await tex.packagesInstalled(result.packages.map((packageNeed) => packageNeed.name));
     continue;
@@ -90,7 +90,7 @@ Only `stop()` acts at once, also during a compile.
 
 | Status | Fields |
 |---|---|
-| `ok` | `pdf` (or `fmt` for `buildFormat()`). `compile()` also gives `longTailPackages`. |
+| `ok` | `pdf` (or `fmt` for `buildFormat()`). `compile()` also gives `mirrorPackages`: the packages that it read and that the release does not host. |
 | `needsPackages` | `packages`: `{ name, revision, bytes, sha512, releaseArchive }` for each package, with its dependencies. `releaseArchive` is `null` for a package from the TeX Live mirrors. Also `missingFiles`. |
 | `needsScope` | `scope: 'full'`, `missingFiles` |
 | `error` | `errors`: `{ message, line, context }`. `line` is the line of the document, or `null`. |

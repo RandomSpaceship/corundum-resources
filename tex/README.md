@@ -12,7 +12,7 @@ for quartz. [`docs/findings.md`](../docs/findings.md) has the measurements
 | [`texlive/`](texlive/) | `texlive-medium`, `texlive-full` | The two scopes, as TeX trees from nixpkgs' frozen TeX Live 2025. [`package-sets.json`](texlive/package-sets.json) defines them. |
 | [`index/`](index/) | `tex-index` | `index-medium.json` and `index-full-extra.json`: each package with its revision, SHA-512 and files. Also the generated files of each scope (`ls-R`, `pdftex.map`, `language.dat`). |
 | [`bundle/`](bundle/) | `tex-bundle`, `tex-bundle-trace` | The preloaded bundle (`bundle.tar`): the files that the documents of [`bundle-documents.json`](bundle/bundle-documents.json) read, plus `pdflatex.fmt`. |
-| [`archives/`](archives/) | `tex-archives` | The package archives of a release: the common packages, and `medium.tar.xz` for offline use. |
+| [`archives/`](archives/) | `tex-archives` | The package archives of a release: the hosted packages, and `medium.tar.xz` for offline use. |
 | [`release/`](release/) | `tex-release` | All files of a release, with `manifest.json`. It adds the `releaseArchive` entries to the index files. |
 | [`tests/`](tests/) | `tex-site`, checks `tex-resources` and `tex-release` | The site that the tests and the browser page use, the Node tests (resources, installs, formats), and `check_release.py` (schemas, hashes, archive contents). |
 | [`formats/`](formats/) | app `tex-screen-libraries`, check `tex-format-contents` | `screen_libraries.py`: finds TikZ libraries and packages that change documents that do not load them, with native pdfLaTeX. The check screens the contents of [`testdocs/format-contents.json`](testdocs/format-contents.json). |
@@ -29,14 +29,14 @@ nixpkgs TeX Live 2025 ── texlive/ ── medium tree ──┐
                                                            ├── bundle/ ── bundle.tar
 engine/ ── busytex.js, busytex.wasm ───────────────────────┘    (engine runs the documents in Node)
                                                                  │
-index/ + bundle/ + full tree ── archives/ ── common/*.tar.xz, medium.tar.xz
+index/ + bundle/ + full tree ── archives/ ── hosted/*.tar.xz, medium.tar.xz
                                                                  │
 engine/ + bundle/ + index/ + archives/ ── release/ ── all release files + manifest.json
 ```
 
 ## Common tasks
 
-- **Change the scopes or the common packages:** edit
+- **Change the scopes or the hosted packages:** edit
   `texlive/package-sets.json`. `nix flake check` then rebuilds and tests
   everything.
 - **Add a document to the bundle:** put it in

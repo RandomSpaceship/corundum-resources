@@ -1,5 +1,5 @@
 """Download TeX Live packages from a historic mirror and check them against
-the index, as quartz's Rust side will do for the long tail.
+the index, as quartz's Rust side will do for mirror packages.
 
 For each package: download archive/<name>.r<revision>.tar.xz from the
 frozen release, check its SHA-512 against the index, unpack its files to

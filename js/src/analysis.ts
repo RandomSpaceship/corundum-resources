@@ -12,7 +12,7 @@ export interface PackageNeed {
   bytes: number;
   sha512: string;
   // Present if the release hosts the package. Without it, the package comes
-  // from the TeX Live mirrors (the long tail): show a warning.
+  // from the TeX Live mirrors (a mirror package): show a warning.
   releaseArchive: ReleaseArchive | null;
 }
 
@@ -34,7 +34,7 @@ export function packageNeed(name: string, packageEntry: IndexPackage): PackageNe
 }
 
 // The packages that a compile read and that the release does not host.
-export function longTailPackages(packagesRead: string[], scope: ScopeTable): string[] {
+export function mirrorPackages(packagesRead: string[], scope: ScopeTable): string[] {
   return packagesRead.filter((name) => !scope.packages.get(name)?.releaseArchive);
 }
 

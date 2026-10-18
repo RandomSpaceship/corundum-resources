@@ -1,5 +1,5 @@
 # Phase 3: the TeX package archives that a release publishes on GitHub
-# (make_archives.py): the common packages (the listed ones, their
+# (make_archives.py): the hosted packages (the listed ones, their
 # dependencies, and the packages of the bundle), and the whole medium layer
 # as one archive for offline use.
 {

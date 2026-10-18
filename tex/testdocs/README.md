@@ -9,7 +9,7 @@
 | `fm-plots.tex` | The maintainer's diagram: pgfplots. Two blank lines were removed from the axis options (see the comment in the file). |
 | `probe-tikz.tex` | Probe page: ordinary TikZ that loads no TikZ libraries. |
 | `probe-math.tex` | Probe page: math that needs no extra package. |
-| `chessboard.tex` | Phase 3: a document whose package and fonts are outside the medium scope (the long tail). |
+| `chessboard.tex` | Phase 3: a document whose package and fonts are outside the medium scope (mirror packages). |
 | `copied-text.tex` | Phase 5: text to copy from the PDF, with ligatures, quotes, Greek letters and large math symbols. |
 | `format-contents.json` | The contents of the shared TikZ format: packages and TikZ libraries. quartz owns this list; this file is a copy for the tests here. |
 

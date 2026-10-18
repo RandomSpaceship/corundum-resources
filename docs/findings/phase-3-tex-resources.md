@@ -47,9 +47,12 @@ read. The bundle has those files and `pdflatex.fmt`:
 
 ## Release archives
 
+Terms (renamed 2026-10-19): "hosted packages" were "common packages", and
+"mirror packages" were "the long tail".
+
 `tex/archives` packs the archives that a release publishes:
 
-- 35 common packages: 5.9 MB. These are the listed packages (`pgfplots`,
+- 35 hosted packages: 5.9 MB. These are the listed packages (`pgfplots`,
   `circuitikz`, `tikz-cd`, `siunitx`) with their dependencies, and every
   package that has a file in the bundle. `amsfonts` is the largest (3.6 MB).
 - `medium.tar.xz`: 177 MB, all 27,298 files of the medium layer.
@@ -57,13 +60,13 @@ read. The bundle has those files and `pdflatex.fmt`:
 The archives are repacks of the unpacked packages from the Nix binary cache.
 The Nix binary cache does not have TeX Live's own archives. To publish them, a
 build with an empty Nix store must download them from the volunteer mirrors:
-about 212 MB for the medium layer, which includes all common packages (1.3 GB
+about 212 MB for the medium layer, which includes all hosted packages (1.3 GB
 for all packages). We use the repacks to avoid this. A repack is not
 byte-identical to TeX Live's archive. Their own SHA-512 values (in the index
 and the release manifest) verify our archives. The SHA-512 values from
 `texlive.tlpdb` verify downloads from the mirrors.
 
-The bundle's packages are common for this reason: the device downloads a whole
+The release hosts the bundle's packages for this reason: the device downloads a whole
 package on its first miss, also when the bundle has most of its files. In the
 first test, `chessboard` needed `ifthen.sty` (package `latex`, 260 KB) and
 `cmss10.pfb` (package `amsfonts`, 3.6 MB). Both packages are partly in the
@@ -75,7 +78,7 @@ output for the index, the bundle trace, the bundle and the archives.
 ## Package-based lazy loading (Node tests)
 
 `tex/tests/package-source.cjs` acts as quartz's Rust side. On the first read
-of a file, it installs the file's package: from the common archive (unpacked
+of a file, it installs the file's package: from the hosted archive (unpacked
 with `tar`), or from the tree as a stand-in for a mirror download. The tests
 (`nix flake check`, `tex-resources`) show:
 
@@ -164,7 +167,7 @@ Tauri), against the server on the development machine
 ## Download from a TeX Live mirror (2026-10-17)
 
 `tex/tools/check_mirror_download.py` downloads packages from the frozen
-release on a historic mirror, as quartz will do for the long tail. It checks
+release on a historic mirror, as quartz will do for mirror packages. It checks
 the SHA-512 against the index, unpacks the archive, and compares the files
 with the index and with our tree. The test used `chessboard`, `chessfss` and
 `skaknew` from `ftp.math.utah.edu` (194 KB in total):

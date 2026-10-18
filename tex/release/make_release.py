@@ -12,7 +12,7 @@ Writes into --out (docs/index-format.md describes each file):
                                 entry for each package that the release hosts
   index/generated/<scope>/<tree>/<path>
                                 the generated files of each scope
-  archives/common/<package>.r<revision>.tar.xz, archives/medium.tar.xz
+  archives/hosted/<package>.r<revision>.tar.xz, archives/medium.tar.xz
                                 the package archives (tex/archives)
   js/client.js, js/worker.js, js/types/*.d.ts
                                 the wrapper library (js/)
@@ -59,7 +59,7 @@ def main():
     copy(bundle / "bundle.tar", out / "bundle.tar")
     shutil.copytree(index_dir / "generated", out / "index" / "generated")
     archives = json.loads((archives_dir / "archives.json").read_text())
-    shutil.copytree(archives_dir / "common", out / "archives" / "common")
+    shutil.copytree(archives_dir / "hosted", out / "archives" / "hosted")
     copy(archives_dir / "medium.tar.xz", out / "archives" / "medium.tar.xz")
     # The library for quartz. core.cjs is for Node tools only.
     js_dir = Path(args.js)
@@ -74,7 +74,7 @@ def main():
         index = json.loads((index_dir / f"index-{scope}.json").read_text())
         texlive = index["texlive"]
         for name, package in index["packages"].items():
-            archive = archives["common"].get(name)
+            archive = archives["hosted"].get(name)
             if archive:
                 files = package.pop("files")
                 package["releaseArchive"] = {"file": f"archives/{archive['file']}", "bytes": archive["bytes"],

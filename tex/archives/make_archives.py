@@ -1,7 +1,7 @@
 """Pack the TeX package archives that a release publishes.
 
-  common/<package>.r<revision>.tar.xz
-                one archive for each common package: the "common" list of
+  hosted/<package>.r<revision>.tar.xz
+                one archive for each hosted package: the "hosted" list of
                 package-sets.json with its dependencies, and every package
                 that has a file in the bundle (on a miss, quartz downloads the
                 whole package, so these are the likely ones)
@@ -82,14 +82,14 @@ def main():
                       for scope in ("medium", "full-extra")}
 
     packages, _ = read_tlpdb(args.tlpdb)
-    listed = dependency_closure(json.loads(Path(args.package_sets).read_text())["common"], packages)
+    listed = dependency_closure(json.loads(Path(args.package_sets).read_text())["hosted"], packages)
     bundle_packages = set(json.loads(Path(args.bundle_stats).read_text())["packages"])
-    archives = {"common": {}, "medium": None}
+    archives = {"hosted": {}, "medium": None}
     for scope, entries in scope_packages.items():
         for name, package in entries.items():
             if name in listed or name in bundle_packages:
-                file_name = f"common/{name}.r{package['revision']}.tar.xz"
-                archives["common"][name] = dict(write_archive(out / file_name, list(package["files"]), tree),
+                file_name = f"hosted/{name}.r{package['revision']}.tar.xz"
+                archives["hosted"][name] = dict(write_archive(out / file_name, list(package["files"]), tree),
                                                 file=file_name, scope=scope, listed=name in listed,
                                                 inBundle=name in bundle_packages)
 

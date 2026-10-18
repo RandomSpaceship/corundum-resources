@@ -89,7 +89,7 @@ test('installs: a needsPackages result lists the package with its dependencies, 
   noUnexpectedRequests(packageSource);
 });
 
-test('long tail: chessboard needs the full scope from the medium scope, then installs from the mirrors', async () => {
+test('mirror packages: chessboard needs the full scope from the medium scope, then installs from the mirrors', async () => {
   const { engine: mediumEngine, packageSource: mediumSource } = await newEngine();
   const outcome = outcomeOf(mediumEngine, mediumSource, mediumEngine.compile(readDocument('chessboard')));
   assert.deepEqual(outcome, { status: 'needsScope', scope: 'full', missingFiles: ['chessboard.sty'] });
@@ -98,7 +98,7 @@ test('long tail: chessboard needs the full scope from the medium scope, then ins
   const { result, outcome: finalOutcome, rounds } = compileInRounds(engine, packageSource, readDocument('chessboard'));
   assert.equal(finalOutcome.status, 'ok', JSON.stringify(finalOutcome));
   assertCompiled(result, 'chessboard');
-  // Long-tail packages come from the mirrors; the bundle's packages (latex
+  // Mirror packages come from the mirrors; the bundle's packages (latex
   // for ifthen.sty, amsfonts for cmss10.pfb) from their release archives.
   const sourceOf = Object.fromEntries(packageSource.installs.map((install) => [install.name, install.source]));
   for (const name of ['chessboard', 'chessfss', 'skaknew']) assert.equal(sourceOf[name], 'mirror', name);
@@ -107,8 +107,8 @@ test('long tail: chessboard needs the full scope from the medium scope, then ins
   // bundle's packages are not in the bundle, so each round adds one package.
   assert.ok(rounds.length >= 2 && rounds.length <= 10, `${rounds.length} rounds: ${JSON.stringify(rounds)}`);
   console.log(`chessboard in the full scope: ${rounds.length} rounds: ${JSON.stringify(rounds)}`);
-  const longTail = library.longTailPackages(result.packagesRead, engine.scope);
-  for (const name of ['chessboard', 'chessfss', 'skaknew']) assert.ok(longTail.includes(name), `${name} in the long-tail report ${longTail}`);
+  const mirrorPackageNames = library.mirrorPackages(result.packagesRead, engine.scope);
+  for (const name of ['chessboard', 'chessfss', 'skaknew']) assert.ok(mirrorPackageNames.includes(name), `${name} in the mirror-package report ${mirrorPackageNames}`);
   // The SkakNew Type 1 font is embedded: the full scope's pdftex.map has it.
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'chess-'));
   fs.writeFileSync(path.join(directory, 'chessboard.pdf'), result.pdf);
@@ -119,13 +119,13 @@ test('long tail: chessboard needs the full scope from the medium scope, then ins
   packageSource.remove();
 });
 
-test('long tail: a TikZ library outside the medium scope needs the full scope, then compiles', async () => {
+test('mirror packages: a TikZ library outside the medium scope needs the full scope, then compiles', async () => {
   const { engine: mediumEngine, packageSource: mediumSource } = await newEngine();
-  const outcome = outcomeOf(mediumEngine, mediumSource, mediumEngine.compile(readDocument('tikz-library-long-tail')));
+  const outcome = outcomeOf(mediumEngine, mediumSource, mediumEngine.compile(readDocument('tikz-library-mirror')));
   assert.deepEqual(outcome, { status: 'needsScope', scope: 'full', missingFiles: ['tikzlibrarywargame.hex.code.tex'] });
   const { engine, packageSource } = await newEngine({ scope: 'full' });
-  const { result, rounds } = compileInRounds(engine, packageSource, readDocument('tikz-library-long-tail'));
-  assertCompiled(result, 'tikz-library-long-tail');
+  const { result, rounds } = compileInRounds(engine, packageSource, readDocument('tikz-library-mirror'));
+  assertCompiled(result, 'tikz-library-mirror');
   assert.ok(rounds.some((names) => names.includes('wargame')), JSON.stringify(rounds));
 });
 

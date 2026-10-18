@@ -26,12 +26,12 @@ let
   treeOf =
     set: texlive.withPackages (packages: map (name: packages.${name}) (collectionsOf set));
 
-  # Fail at evaluation if a common package does not exist.
-  common = map (name: assert texlive.pkgs ? ${name}; name) sets.common;
+  # Fail at evaluation if a package of the hosted list does not exist.
+  hosted = map (name: assert texlive.pkgs ? ${name}; name) sets.hosted;
 in
 {
   tlpdb = texlive.tlpdb.xz;
-  inherit sets common;
+  inherit sets hosted;
   medium = treeOf sets.medium;
   full = treeOf sets.full;
   mediumCollections = collectionsOf sets.medium;

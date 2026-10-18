@@ -5,7 +5,7 @@
 // The worker loads the engine from the base URL, reads the files of the
 // TeX resources with synchronous requests, and never downloads packages.
 
-import { analyzeCompile, longTailPackages, type Outcome } from './analysis';
+import { analyzeCompile, mirrorPackages, type Outcome } from './analysis';
 import { createEngine, type BusytexFactory, type CompileOutput, type Engine, type FormatOutput } from './engine';
 import { readTarBundle } from './filesystem';
 import { missingFileCandidates } from './log';
@@ -170,7 +170,7 @@ const handlers = {
       ...outcome,
       ...runInfo(output),
       pdf: outcome.status === 'ok' ? output.pdf : null,
-      longTailPackages: longTailPackages(output.packagesRead, current.scope),
+      mirrorPackages: mirrorPackages(output.packagesRead, current.scope),
     };
   },
 
