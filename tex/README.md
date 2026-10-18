@@ -18,7 +18,7 @@ for quartz. [`docs/findings.md`](../docs/findings.md) has the measurements
 | [`formats/`](formats/) | app `tex-screen-libraries`, check `tex-format-contents` | `screen_libraries.py`: finds TikZ libraries and packages that change documents that do not load them, with native pdfLaTeX. The check screens the contents of [`testdocs/format-contents.json`](testdocs/format-contents.json). |
 | [`reference/`](reference/) | `tex-reference`, check `tex-reference` | The reference set for quartz's PDF to SVG converter (phase 5): the engine's PDFs, page images, text, SVGs from `pdftocairo` and `dvisvgm`, and `compare_svg.py`. |
 | [`testdocs/`](testdocs/) | | The test documents, shared with the spike. |
-| [`tools/`](tools/) | | `check_mirror_download.py`: a manual test of real downloads from a TeX Live mirror. |
+| [`tools/`](tools/) | | `check_mirror_download.py`: a manual test of real downloads from a TeX Live mirror. `closure_sizes.py`: what candidate packages add to the hosted packages. |
 
 ## How the pieces fit together
 

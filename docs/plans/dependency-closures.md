@@ -1,0 +1,392 @@
+# Plan: dependency closures, the scan, and the `needs` result
+
+Status: decided (maintainer, 2026-10-19). Nothing here is built yet.
+"Not decided here" lists the points for the repo split. This plan is for the generic
+repo after the repo split (see [`hosted-packages.md`](hosted-packages.md)).
+It changes the library API and the index format, which quartz uses.
+
+## The problem
+
+TeX stops at the first missing file. So each missing package costs one
+round: a compile that fails, a result that names the package, an install,
+and a new compile. On Android, each request over the custom scheme costs 9
+to 15 ms, and a round costs much more. A document that loads some packages
+that are not installed can need many rounds. In the phase 3 test,
+`chessboard` needed several rounds, because TeX Live lists no dependencies
+for it.
+
+## What exists now
+
+- The index has `packages.<name>.depends`: the direct dependencies from the
+  `depend` entries of TeX Live, without collections and without packages
+  that the index does not have.
+- The library computes the closure (`dependencyClosure()` in
+  `js/src/scope.ts`). A `needsPackages` result gives the package and all
+  packages of its closure that are not installed, with `bytes`, `sha512`
+  and `releaseArchive`, and a separate `missingFiles` list.
+- `needsScope` tells the app to change from `medium` to `full`. The library
+  knows these two scopes by name, and it loads `index-full-extra.json` by
+  itself to decide.
+- The `ok` result has `mirrorPackages`: the packages that it read and that
+  the release does not host.
+- The library has no source normalizer. `formatKey()` hashes the source
+  without changes.
+
+## Who owns what at run time
+
+| Data | Engine | Library | App (quartz) |
+|---|---|---|---|
+| Index files | Does not see them. It sees only file nodes and `ls-R`. | Reads them in the worker. It finds missing files, closures and needed packages. | Stores and serves them. Reads package entries to download, verify and unpack. |
+| Bundle | Sees the preloaded files. | Reads the tar header as the list of preloaded files. | Ships and serves it. |
+| Release manifest | Does not see it. | Reads it only for `formatKey()`. | Verifies each download against it, and pins the release. |
+| Installed packages | Sees their files. | Gets the list from `packagesInstalled()`. | Owns the package cache. |
+| Scopes | | Loads the index files that the app gives. | Decides which scope to use, and when to change it. |
+
+So the library decides **what** a document needs. The app decides **where
+it comes from** and **whether to get it**.
+
+## Decided (maintainer, 2026-10-19)
+
+### Closures
+
+1. **Keep `depends` as the fallback.** It is the source for each package
+   that has no measured record.
+2. **Measure the hosted list first.** No new list is necessary: the
+   "hosted" list in `package-sets.json` is the input. Measure all of medium
+   later, but not now, so that development stays fast.
+3. **Measured records: one for each package, with a record for a file only
+   where the entry files of a package differ.**
+   - The result of a closure is always a set of packages, because the app
+     installs whole packages. The key only sets how precise the lookup is.
+   - **Record for the package (the default):**
+     - a package with one entry file (most packages);
+     - a package whose entry files all give the same closure;
+     - a miss on an internal file (for example a `.code.tex` that no
+       document loads directly). No record for a file applies to it;
+     - font packages (`lm`, `amsfonts`, `cm-super`). Font selection reads
+       them through `.fd` files and `pdftex.map`, not `\usepackage`.
+   - **Record for a file (an override):** only where the entry files of a
+     package give different closures, for example `tools` (array,
+     multicol, bm), `oberdiek`, `amscls`, and the libraries in `pgf` and
+     `pgfplots`.
+   - **Lookup order** for a file:
+     1. the record for the file, if there is one;
+     2. else the record for its package;
+     3. else the `depends` closure of its package.
+4. **Always write the record of a measured package, also when it is
+   empty.** So a missing record always means "not measured". An empty
+   record for each of the 2,830 packages of medium adds 31 KB to
+   `index-medium.json` (0.9 KB gzipped, 0.2 %).
+5. **The index format below.**
+
+### The scan
+
+6. **The library scans the document before the compile.** Its advantages
+   are larger than its costs. More tests (two paths that find packages) are
+   acceptable.
+7. **The scan reads only the preamble** (the text before
+   `\begin{document}`). See "The scan before the compile".
+
+### The result and the scopes
+
+8. **One status, `needs`, replaces `needsPackages` and `needsScope`.** It
+   has the packages to install from the loaded scope, and the files that no
+   loaded index has.
+9. **The result gives only what is needed, not where it comes from.** No
+   `bytes`, `sha512` or `releaseArchive` in the result. The app reads them
+   from the index. The `ok` result loses `mirrorPackages`, for the same
+   reason.
+10. **Each package tells why it is there** (`reason`), and the evidence is
+    in the package entry (`files` or `requiredBy`). No separate
+    `missingFiles` list.
+11. **Scopes belong to the app.** A scope is a list of index files that the
+    app gives. The library has no fixed scope names. A helper finds the
+    smallest scope that has a list of files.
+12. **A refused download is the app's decision.** The compile cannot
+    continue, and quartz shows its "compilation cancelled" state. The
+    library needs no API for it.
+
+### The normalizer
+
+13. **The library gets a source normalizer** for the scan and the cache
+    keys (see below).
+14. **The engine compiles the original source**, never the normalized
+    source. So a mistake in the normalizer can change a key, but never a
+    page.
+15. **The normalizer removes comments, but not in `verbatim`, `lstlisting`
+    and `\url`.** It keeps the text of these without change.
+
+### Names and details
+
+16. **Names (can change later):** `needs`, `packagesRead` (in `ok`),
+    `findScope()` and `packageInfo()`.
+17. **`requiredBy` is one string**, the first package that the library
+    found. It can become a list later if an app needs more.
+
+## The index format
+
+The new data is optional, and readers that do not know it ignore it. So
+the index can stay at `"version": 1` while the format is not settled.
+
+- **Package record:** `packages.<name>.loads`, next to `depends`.
+- **File record (an override):** the file's entry in `files` changes from
+  a size to an object with `bytes` and `loads`. Only override files change.
+  All other files stay a plain size, so the index stays small.
+
+A sample (the sizes and the sets are examples, not measured values):
+
+```json
+"tools": {
+  "revision": 76708,
+  "archiveBytes": 52000,
+  "sha512": "…",
+  "depends": [],
+  "loads": ["l3backend", "l3kernel", "latex"],
+  "files": {
+    "tex/latex/tools/array.sty": 47390,
+    "tex/latex/tools/multicol.sty": 52880,
+    "tex/latex/tools/bm.sty": { "bytes": 22340, "loads": ["amsfonts", "l3backend", "l3kernel", "latex"] },
+    "tex/latex/tools/tabularx.sty": 9580
+  }
+},
+"cm-super": {
+  "revision": 75000,
+  "archiveBytes": 65000000,
+  "sha512": "…",
+  "depends": [],
+  "loads": [],
+  "files": { "…": 0 }
+}
+```
+
+| Key | Meaning |
+|---|---|
+| `packages.<name>.loads` | Optional. Present only if the package was measured, and then also when it is empty. All the packages that the measured documents of the package read (not only the direct ones), without the package itself, in alphabetical order. |
+| `packages.<name>.files.<path>` | A size, or `{ "bytes", "loads" }` for an entry file whose set is not the same as the package's `loads`. |
+
+Reasons:
+
+- **The complete set, not the direct packages.** A measured run gives the
+  complete set. To get the direct packages from it loses data, and the
+  reader then must compute the closure again. `depends` stays direct,
+  because TeX Live gives it that way.
+- **Keep everything that the run reads**, also the packages that every
+  document needs (`latex`, `l3kernel`). The library removes the installed
+  packages. The records stay small (estimate: 1 to 2 KB gzipped for the
+  hosted list).
+- **Overrides in `files`:** the data of a file stays in one place, and the
+  reader finds it with a lookup that it does already. The cost is a type
+  check for each file entry when the library builds its tables. This is
+  small, but measure it on the full index.
+- `docs/index.schema.json`, the library's types and quartz's Rust reader
+  must accept both forms of a file entry.
+- `releaseArchive` can stay in the index as data for the app. The library
+  ignores it. Whether hosting data leaves the generic index (for example a
+  separate file that each downstream publishes) is a decision for the
+  split.
+
+Optional: a top-level `loadsMeasurement` object with the engine version and
+the documents that the measurement used, so that a record can be
+reproduced. Not necessary for the lookup.
+
+## How to measure
+
+- At build time, for each entry file, compile a minimal document with the
+  full tree. Record the files that the run reads, and map them to packages.
+  This is the same method as the bundle trace.
+  - For a package: `\documentclass{article}\usepackage{X}\begin{document}x\end{document}`.
+  - For a class: `\documentclass{X}` with an empty body.
+  - For a TikZ library: `\usepackage{tikz}\usetikzlibrary{X}`. For a
+    pgfplots library: `\usepackage{pgfplots}\usepgfplotslibrary{X}`.
+- Write the most frequent set of the package's entry files as `loads`, and
+  each different set as a file override.
+- **Limits:** a measured record is a lower bound. Package options and later
+  commands can load more files (for example, `fontenc` with `T1` loads
+  `cm-super` fonts). The compile and its log catch the rest.
+- **Cost:** about 0.5 s for each compile. The hosted list takes seconds.
+  All of medium takes about 10 to 30 minutes, and the compiles can run in
+  parallel. All of full (about 4,000 packages) takes about 1 hour of serial
+  work.
+
+## The source normalizer
+
+One normalizer in the library. The scan, the format key and the SVG cache
+key all use it. **The engine compiles the original source**, not the
+normalized one, so that a mistake in the normalizer can only change a key,
+never a page.
+
+- **Safe changes:** CRLF to LF, remove spaces at the end of each line (TeX
+  removes them when it reads a line), and remove blank lines at the end of
+  the file.
+- **Comments:** change `%` and the text after it to `%` only. The `%`
+  stays, so the line end still gives no space (this matters in macro
+  definitions and TikZ code). `\%` is not a comment.
+- **Do not change:** blank lines inside the text (a blank line is `\par`),
+  and spaces inside a line.
+- **Text that it keeps without change:** the body of `verbatim`
+  (also `verbatim*`), `lstlisting`, and the argument of `\url`. In these,
+  `%` is not a comment. If the normalizer changed them, two different
+  sources could get the same key, and quartz would show a wrong cached SVG
+  or use a wrong format.
+- **A remaining risk:** after a `\catcode` change, `%` can also be a
+  normal character. This is very rare, and the normalizer does not detect
+  it.
+- It is plain TypeScript, so Node tests can test it with the test
+  documents.
+
+## The scan before the compile
+
+### What it does
+
+- It runs in the library, before the library calls the engine. The engine
+  does not change.
+- It reads the normalized source **up to `\begin{document}`**. If the
+  source has no `\begin{document}`, it scans nothing, and the compile
+  reports the error.
+- It scans the document that the engine compiles. For a `tikz` block, that
+  is the document that quartz makes: quartz's preamble, the user's
+  preamble, and the block.
+- It finds `\documentclass`, `\usepackage`, `\RequirePackage`,
+  `\usetikzlibrary`, `\usepgfplotslibrary`, and `\input` with literal
+  names. It splits lists such as `\usepackage{a,b}`.
+- It maps each name to its file (`X.sty`, `X.cls`,
+  `tikzlibraryX.code.tex` or `pgflibraryX.code.tex`, `pgfplots.X.code.tex`),
+  and each file to its package with the loaded indexes. Then it adds the
+  closure (lookup order above) and removes the installed packages.
+- If anything is missing, it returns `needs` before the engine runs.
+
+### Why only the preamble
+
+- `\documentclass` and `\usepackage` are permitted only in the preamble
+  (LaTeX stops with "Can be used only in preamble"). So the main loads are
+  all there.
+- The body has most of the false positives: `verbatim`, `lstlisting` and
+  examples in the text.
+- The body can also have `\usetikzlibrary`, `\input` and `\include`. These
+  are not frequent. The compile and its log find them.
+
+### Advantages
+
+- **Fewer rounds.** Each round that it removes saves a failed compile and
+  a new start of the compile. On Android, that is hundreds of milliseconds
+  or more for each round.
+- **One download step.** The app can download all packages in parallel,
+  with one progress display and one warning that names all mirror
+  packages.
+- **The user sees the cost first**, before any compile.
+- **An early scope change.** A file that is not in the loaded scope is in
+  the result before the first compile.
+- **Low cost.** A regular expression pass over the preamble, below 1 ms.
+- **Other use.** The same scanner can scan a preamble before a format
+  build.
+
+### Disadvantages and risks
+
+- **False positives cause installs that are not necessary**, for example a
+  load in an `\iffalse` block of the preamble. The normalizer removes
+  comments, and the scan does not read the body, so few remain. If the
+  user refuses such a download, quartz cancels the compile, also when the
+  document does not need the package. The `reason` field lets quartz offer
+  a compile without the scan in that case (quartz's decision).
+- **Two paths that find packages.** The scan and the log parsing must both
+  work and stay correct, so tests must cover both.
+- **It sees only what the preamble names.** Loads in macros, conditionals,
+  options or classes, loads at run time, and loads in the body need the
+  closures or the log.
+
+## The `needs` result
+
+`needs` replaces `needsPackages` and `needsScope`. One result can have
+both kinds of need, because the scan can find both at once.
+
+```json
+{
+  "status": "needs",
+  "packages": [
+    { "name": "tcolorbox", "reason": "scan", "files": ["tcolorbox.sty"] },
+    { "name": "environ", "reason": "loads", "requiredBy": "tcolorbox" },
+    { "name": "trimspaces", "reason": "depends", "requiredBy": "environ" }
+  ],
+  "files": ["chessboard.sty"],
+  "errors": []
+}
+```
+
+| Key | Meaning |
+|---|---|
+| `packages` | Packages of the loaded indexes that are not installed. The app installs them, calls `packagesInstalled()`, and compiles again. |
+| `packages[].reason` | `scan`: the scan found its file in the preamble. `log`: TeX stopped because its file was missing. `loads`: a measured record of another package lists it. `depends`: the `depends` closure of another package lists it. If more than one is true, use the first in this order. |
+| `packages[].files` | For `scan` and `log`: the file names that caused it. |
+| `packages[].requiredBy` | For `loads` and `depends`: one package that needs it (the first that the library found). The app can follow the chain back to a file. |
+| `files` | File names that no loaded index has. The app can use `findScope()`, change the scope, and compile again. If no scope has them, the name is wrong or the package does not exist. |
+| `errors` | After a compile: TeX's errors, with line numbers, in the same form as the `error` result. The app shows them if no scope has the `files`. Empty after a scan. |
+
+- The result gives no `bytes`, `sha512` or `releaseArchive`. The app reads
+  these from the index (quartz's Rust side does this already to unpack).
+- A library helper gives an index entry to an app that does not read the
+  index itself, for example `packageInfo(name)`. It is optional, and the
+  result does not depend on it.
+- The `ok` result gives the packages that the compile read (for example
+  `packagesRead`), not `mirrorPackages`. The app decides which of them are
+  mirror packages.
+
+## Scopes
+
+- A scope is a list of index files, which the app gives with `setScope()`,
+  for example `[medium]` or `[medium, full-extra]`. The `extends` key of
+  the index already makes layers possible.
+- The library has no fixed scope names. It reports files that no loaded
+  index has, in `needs.files`.
+- **Helper:** `findScope(files, candidates)` gets the app's candidate
+  scopes in order, smallest first. It gives the first scope that has all
+  the files, and the files that no candidate has. It runs in the worker,
+  which reads the indexes already, so a large index (7.9 MB for
+  `full-extra`) does not load and parse two times.
+- The app decides: change the scope and compile again, ask the user first
+  (for example before a large index download on a phone), or show the
+  errors. Which scope to start in, and whether a change stays for the
+  device, is also the app's decision.
+- The library's README shows the recommended loop, so that an app that is
+  new to the library handles `files`.
+
+Comparison with now: `needsScope` loads `index-full-extra.json` by itself
+and knows only `medium` and `full`. `findScope()` does the same work when
+the app asks, so the number of rounds and downloads is the same. The cost:
+an app must handle `files`. An app that ignores them shows an error where
+the old design changed the scope.
+
+## Not decided here
+
+The repo split (with the maintainer and the agent that plans the split):
+
+- The hosted set now includes each package that has a file in the bundle,
+  and the bundle stays in quartz-resources. Recommendation: the generic
+  list covers each bundle package, and quartz-resources checks this. Then
+  one repo owns the index.
+- Whether `releaseArchive` stays in the generic index, or goes into a
+  hosting file that each downstream publishes.
+
+## Next steps (in this order)
+
+1. **Index:** measure the hosted list (`loads`, file overrides), write the
+   records in `tex/index`, and update `docs/index-format.md`,
+   `docs/index.schema.json` and the check `tex-index`.
+2. **Library, the result:** `needs` with `reason`, `files` and
+   `requiredBy`; no download data; `packagesRead` in `ok`; the lookup order
+   for closures. Update `js/README.md`, the Node tests and the browser
+   test.
+3. **Library, scopes:** a scope as a list of index files in `setScope()`,
+   and `findScope()` in the worker. Remove `needsScope` and the fixed
+   names `medium` and `full` from the library.
+4. **Library, the normalizer:** use it in `formatKey()` and export it for
+   the SVG cache key. Test it with the test documents.
+5. **Library, the scan:** of the preamble, before each compile. Test both
+   paths (scan and log) with the documents in `tex/testdocs/`.
+6. **Measure:** the rounds and the time to the first PDF, before and after,
+   for `chessboard` and a document with many packages that are not
+   installed.
+7. **Docs:** `AGENTS.md` ("Notes for quartz" still tells the current
+   `needsPackages` flow), `docs/overview.md`, and the findings.
+
+Steps 2 to 5 change the API that quartz uses. Tell the maintainer before
+step 2.

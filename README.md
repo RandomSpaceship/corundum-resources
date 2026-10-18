@@ -54,6 +54,7 @@ Nothing is released yet.
 | [`tex/engine/`](tex/engine/) | Phase 2: the pdfTeX-only engine, built from BusyTeX's scripts and TeX Live source with Nix. |
 | [`tex/`](tex/) | Phase 3: the scopes, the file index, the bundle and the package archives. Phase 5: the reference set for SVG converters (`tex/reference/`). See its [README](tex/README.md). |
 | [`js/`](js/) | Phase 6: the wrapper library that quartz imports (TypeScript): `client.js`, `worker.js`, and `core.cjs` for Node. |
+| [`docs/plans/`](docs/plans/) | Designs that are decided in part and not built yet. |
 | [`docs/findings.md`](docs/findings.md), [`docs/findings/`](docs/findings/) | Measurements and conclusions, one file for each phase, with dates, versions and conditions. `findings.md` lists them. |
 | [`docs/overview.md`](docs/overview.md) | How it works: the parts, a compile step by step, and the status. |
 | [`docs/index-format.md`](docs/index-format.md) | The formats of the index, bundle and archives, and how quartz uses them. |

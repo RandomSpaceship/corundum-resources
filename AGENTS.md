@@ -155,6 +155,24 @@ quartz converts the PDF to SVG in Rust, so this repo builds no converter. `tex/r
 7. **Release pipeline:** GitHub Actions builds everything, attaches the source archives, and publishes a versioned release. `tex/release` already writes the files and `manifest.json`. Still to decide: how the release paths map to GitHub asset names.
 8. **Mobile measurements:** memory and compile time in a real Android WebView (Pixel 9). iOS is not planned (best effort).
 
+## Plans (decided, not built)
+
+`docs/plans/` has designs that are decided in part and not built yet. Read them before work on these subjects.
+
+- **Repo split:** the library, the engine, the full index and the tools will move to a generic repo. quartz-resources keeps the quartz-specific bundle and formats. The details are not decided yet.
+- **Hosted list** ([`docs/plans/hosted-packages.md`](docs/plans/hosted-packages.md), decided 2026-10-19, not applied): 38 packages for the generic repo, `lm` included. No count of real package use is planned. The list is easy to change later.
+- **Closures, the scan and the `needs` result** ([`docs/plans/dependency-closures.md`](docs/plans/dependency-closures.md), decided 2026-10-19):
+  - `depends` stays as the fallback. Measure the hosted list first, and all of medium later (not now, so that development stays fast).
+  - Index: `loads` in each measured package (also when empty), and `{ bytes, loads }` in `files` for an entry file that differs. Lookup: the file, then the package, then `depends`.
+  - The library scans the preamble (up to `\begin{document}`) before the compile.
+  - One status, `needs`, replaces `needsPackages` and `needsScope`. It gives only what is needed: `packages` (each with a `reason` and its `files` or `requiredBy`), `files` that no loaded index has, and TeX's `errors`. No download data: the app reads it from the index. `ok` loses `mirrorPackages`.
+  - Scopes belong to the app (a list of index files). The library has no fixed scope names, and a helper (`findScope()`) finds the smallest scope that has the files.
+  - A refused download is the app's decision ("compilation cancelled").
+  - The library gets a source normalizer for the scan and the cache keys. It removes comments, but not in `verbatim`, `lstlisting` and `\url`. The engine always compiles the original source.
+  - Names for now: `needs`, `packagesRead`, `findScope()`, `packageInfo()`. `requiredBy` is one string.
+  - The plan's "Next steps" gives the order of the work. Tell the maintainer before the API changes.
+- **Repo split, not decided here:** who hosts the bundle's packages, and whether `releaseArchive` stays in the generic index. The plan has the recommendations.
+
 ## Notes for quartz (app side)
 
 Phase 1 and the review of `obsidian-swiftlatex-render` raised these points for quartz itself. Coordinate them with the maintainer.
@@ -198,8 +216,9 @@ Phase 1 and the review of `obsidian-swiftlatex-render` raised these points for q
   - `tex/engine/`: the pdfTeX-only BusyTeX build (phase 2).
   - `tex/texlive/`, `tex/index/`, `tex/bundle/`, `tex/archives/`, `tex/release/`: the TeX resources and the release files (phase 3).
   - `tex/formats/`: the screening tool for the shared format's contents (phase 4).
-  - `tex/tests/`: the Node tests (resources and formats) and `check_release.py`. `tex/testdocs/`: the test documents. `tex/tools/`: manual tools.
+  - `tex/tests/`: the Node tests (resources and formats) and `check_release.py`. `tex/testdocs/`: the test documents. `tex/tools/`: manual tools (`check_mirror_download.py`, and `closure_sizes.py` for the hosted list).
   - `tex/reference/`: the reference set and the comparison tool for SVG converters (phase 5).
+- `docs/plans/`: designs that are decided in part and not built yet.
 - `docs/findings.md`: a list of the findings files. `docs/findings/`: measurements and conclusions, one file for each phase or test, with dates, versions and conditions.
 - `docs/index-format.md`, `docs/index.schema.json`, `docs/release-manifest.schema.json`: the formats of the release files.
 - `docs/quartz-sync-xhr/`: raw JSON from the synchronous XHR test in quartz.
