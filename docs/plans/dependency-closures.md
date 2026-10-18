@@ -357,14 +357,62 @@ the old design changed the scope.
 
 ## Not decided here
 
-The repo split (with the maintainer and the agent that plans the split):
+Decided for the repo split (maintainer, 2026-10-19):
+
+- **Scopes stay in layers.** An index file holds only the packages that
+  the index files under it do not have (`extends`), as now. A scope that
+  is one file with all its packages has no clear advantage.
+  - The generic repo gives a full scope: one index of all of TeX Live
+    (without the excluded collections), with its generated files.
+  - quartz-resources gives `medium`: a subset of the generic full scope,
+    with the packages that quartz uses often.
+  - quartz-resources also gives `full-extra`: the generic full index
+    without the packages of `medium`, with `"extends": "medium"`.
+- **Generated files belong to a scope, not to a layer.** `ls-R`,
+  `pdftex.map` and `language.dat` change with the set of packages.
+  - The scope `[medium, full-extra]` has the same packages as the generic
+    full scope, so `full-extra` uses the generic generated files without
+    change.
+  - Only `medium` needs its own generated files. Its `ls-R` comes from the
+    index. Its `pdftex.map` and `language.dat` need a TeX tree with only
+    the packages of `medium`. So the generic repo must export its tree
+    builder.
+  - Do not use the full files in `medium` (measured 2026-10-19): `ls-R` is
+    4.0 MB, not 0.57 MB, and kpathsea then finds files that are not in the
+    scope; `pdftex.map` is 5.5 MB, not 0.39 MB, and pdfTeX reads it at
+    each compile; `language.dat` names hyphenation patterns that
+    `pdflatex.fmt` cannot find in `medium`.
+- **Check:** `nix flake check` in quartz-resources makes sure that
+  `medium` is a subset of the generic full scope, from the same TeX Live
+  revision.
+
+- **Order:** do the "Next steps" below (at least steps 1 to 5) in this
+  repo first. Split the repo after them.
+- **`releaseArchive` points to the parent repo where possible.** A
+  package that the generic repo hosts points to the generic release. Only
+  a package that quartz-resources hosts and the generic repo does not
+  points to the quartz-resources release. So `full-extra` keeps the
+  entries of the generic index without change.
+- **A child repo does not host the engine or the library again.** Its
+  manifest refers to the files of the parent release, with their SHA-512.
+  The parent release attaches the GPL source archives.
+
+Not decided yet (deferred, 2026-10-19):
 
 - The hosted set now includes each package that has a file in the bundle,
   and the bundle stays in quartz-resources. Recommendation: the generic
-  list covers each bundle package, and quartz-resources checks this. Then
-  one repo owns the index.
-- Whether `releaseArchive` stays in the generic index, or goes into a
-  hosting file that each downstream publishes.
+  list covers each bundle package, and quartz-resources checks this. With
+  only `depends`, the list of
+  [`hosted-packages.md`](hosted-packages.md) does not cover 11 of the 32
+  bundle packages: `latex`, `cm`, `kpathsea` and `latexconfig` (TeX Live
+  adds them through collections), and `standalone`, `mylatexformat`,
+  `xkeyval`, `translations`, `epstopdf-pkg`, `grfext` and `fontname`.
+  Check again after the measurement (step 1).
+- The name and the owner of the generic repo.
+- For the split itself: `releaseArchive.file` is a path in the same
+  release now. A reference to another repo's release needs a new form
+  (for example a release name with the path, or a URL). This depends on
+  how release paths map to GitHub asset names (phase 7).
 
 ## Next steps (in this order)
 

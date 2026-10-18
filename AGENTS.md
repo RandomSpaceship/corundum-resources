@@ -159,7 +159,7 @@ quartz converts the PDF to SVG in Rust, so this repo builds no converter. `tex/r
 
 `docs/plans/` has designs that are decided in part and not built yet. Read them before work on these subjects.
 
-- **Repo split:** the library, the engine, the full index and the tools will move to a generic repo. quartz-resources keeps the quartz-specific bundle and formats. The details are not decided yet.
+- **Repo split:** the library, the engine, the full index and the tools will move to a generic repo. quartz-resources keeps the quartz-specific bundle and formats. Some details are decided (below).
 - **Hosted list** ([`docs/plans/hosted-packages.md`](docs/plans/hosted-packages.md), decided 2026-10-19, not applied): 38 packages for the generic repo, `lm` included. No count of real package use is planned. The list is easy to change later.
 - **Closures, the scan and the `needs` result** ([`docs/plans/dependency-closures.md`](docs/plans/dependency-closures.md), decided 2026-10-19):
   - `depends` stays as the fallback. Measure the hosted list first, and all of medium later (not now, so that development stays fast).
@@ -171,7 +171,9 @@ quartz converts the PDF to SVG in Rust, so this repo builds no converter. `tex/r
   - The library gets a source normalizer for the scan and the cache keys. It removes comments, but not in `verbatim`, `lstlisting` and `\url`. The engine always compiles the original source.
   - Names for now: `needs`, `packagesRead`, `findScope()`, `packageInfo()`. `requiredBy` is one string.
   - The plan's "Next steps" gives the order of the work. Tell the maintainer before the API changes.
-- **Repo split, not decided here:** who hosts the bundle's packages, and whether `releaseArchive` stays in the generic index. The plan has the recommendations.
+- **Repo split, scopes (decided 2026-10-19):** scopes stay in layers (`extends`). The generic repo gives a full scope (all of TeX Live). quartz-resources gives `medium` (a subset of it) and `full-extra` (the generic full index without `medium`). Generated files (`ls-R`, `pdftex.map`, `language.dat`) belong to a scope: `full-extra` uses the generic ones, and only `medium` needs its own, from the generic repo's tree builder. A check makes sure that `medium` is a subset of the generic full scope.
+- **Repo split, other decisions (2026-10-19):** do the plan's next steps 1 to 5 here first, then split. `releaseArchive` points to the parent repo's release where possible (generic first, quartz-resources only for packages that it hosts and the generic repo does not). A child repo does not host the engine or the library again: its manifest refers to the parent release.
+- **Repo split, deferred:** who hosts the bundle's packages, the name and owner of the generic repo, and the form of a `releaseArchive` that points to another repo's release. The plan has the details.
 
 ## Notes for quartz (app side)
 
