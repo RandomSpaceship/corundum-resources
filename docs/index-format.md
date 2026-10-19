@@ -4,7 +4,10 @@ Status: agreed with the maintainer on 2026-10-17 (named keys, two index files,
 SHA-512 everywhere, the bundle as a tar). The `loads` records were added on
 2026-10-19 ([`plans/dependency-closures.md`](plans/dependency-closures.md)).
 On 2026-10-19, `releaseArchive.file` (a path in the release) became
-`releaseArchive.url` (an absolute URL, [`plans/repo-split.md`](plans/repo-split.md)).
+`releaseArchive.url` (an absolute URL, [`plans/repo-split.md`](plans/repo-split.md)). The
+format names became `lazytex-index` and `lazytex-release` (they were
+`quartz-tex-index` and `quartz-tex-release`), because the formats move to
+lazytex. Both changes keep `"version": 1`: nothing was published before them.
 quartz reads these files, so changes need agreement. `tex/release` writes them. JSON Schemas:
 [`index.schema.json`](index.schema.json) and
 [`release-manifest.schema.json`](release-manifest.schema.json). The flake
@@ -62,7 +65,7 @@ All hashes are SHA-512, as 128 lowercase hex digits.
 
 ```json
 {
-  "format": "quartz-tex-index",
+  "format": "lazytex-index",
   "version": 1,
   "scope": "medium",
   "texlive": { "year": 2025, "revision": 78234, "frozen": true },
@@ -158,7 +161,7 @@ Sizes (2026-10-17):
 
 ```json
 {
-  "format": "quartz-tex-release",
+  "format": "lazytex-release",
   "version": 1,
   "release": "development",
   "upstream": {

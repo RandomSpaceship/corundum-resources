@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/RandomSpaceship/quartz-resources/docs/release-manifest.schema.json",
-  "title": "quartz-tex-release",
+  "$id": "https://raw.githubusercontent.com/RandomSpaceship/lazytex/main/docs/release-manifest.schema.json",
+  "title": "lazytex-release",
   "description": "manifest.json of a release of the TeX resources. See docs/index-format.md.",
   "type": "object",
   "required": ["format", "version", "release", "upstream", "files"],
   "additionalProperties": false,
   "properties": {
-    "format": { "const": "quartz-tex-release" },
+    "format": { "const": "lazytex-release" },
     "version": { "const": 1 },
     "release": { "description": "The release name: the git tag of the GitHub release. The releaseArchive URLs of the index files name it. \"development\" for a build that is never published.", "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
     "upstream": {

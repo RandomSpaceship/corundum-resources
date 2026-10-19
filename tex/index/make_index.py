@@ -1,4 +1,4 @@
-"""Write the file index of the TeX resources (quartz-tex-index, version 1).
+"""Write the file index of the TeX resources (lazytex-index, version 1).
 
 Reads the TeX Live package database (texlive.tlpdb.xz) and one TeX tree for
 each scope ("medium" and "full"), and writes into --out:
@@ -228,7 +228,7 @@ def main():
         var_ls_r_bytes, _ = write_ls_r(generated_root / "texmf-var" / "ls-R", list(var_files))
         var_files["ls-R"] = var_ls_r_bytes
         index = {
-            "format": "quartz-tex-index",
+            "format": "lazytex-index",
             "version": 1,
             "scope": scope_file,
             **({"extends": "medium"} if scope_file == "full-extra" else {}),

@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/RandomSpaceship/quartz-resources/docs/index.schema.json",
-  "title": "quartz-tex-index",
+  "$id": "https://raw.githubusercontent.com/RandomSpaceship/lazytex/main/docs/index.schema.json",
+  "title": "lazytex-index",
   "description": "An index file of the TeX resources: index-medium.json or index-full-extra.json. See docs/index-format.md.",
   "type": "object",
   "required": ["format", "version", "scope", "texlive", "packages", "generated"],
   "additionalProperties": false,
   "properties": {
-    "format": { "const": "quartz-tex-index" },
+    "format": { "const": "lazytex-index" },
     "version": { "const": 1 },
     "scope": {
       "description": "medium: the default scope. full-extra: the packages that the full scope adds to medium.",

@@ -27,7 +27,7 @@ export interface IndexPackage {
 }
 
 export interface TexIndex {
-  format: 'quartz-tex-index';
+  format: 'lazytex-index';
   version: 1;
   // The name of this layer, for example 'medium' or 'full-extra'.
   scope: string;
@@ -67,8 +67,8 @@ export interface ScopeTable {
 }
 
 export function checkIndex(index: TexIndex): void {
-  if (index.format !== 'quartz-tex-index' || index.version !== 1) {
-    throw new Error(`not a quartz-tex-index version 1 file: ${index.format} ${index.version}`);
+  if (index.format !== 'lazytex-index' || index.version !== 1) {
+    throw new Error(`not a lazytex-index version 1 file: ${index.format} ${index.version}`);
   }
 }
 

@@ -3,7 +3,7 @@
 Writes into --out (docs/index-format.md describes each file):
 
   manifest.json                 every other file with its size and SHA-512,
-                                and the upstream versions (quartz-tex-release)
+                                and the upstream versions (lazytex-release)
   busytex/busytex.js, busytex/busytex.wasm
                                 the engine (tex/engine)
   bundle.tar                    the preloaded bundle (tex/bundle)
@@ -116,7 +116,7 @@ def main():
 
     engine_info = json.loads((engine / "engine.json").read_text())
     manifest = {
-        "format": "quartz-tex-release",
+        "format": "lazytex-release",
         "version": 1,
         "release": args.release,
         "upstream": {

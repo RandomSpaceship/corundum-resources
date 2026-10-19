@@ -263,8 +263,8 @@
   // replace the medium ones), at <prefix>generated/<scope>/<tree>/<path>.
   function scopeFiles(indexes, prefix = 'index/') {
     for (const index of indexes) {
-      if (index.format !== 'quartz-tex-index' || index.version !== 1) {
-        throw new Error(`not a quartz-tex-index version 1 file: ${index.format} ${index.version}`);
+      if (index.format !== 'lazytex-index' || index.version !== 1) {
+        throw new Error(`not a lazytex-index version 1 file: ${index.format} ${index.version}`);
       }
     }
     const { trees } = indexes[0];
