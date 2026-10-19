@@ -137,3 +137,11 @@ are after each item, and in the plan (decisions 18 to 23).
    download of single files for large font packages would need a change to
    quartz's download model. **Decided: no. quartz's warning gives the
    size.**
+5. **A prefetch of installed files** (not part of the rounds). With all
+   packages installed, a new engine makes 84 requests (3.6 MB) for
+   `many-packages`, and 21 (9.9 MB) for `chessboard`. On the desktop, this
+   costs 50 to 80 ms. On Android, at 9 to 15 ms for each request, it can
+   cost about 1 s. **Decided: measure on the Pixel 9 first (phase 8).** If
+   parallel requests overlap there, quartz can keep the files that a
+   compile read for each note, and the worker can fetch them before the
+   next cold compile. A longer worker timeout is the other choice.

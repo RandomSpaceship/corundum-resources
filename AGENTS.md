@@ -153,7 +153,7 @@ quartz converts the PDF to SVG in Rust, so this repo builds no converter. `tex/r
    - The spike keeps its own `web/engine.js` for its measurements. `tex/` uses the library.
    - Done (2026-10-18): the core, the client and the worker, in the release with the type declarations. Node tests and a Chromium test (21 checks) pass. The library is as fast as the spike: the worker is ready after 87 ms on the desktop. After the review: start() is an operation in the queue, the downloads of a start run in parallel (no gain on the desktop, not measured on the Pixel 9 yet), and the format key covers the index files. Results: [`docs/findings/phase-6-library.md`](docs/findings/phase-6-library.md). Next: quartz's integration, and measurements on the Pixel 9 (phase 8).
 7. **Release pipeline:** GitHub Actions builds everything, attaches the source archives, and publishes a versioned release. `tex/release` already writes the files and `manifest.json`. Still to decide: how the release paths map to GitHub asset names.
-8. **Mobile measurements:** memory and compile time in a real Android WebView (Pixel 9). iOS is not planned (best effort).
+8. **Mobile measurements:** memory and compile time in a real Android WebView (Pixel 9). iOS is not planned (best effort). Also measure: the cold compile of a worker with installed packages (`many-packages` makes 84 requests, 3.6 MB), and whether parallel `fetch()` requests overlap over Tauri's Android bridge. If they do, a prefetch can help: quartz keeps the files that a compile read for each note, and the worker fetches them in parallel before the next cold compile. A longer worker timeout on Android is the other choice (maintainer, 2026-10-19: measure first, do not build yet).
 
 ## Plans (decided, not built)
 
