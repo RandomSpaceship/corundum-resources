@@ -34,15 +34,18 @@ jobs:
       # Restores the Nix store of the last run (the newest cache with this
       # prefix), and saves the store at the end of the job. Before the save,
       # the action collects garbage down to the size limit. The GC roots of
-      # the last step keep our own outputs, so the garbage collection removes
-      # the TeX trees and the toolchains first: the next run downloads those
-      # from cache.nixos.org again. The GitHub Actions cache of a repo is
-      # limited to 10 GB, and the TeX trees alone are about 6 GB.
+      # the last step keep our own outputs (about 0.43 GB), and the garbage
+      # collection removes all other paths: the TeX trees and the toolchains
+      # (about 11 GB together). The next run downloads those from
+      # cache.nixos.org again, which is as fast as a restore from this cache.
+      # The whole store would not fit: the cache of a repo is limited to
+      # 10 GB, and the runner does not have the disk for the store and its
+      # compressed copy at the same time.
       - uses: nix-community/cache-nix-action@v6
         with:
           primary-key: nix-${{ runner.os }}-${{ github.sha }}
           restore-prefixes-first-match: nix-${{ runner.os }}-
-          gc-max-store-size-linux: 3G
+          gc-max-store-size-linux: 1G
           # Remove the older caches of this job, so that only the newest stays.
           purge: true
           purge-prefixes: nix-${{ runner.os }}-
