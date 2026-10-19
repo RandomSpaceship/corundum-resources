@@ -86,6 +86,16 @@ it comes from** and **whether to get it**.
    acceptable.
 7. **The scan reads only the preamble** (the text before
    `\begin{document}`). See "The scan before the compile".
+7a. **The scan has its own parser, and it does not use the normalizer**
+    (maintainer, 2026-10-19). It can be aggressive: it removes all comments,
+    and it ignores what it does not understand. A mistake in it costs one
+    download too many or one more round, never a wrong page or key.
+7b. **The client gets `scan(source)`** (maintainer, 2026-10-19). It runs the
+    scan of `compile()` without a compile, and gives the same result: `ok`
+    or `needs`. Its result also has `operations`, the list of the preamble's
+    loads, for display. So quartz can download the packages of a note before
+    the first compile, for example when the note opens, or after a sync for
+    offline use. Nothing depends on `operations`.
 
 ### The result and the scopes
 
@@ -108,18 +118,26 @@ it comes from** and **whether to get it**.
 
 ### The normalizer
 
-13. **The library gets a source normalizer** for the scan and the cache
-    keys (see below).
+13. **The library gets a source normalizer** for the cache keys (the format
+    key and the SVG key), not for the scan (see below).
 14. **The engine compiles the original source**, never the normalized
     source. So a mistake in the normalizer can change a key, but never a
     page.
-15. **The normalizer removes comments, but not in `verbatim`, `lstlisting`
-    and `\url`.** It keeps the text of these without change.
+15. **The normalizer is conservative** (maintainer, 2026-10-19): where it is
+    not sure, it changes nothing. A mistake that gives two sources one key
+    shows a wrong SVG or loads a wrong format. A key that is too strict only
+    costs a new build. It removes comments, but not in protected text (see
+    below), and not at all if the source has `\catcode`.
+15a. **The format key stays the normalized text.** A list of operations
+    (class, packages, options) is not a key: a preamble also has
+    `\newcommand`, `\tikzset`, colours and lengths, and the order of options
+    and packages can matter (maintainer, 2026-10-19).
 
 ### Names and details
 
 16. **Names (can change later):** `needs`, `packagesRead` (in `ok`),
-    `findScope()` and `packageInfo()`.
+    `findScope()`, `packageInfo()` (not built), `normalizeSource()`,
+    `scan()` and `operations`.
 17. **`requiredBy` is one string**, the first package that the library
     found. It can become a list later if an app needs more.
 
@@ -209,10 +227,11 @@ of the release records how to measure again.
 
 ## The source normalizer
 
-One normalizer in the library. The scan, the format key and the SVG cache
-key all use it. **The engine compiles the original source**, not the
-normalized one, so that a mistake in the normalizer can only change a key,
-never a page.
+One normalizer in the library, for the cache keys: the format key and the
+SVG cache key. The scan does not use it (see "The scan before the
+compile"). **The engine compiles the original source**, not the normalized
+one, so that a mistake in the normalizer can only change a key, never a
+page. It is conservative: where it is not sure, it changes nothing.
 
 - **Safe changes:** CRLF to LF, remove spaces at the end of each line (TeX
   removes them when it reads a line), and remove blank lines at the end of
@@ -222,14 +241,23 @@ never a page.
   definitions and TikZ code). `\%` is not a comment.
 - **Do not change:** blank lines inside the text (a blank line is `\par`),
   and spaces inside a line.
-- **Text that it keeps without change:** the body of `verbatim`
-  (also `verbatim*`), `lstlisting`, and the argument of `\url`. In these,
-  `%` is not a comment. If the normalizer changed them, two different
-  sources could get the same key, and quartz would show a wrong cached SVG
-  or use a wrong format.
-- **A remaining risk:** after a `\catcode` change, `%` can also be a
-  normal character. This is very rare, and the normalizer does not detect
-  it.
+- **Text that it keeps without change** (protected text). In these, `%` is
+  not a comment. If the normalizer changed them, two different sources
+  could get the same key, and quartz would show a wrong cached SVG or use a
+  wrong format. For example, `\verb|50%|abc` and `\verb|50%|xyz` must keep
+  different keys.
+  - Inline: `\verb` and `\verb*` (any delimiter), `\lstinline` (a
+    delimiter or braces), `\mintinline`, and the argument of `\url`.
+  - Environments: each environment whose name contains `verbatim`,
+    `listing` or `minted` (for example `verbatim*`, `Verbatim`,
+    `lstlisting`, `minted`). A name rule covers new environments of these
+    kinds without a list.
+  - The `comment` environment needs no protection: TeX ignores its text.
+- **`\catcode`:** after a `\catcode` change, `%` can also be a normal
+  character. If the source has `\catcode` anywhere, the normalizer removes
+  no comments (maintainer, 2026-10-19). Other ways to change catcodes
+  (for example a package that does it) are not detected. They are very
+  rare.
 - It is plain TypeScript, so Node tests can test it with the test
   documents.
 
@@ -239,9 +267,14 @@ never a page.
 
 - It runs in the library, before the library calls the engine. The engine
   does not change.
-- It reads the normalized source **up to `\begin{document}`**. If the
-  source has no `\begin{document}`, it scans nothing, and the compile
+- It reads the source **up to `\begin{document}`**, with its own parser
+  (not the normalizer). It removes all comments, also where the
+  normalizer keeps them, and it ignores what it does not understand. If
+  the source has no `\begin{document}`, it scans nothing, and the compile
   reports the error.
+- It makes a list of operations, for example
+  `{ "kind": "package", "names": ["pgfplots"], "options": [] }`. The
+  `scan(source)` result has the list as `operations`, for display.
 - It scans the document that the engine compiles. For a `tikz` block, that
   is the document that quartz makes: quartz's preamble, the user's
   preamble, and the block.
@@ -251,7 +284,8 @@ never a page.
 - It maps each name to its file (`X.sty`, `X.cls`,
   `tikzlibraryX.code.tex` or `pgflibraryX.code.tex`, `pgfplots.X.code.tex`),
   and each file to its package with the loaded indexes. Then it adds the
-  closure (lookup order above) and removes the installed packages.
+  closure (lookup order above) and removes the installed packages and the
+  bundle's packages, as for the log.
 - If anything is missing, it returns `needs` before the engine runs.
 
 ### Why only the preamble
@@ -282,8 +316,8 @@ never a page.
 ### Disadvantages and risks
 
 - **False positives cause installs that are not necessary**, for example a
-  load in an `\iffalse` block of the preamble. The normalizer removes
-  comments, and the scan does not read the body, so few remain. If the
+  load in an `\iffalse` block of the preamble. The scan removes comments,
+  and it does not read the body, so few remain. If the
   user refuses such a download, quartz cancels the compile, also when the
   document does not need the package. The `reason` field lets quartz offer
   a compile without the scan in that case (quartz's decision).
@@ -461,9 +495,11 @@ Not decided yet (deferred, 2026-10-19):
    - `formatKey()` hashes every index file of the release, so a scope
      change keeps the key.
 4. **Library, the normalizer:** use it in `formatKey()` and export it for
-   the SVG cache key. Test it with the test documents.
-5. **Library, the scan:** of the preamble, before each compile. Test both
-   paths (scan and log) with the documents in `tex/testdocs/`.
+   the SVG cache key. Test it with the test documents, and with sources
+   that differ only in protected text.
+5. **Library, the scan:** of the preamble, before each compile, with its
+   own parser, and `scan(source)` on the client (with `operations`). Test
+   both paths (scan and log) with the documents in `tex/testdocs/`.
 6. **Measure:** the rounds and the time to the first PDF, before and after,
    for `chessboard` and a document with many packages that are not
    installed.
