@@ -84,12 +84,12 @@
         "archiveBytes": { "description": "Size of TeX Live's archive of the package.", "type": "integer", "minimum": 1 },
         "sha512": { "description": "SHA-512 of TeX Live's archive (texlive.tlpdb, containerchecksum).", "$ref": "#/$defs/sha512" },
         "releaseArchive": {
-          "description": "The package's archive in this release, if the release hosts one. It is not byte-identical to TeX Live's archive.",
+          "description": "The package's archive on a GitHub release, if a release hosts one: this release or another one (for example the release of the repo that this index comes from). It is not byte-identical to TeX Live's archive.",
           "type": "object",
-          "required": ["file", "bytes", "sha512"],
+          "required": ["url", "bytes", "sha512"],
           "additionalProperties": false,
           "properties": {
-            "file": { "description": "Path in the release.", "$ref": "#/$defs/relativePath" },
+            "url": { "description": "Absolute URL of the release asset: https://github.com/OWNER/REPO/releases/download/TAG/NAME.", "type": "string", "pattern": "^https://github\\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/releases/download/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$" },
             "bytes": { "type": "integer", "minimum": 1 },
             "sha512": { "$ref": "#/$defs/sha512" }
           }

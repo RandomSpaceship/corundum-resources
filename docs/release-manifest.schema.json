@@ -9,7 +9,7 @@
   "properties": {
     "format": { "const": "quartz-tex-release" },
     "version": { "const": 1 },
-    "release": { "description": "The release name.", "type": "string", "minLength": 1 },
+    "release": { "description": "The release name: the git tag of the GitHub release. The releaseArchive URLs of the index files name it. \"development\" for a build that is never published.", "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
     "upstream": {
       "description": "The upstream versions that the release was built from.",
       "type": "object",

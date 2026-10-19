@@ -9,8 +9,10 @@ consistency of its files. A flake check (tex-release) runs it.
   only in a measured package, and only if the set differs from the package's.
 - manifest.json lists every other file of the release, with the correct size
   and SHA-512.
-- Each releaseArchive entry agrees with the manifest. Each release archive
-  holds exactly the indexed files of its package, at safe paths.
+- Each releaseArchive URL names this release's tag and an archive of this
+  release by its file name, and agrees with the manifest. Each release archive
+  holds exactly the indexed files of its package, at safe paths. No two
+  archives have the same file name (their asset names).
 - medium.tar.xz holds exactly the files of the medium packages.
 - Each generated file is in the release, with the indexed size.
 - bundle.tar is a plain ustar file, and holds only indexed files and
@@ -24,6 +26,7 @@ consistency of its files. A flake check (tex-release) runs it.
 import argparse
 import hashlib
 import json
+import re
 import sys
 import tarfile
 from pathlib import Path
@@ -31,6 +34,7 @@ from pathlib import Path
 import jsonschema
 
 FORMAT_PATH = "home/web_user/fmt/pdflatex.fmt"
+ASSET_URL = re.compile(r"https://github\.com/[^/]+/[^/]+/releases/download/(?P<tag>[^/]+)/(?P<asset>[^/]+)")
 problems = []
 
 
@@ -122,17 +126,31 @@ def main():
         if path.is_file() and (path.stat().st_size != entry["bytes"] or sha512_of(path) != entry["sha512"]):
             problem(f"{relative_path}: size or SHA-512 differs from the manifest")
 
-    # Release archives: agree with the manifest, and hold the package's files.
+    # Release archives: each URL names this release and one of its archives by
+    # its file name (the asset name), agrees with the manifest, and the archive
+    # holds the package's files.
+    archive_paths = {}
+    for relative_path in manifest["files"]:
+        if relative_path.startswith("archives/"):
+            asset_name = relative_path.rsplit("/", 1)[-1]
+            if asset_name in archive_paths:
+                problem(f"two archives have the asset name {asset_name}")
+            archive_paths[asset_name] = relative_path
     for scope, index in indexes.items():
         for name, package in index["packages"].items():
             archive = package.get("releaseArchive")
             if not archive:
                 continue
-            listed = manifest["files"].get(archive["file"])
+            match = ASSET_URL.fullmatch(archive["url"])
+            relative_path = match and archive_paths.get(match["asset"])
+            if not match or match["tag"] != manifest["release"] or not relative_path:
+                problem(f"{name}: releaseArchive URL {archive['url']} does not name an archive of release {manifest['release']}")
+                continue
+            listed = manifest["files"][relative_path]
             if listed != {"bytes": archive["bytes"], "sha512": archive["sha512"]}:
                 problem(f"{name}: releaseArchive differs from the manifest")
                 continue
-            if archive_listing(release / archive["file"]) != file_sizes(package):
+            if archive_listing(release / relative_path) != file_sizes(package):
                 problem(f"{name}: the release archive does not hold exactly the indexed files")
     medium_files = {path: size for package in indexes["medium"]["packages"].values() for path, size in file_sizes(package).items()}
     if archive_listing(release / "archives" / "medium.tar.xz") != medium_files:

@@ -3,7 +3,8 @@
 // that the lazy directories need no other pass over the files.
 
 export interface ReleaseArchive {
-  file: string;
+  // An absolute URL: a GitHub release asset, in this release or another one.
+  url: string;
   bytes: number;
   sha512: string;
 }

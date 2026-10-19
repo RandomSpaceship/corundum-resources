@@ -3,6 +3,8 @@
 Status: agreed with the maintainer on 2026-10-17 (named keys, two index files,
 SHA-512 everywhere, the bundle as a tar). The `loads` records were added on
 2026-10-19 ([`plans/dependency-closures.md`](plans/dependency-closures.md)).
+On 2026-10-19, `releaseArchive.file` (a path in the release) became
+`releaseArchive.url` (an absolute URL, [`plans/repo-split.md`](plans/repo-split.md)).
 quartz reads these files, so changes need agreement. `tex/release` writes them. JSON Schemas:
 [`index.schema.json`](index.schema.json) and
 [`release-manifest.schema.json`](release-manifest.schema.json). The flake
@@ -30,8 +32,16 @@ quartz ships (or downloads once) the engine, the bundle, the index files and
 the generated files. It downloads a TeX package when a compile result asks
 for it (`needs`, see below), never during a compile.
 
-GitHub release assets cannot be in folders. Phase 7 decides how the paths of
-the release map to asset names.
+GitHub release assets cannot be in folders. The asset name of a package
+archive is its file name, for example `pgf.r78116.tar.xz`, so that the
+`releaseArchive` URLs are known before the upload. Phase 7 decides the asset
+names of the other files.
+
+The release name in `manifest.json` is the git tag of the GitHub release.
+The Nix build (`nix build .#tex-release`) uses the tag `development`, which
+is never published. The release workflow assembles the files again with the
+real tag: `nix run .#tex-release-assemble -- TAG OUT`. This step also runs the
+release check.
 
 ## Terms
 
@@ -62,7 +72,7 @@ All hashes are SHA-512, as 128 lowercase hex digits.
       "revision": 78116,
       "archiveBytes": 718196,
       "sha512": "872356a5…",
-      "releaseArchive": { "file": "archives/hosted/pgf.r78116.tar.xz", "bytes": 714116, "sha512": "…" },
+      "releaseArchive": { "url": "https://github.com/RandomSpaceship/quartz-resources/releases/download/tex-2025.1/pgf.r78116.tar.xz", "bytes": 714116, "sha512": "…" },
       "depends": ["atveryend", "fp", "graphics", "pdftexcmds", "xcolor"],
       "loads": ["amsfonts", "epstopdf-pkg", "graphics", "graphics-cfg", "graphics-def", "kpathsea", "l3backend", "latex", "latexconfig", "xcolor"],
       "files": {
@@ -90,7 +100,7 @@ not in `index-medium.json`.
 | `packages.<name>.revision` | The package's TeX Live revision. |
 | `packages.<name>.archiveBytes` | The size of TeX Live's archive of the package. |
 | `packages.<name>.sha512` | The SHA-512 of TeX Live's archive, from `texlive.tlpdb`. |
-| `packages.<name>.releaseArchive` | Only if the release hosts the package: the archive's path in the release, its size and its SHA-512. This archive is not byte-identical to TeX Live's archive. |
+| `packages.<name>.releaseArchive` | Only if a release hosts the package: the archive's URL, its size and its SHA-512. The URL is a GitHub release asset, `https://github.com/<owner>/<repo>/releases/download/<tag>/<file name>`. It can be in another repo's release (after the repo split, lazytex's). This archive is not byte-identical to TeX Live's archive. |
 | `packages.<name>.depends` | Optional. The packages that this package needs: TeX Live's `depend` entries, without collections and without packages that the index does not have. Only the direct dependencies, so the reader computes the closure. Each name is in the same index file or in `index-medium.json`. |
 | `packages.<name>.loads` | Optional. Present only if the package was measured, and then also when it is empty. All the packages that the measured documents of the package read (not only the direct ones), without the package itself, in alphabetical order. See "Measured loads". |
 | `packages.<name>.files` | The package's files that pdfTeX can read, by path relative to `texmf-dist`. Each entry is the file's size, or `{ "bytes", "loads" }` for an entry file whose measured set is not the same as the package's `loads`. |
@@ -243,8 +253,8 @@ For the packages of `needs`, quartz:
    time.
 2. Downloads each archive asynchronously, with progress, and lets the user
    cancel:
-   1. If the package has a `releaseArchive`, download that file from the
-      release, and verify its SHA-512 against `releaseArchive.sha512`.
+   1. If the package has a `releaseArchive`, download `releaseArchive.url`,
+      and verify its SHA-512 against `releaseArchive.sha512`.
    2. If not, download `archive/<name>.r<revision>.tar.xz` from a TeX Live
       historic mirror (`<mirror>/systems/texlive/<year>/tlnet-final/`), and
       verify its SHA-512 against the package's `sha512`.
@@ -304,7 +314,8 @@ network.
 - Whether quartz ships `index-full-extra.json` or downloads it when it is
   first necessary. The library loads it when quartz calls `findScope()`.
 - The mirror list for mirror packages, and the User-Agent text.
-- How the release paths map to GitHub release asset names (phase 7).
+- The asset names of the release files other than the package archives
+  (phase 7).
 - The target design (not scheduled) changes mirror packages to current TeX Live, with
   a dated snapshot for the pinned packages. The index format can stay the
   same. Mirror packages then need the current `texlive.tlpdb` for the SHA-512

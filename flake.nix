@@ -58,6 +58,8 @@
         loads = tex-index-loads;
         archives = tex-archives;
         js = tex-js;
+        checkRelease = ./tex/tests/check_release.py;
+        schemas = ./docs;
       };
       tex-tests = pkgs.callPackage ./tex/tests {
         release = tex-release;
@@ -154,6 +156,12 @@
           type = "app";
           program = "${browser-lazyfs-tex.browser-test}/bin/test-browser-lazyfs-tex";
           meta.description = "Run a spike suite (for example --configs scopes) on the phase 3 TeX resources";
+        };
+        # Phase 7: assemble a release with its tag in the releaseArchive URLs, and check it.
+        tex-release-assemble = {
+          type = "app";
+          program = "${tex-release.assemble}/bin/tex-release-assemble";
+          meta.description = "Assemble and check the release files for a tag (TAG OUT [OWNER/REPO])";
         };
         # Run the measurement suite in headless Chromium (arguments go to tools/run_browser.py).
         browser-lazyfs-test = {

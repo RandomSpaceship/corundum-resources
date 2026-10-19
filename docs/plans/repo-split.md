@@ -1,7 +1,7 @@
 # Plan: the repo split
 
-Status: decided in part (maintainer, 2026-10-19), not started. One point is
-deferred (see the end).
+Status: decided (maintainer, 2026-10-19), not started. The URL form of
+`releaseArchive` is built.
 
 The library, the engine, the full index and the tools move to a generic
 repo, **`lazytex`**, under the maintainer's name. The name is like
@@ -87,16 +87,46 @@ closures and the scan uses the files and packages of all bundles.
 - **`releaseArchive` points to the parent repo where possible.** A package
   that lazytex hosts points to lazytex's release. Only a package that
   quartz-resources hosts and lazytex does not points to the
-  quartz-resources release. So `full-extra` keeps the entries of
-  lazytex's index without change.
+  quartz-resources release.
 - **A child repo does not host the engine or the library again.** Its
   manifest refers to the files of the parent release, with their SHA-512.
   The parent release attaches the GPL source archives.
 
-## Deferred
+### The URL of a release archive (built 2026-10-19)
 
-- **A `releaseArchive` that points to another repo's release** (maintainer,
-  2026-10-19: the maintainer has a view on it; ask before a design). Now
-  `releaseArchive.file` is a path in the same release. A quartz-resources
-  index refers to lazytex's repacks, so the split needs this form. It also
-  depends on how release paths map to GitHub asset names (phase 7).
+- **`releaseArchive.url` is an absolute URL**, for the repo's own packages
+  too, in place of `releaseArchive.file`. So quartz has one rule: download
+  the URL and verify the SHA-512.
+- **The URL is known before the upload.** A GitHub release asset is at
+  `https://github.com/<owner>/<repo>/releases/download/<tag>/<asset name>`.
+  The asset name of a package archive is its file name (assets cannot be in
+  folders). Only the characters `A-Z a-z 0-9 . _ -` are permitted, because
+  GitHub changes other characters.
+- **The tag comes into the files after the Nix build.** A flake build does
+  not see git tags. `nix build .#tex-release` uses the tag `development`,
+  which is never published, so the tests and local builds need no tag. The
+  release workflow runs `nix run .#tex-release-assemble -- TAG OUT`: the same
+  `make_release.py`, outside the sandbox, with the tag of the workflow. It
+  then runs the release check. The pipeline uses tools that Nix builds, but
+  it is not a Nix build itself.
+- **The release check** makes sure that each URL names the release's tag and
+  an archive of the release, and that no two archives have one asset name.
+
+### How a child repo gets the parent's entries
+
+- **A child fetches the parent's full built index from the published
+  release, and narrows it for its scopes.** It copies each package entry
+  without change, `releaseArchive` included. It does not build the parent's
+  archives again. They would probably be byte-identical (`make_archives.py`
+  sorts the entries and fixes the times, the owners and the xz settings), but
+  only with the same pins: another xz or another TeX Live build gives other
+  SHA-512 values, and only a device would see the fault.
+- **The child's flake pins the parent release**: its tag, and the SHA-512 of
+  the index, in a fixed-output fetch. A change to a new parent release is
+  then a deliberate change (maintainer, 2026-10-19: in the flake for now).
+- **Checks in the child** (`nix flake check`): the fetched index is from the
+  same TeX Live revision as the child's tree, the copied entries are the same
+  as the parent's, and the child's own asset names are all different.
+- **Immutable releases.** A tag can move, and an asset can be deleted or
+  uploaded again. The SHA-512 check finds this, but quartz then fails. So
+  turn on GitHub's immutable releases in both repos.

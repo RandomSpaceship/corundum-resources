@@ -9,7 +9,8 @@ Writes into --out (docs/index-format.md describes each file):
   bundle.tar                    the preloaded bundle (tex/bundle)
   index/index-medium.json, index/index-full-extra.json
                                 the index (tex/index), with a releaseArchive
-                                entry for each package that the release hosts,
+                                entry for each package that the release hosts
+                                (its URL as a GitHub release asset),
                                 and the measured loads records (tex/index,
                                 measure_loads.cjs)
   index/generated/<scope>/<tree>/<path>
@@ -20,12 +21,20 @@ Writes into --out (docs/index-format.md describes each file):
                                 the wrapper library (js/)
 
   python3 make_release.py --engine ENGINE --bundle BUNDLE --index INDEX --loads LOADS \
-      --archives ARCHIVES --js JS --release NAME --out OUT
+      --archives ARCHIVES --js JS --release TAG --repository OWNER/REPO --out OUT
+
+The release name is the git tag of the GitHub release. The URL of each
+release archive is https://github.com/OWNER/REPO/releases/download/TAG/NAME,
+where NAME is the archive's file name (GitHub release assets cannot be in
+folders). The Nix build (`nix build .#tex-release`) uses the tag
+"development", which is never published. The release workflow runs this
+script with the real tag (`nix run .#tex-release-assemble`).
 """
 
 import argparse
 import hashlib
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -51,9 +60,15 @@ def main():
     parser.add_argument("--loads", required=True, help="the output of measure_loads.cjs (loads.json)")
     parser.add_argument("--archives", required=True)
     parser.add_argument("--js", required=True, help="the output of nix build .#tex-js")
-    parser.add_argument("--release", required=True, help="the release name, for example tex-2025.1")
+    parser.add_argument("--release", required=True, help="the release name: the git tag, for example tex-2025.1")
+    parser.add_argument("--repository", required=True, help="the GitHub repository of the release, OWNER/REPO")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", args.release):
+        raise SystemExit(f"not a safe tag for a URL: {args.release!r}")
+    if not re.fullmatch(r"[A-Za-z0-9._-]+/[A-Za-z0-9._-]+", args.repository):
+        raise SystemExit(f"not OWNER/REPO: {args.repository!r}")
+    asset_base_url = f"https://github.com/{args.repository}/releases/download/{args.release}/"
     engine, bundle, index_dir, archives_dir, out = (Path(value) for value in
                                                     (args.engine, args.bundle, args.index, args.archives, args.out))
 
@@ -62,6 +77,13 @@ def main():
     copy(bundle / "bundle.tar", out / "bundle.tar")
     shutil.copytree(index_dir / "generated", out / "index" / "generated")
     archives = json.loads((archives_dir / "archives.json").read_text())
+    asset_names = [Path(archive["file"]).name for archive in archives["hosted"].values()] + ["medium.tar.xz"]
+    if len(set(asset_names)) != len(asset_names):
+        raise SystemExit("two release archives have the same file name, so they would have the same asset name")
+    # GitHub changes other characters in asset names, and the URL would not match.
+    unsafe = [name for name in asset_names if not re.fullmatch(r"[A-Za-z0-9._-]+", name)]
+    if unsafe:
+        raise SystemExit(f"archive file names that are not safe asset names: {unsafe}")
     shutil.copytree(archives_dir / "hosted", out / "archives" / "hosted")
     copy(archives_dir / "medium.tar.xz", out / "archives" / "medium.tar.xz")
     # The library for quartz. core.cjs is for Node tools only.
@@ -87,8 +109,8 @@ def main():
                 for relative_path, file_loads in record["files"].items():
                     files[relative_path] = {"bytes": files[relative_path], "loads": file_loads}
             if archive:
-                package["releaseArchive"] = {"file": f"archives/{archive['file']}", "bytes": archive["bytes"],
-                                             "sha512": archive["sha512"]}
+                package["releaseArchive"] = {"url": asset_base_url + Path(archive["file"]).name,
+                                             "bytes": archive["bytes"], "sha512": archive["sha512"]}
             package["files"] = files
         (out / "index" / f"index-{scope}.json").write_text(json.dumps(index, separators=(",", ":")))
 

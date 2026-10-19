@@ -113,5 +113,5 @@ compile that starts from a format is faster.
 | 4. Format file | Partly done: `pdflatex.fmt` is in the bundle. quartz owns the shared format. |
 | 5. SVG output | Complete: quartz converts in Rust. This repo has the reference set. |
 | 6. Wrapper library | Complete in this repo: the library is in the release, with its API in `js/README.md`. The measured closures, the scan and the normalizer are built. Next: the repo split ([`plans/repo-split.md`](plans/repo-split.md)), and quartz's integration. |
-| 7. Release pipeline | Not started |
+| 7. Release pipeline | Not started. The release files name their tag in the archive URLs (`tex-release-assemble`). |
 | 8. Mobile measurements | Not started |
