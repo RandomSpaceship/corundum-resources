@@ -123,6 +123,27 @@ the same time. It compiles the WebAssembly during the download
   68 ms. Measure there (phase 8) before you count on a gain. Keep the change
   if it does not make the start slower.
 
+## A scope change in the same worker (2026-10-19)
+
+`setScope()` now keeps the worker (step 3 of
+[`plans/dependency-closures.md`](../plans/dependency-closures.md)). The
+worker makes a new engine from the compiled engine, the bundle and the
+indexes that it has. Chromium (headless, the pinned nixpkgs version), the
+browser test, desktop, after `findScope()` loaded `index-full-extra.json`.
+Raw results: [`js/tests/results/20261019-chromium-scope-change.json`](../../js/tests/results/20261019-chromium-scope-change.json).
+
+| Step | Start (medium) | Change to full |
+|---|---|---|
+| Downloads (engine, index, bundle) | 41 ms | 0 ms |
+| Scope table | 25 ms | 73 ms |
+| WebAssembly start | 7 ms | 4 ms |
+| Bundle: copy into the file system | 12 ms | 19 ms |
+| **Ready** | **92 ms** | **99 ms** |
+
+Before, a change started a new worker, which downloaded the engine and the
+bundle again and parsed both index files again. The memory peak, while the
+old engine waits for the garbage collector, is not measured (phase 8).
+
 ## Not done
 
 - Measurements on the Pixel 9 with the library (phase 8), and in quartz's

@@ -60,8 +60,7 @@ the decisions and their reasons.
    | Status | Meaning | What quartz does |
    |---|---|---|
    | `ok` | A PDF, and the packages that the compile read (`packagesRead`). | Convert to SVG, and cache it. |
-   | `needs` | Packages that are not installed, each with the reason. | Read their archives from the index. Show a warning (for mirror packages) and the progress. Download, verify the SHA-512, unpack, call `packagesInstalled()`, and compile again. |
-   | `needsScope` | A file that only the full scope has. | Show a warning, call `setScope('full')` (with progress), and compile again. |
+   | `needs` | Packages that are not installed, each with the reason, and files that no loaded index has. | For packages: read their archives from the index. Show a warning (for mirror packages) and the progress. Download, verify the SHA-512, unpack, call `packagesInstalled()`, and compile again. For files: call `findScope()`, show a warning, call `setScope()`, and compile again. If no scope has the files, show the errors. |
    | `error` | TeX's messages, with line numbers. | Show them in the editor. |
    | `timeout`, `crashed` | The compile did not finish. The client stopped the worker. | Show the error. The next compile starts a new worker, with the same packages and formats. |
 

@@ -9,14 +9,14 @@
 //   formats.
 // - The engine never waits for the network. A compile that needs packages
 //   returns needs; quartz installs them, calls packagesInstalled(), and
-//   compiles again. A compile that needs the full scope returns
-//   needsScope; quartz calls setScope('full') and compiles again.
+//   compiles again. For files that no loaded index has (needs.files), quartz
+//   can call findScope(), then setScope(), and compile again.
+// - A scope is a list of index files. The library knows no scope names.
 
 import type { NeedReason, Outcome, PackageNeed } from './analysis';
-import type { InitResult, Progress, WorkerCompileResult, WorkerFormatResult, WorkerMessage, WorkerRequest } from './protocol';
-import type { ScopeName } from './scope';
+import type { FindScopeResult, InitResult, Progress, Scope, WorkerCompileResult, WorkerFormatResult, WorkerMessage, WorkerRequest } from './protocol';
 
-export type { NeedReason, Outcome, PackageNeed, Progress, ScopeName };
+export type { FindScopeResult, NeedReason, Outcome, PackageNeed, Progress, Scope };
 export type { TexError } from './log';
 export { formatSource, toPreambleForm, type FormatContents } from './formats';
 
@@ -28,8 +28,10 @@ export interface TexEngineOptions {
   // Makes the engine's worker from worker.js, as a classic worker. A worker
   // must come from the app's origin, so quartz makes it.
   createWorker: () => Worker;
-  // The device's scope (quartz saves it). Default: medium.
-  scope?: ScopeName;
+  // The scope to start in (quartz saves it for the device): the paths of its
+  // index files below baseUrl, the lowest layer first, for example
+  // ['index/index-medium.json'].
+  scope: Scope;
   // The packages in the package cache.
   installedPackages?: string[];
   // The default time limit of a compile or format build. Default: 60 s.
@@ -58,7 +60,7 @@ class WorkerStopped extends Error {
 export class TexEngine {
   private worker: Worker | null = null;
   private starting: Promise<InitResult> | null = null;
-  private scopeName: ScopeName;
+  private currentScope: Scope;
   private readonly installed: Set<string>;
   private readonly formats = new Map<string, Uint8Array>();
   private readonly pending = new Map<number, { resolve: (value: unknown) => void; reject: (error: Error) => void }>();
@@ -69,13 +71,14 @@ export class TexEngine {
 
   constructor(options: TexEngineOptions) {
     if (!options.baseUrl.endsWith('/')) throw new Error('baseUrl must end with /');
+    if (!options.scope?.length) throw new Error('scope must list at least one index file');
     this.options = options;
-    this.scopeName = options.scope ?? 'medium';
+    this.currentScope = [...options.scope];
     this.installed = new Set(options.installedPackages ?? []);
   }
 
-  get scope(): ScopeName {
-    return this.scopeName;
+  get scope(): Scope {
+    return [...this.currentScope];
   }
 
   // Start the worker now, so that the first compile does not wait for it.
@@ -124,14 +127,35 @@ export class TexEngine {
     });
   }
 
-  // Change the scope. The worker starts again in the new scope, with
-  // progress reports.
-  setScope(scope: ScopeName): Promise<InitResult | null> {
+  // Change the scope. A running worker makes a new engine in the new scope
+  // from the files that it has, and loads only the index files that it does
+  // not have (with progress reports). Without a worker, the next start uses
+  // the new scope.
+  setScope(scope: Scope): Promise<InitResult | null> {
+    if (!scope.length) return Promise.reject(new Error('scope must list at least one index file'));
     return this.enqueue(async () => {
-      if (scope === this.scopeName && this.worker) return null;
-      this.scopeName = scope;
-      this.stopWorker();
-      return this.ensureStarted();
+      const same = scope.length === this.currentScope.length && scope.every((path, position) => path === this.currentScope[position]);
+      if (same && this.worker) return null;
+      this.currentScope = [...scope];
+      if (!this.worker) return this.ensureStarted();
+      const worker = this.worker;
+      const starting = this.initWorker(worker);
+      this.starting = starting;
+      starting.catch(() => {
+        if (this.starting === starting) this.starting = null;
+      });
+      return starting;
+    });
+  }
+
+  // The first of the candidate scopes (smallest first) that has all the
+  // files, for example the `files` of a needs result, and the files that no
+  // candidate has. The worker loads a candidate's index files only when it
+  // gets to it, and keeps them until the next scope change.
+  findScope(files: string[], candidates: Scope[]): Promise<FindScopeResult> {
+    return this.enqueue(async () => {
+      await this.ensureStarted();
+      return (await this.request({ command: 'findScope', args: { files, candidates } })) as FindScopeResult;
     });
   }
 
@@ -147,7 +171,9 @@ export class TexEngine {
           return response.json();
         })
         .then((manifest: { upstream: unknown; files: Record<string, { sha512: string }> }) => [
-          ...['busytex/busytex.wasm', 'busytex/busytex.js', 'bundle.tar', 'index/index-medium.json', 'index/index-full-extra.json']
+          // Every index file of the release, so that a scope change keeps the key.
+          ...['busytex/busytex.wasm', 'busytex/busytex.js', 'bundle.tar',
+            ...Object.keys(manifest.files).filter((path) => /^index\/[^/]+\.json$/.test(path)).sort()]
             .map((path) => manifest.files[path].sha512),
           JSON.stringify(manifest.upstream),
         ].join('\n'));
@@ -203,10 +229,17 @@ export class TexEngine {
       event.preventDefault();
       if (this.worker === worker) this.failWorker(new WorkerStopped('crashed', event.message || 'the worker stopped with an error'));
     };
+    return this.initWorker(worker);
+  }
+
+  // Start the engine in the worker, in the current scope, with the installed
+  // packages and the formats. Also for a scope change: the worker drops its
+  // engine and makes a new one.
+  private async initWorker(worker: Worker): Promise<InitResult> {
     try {
       const result = (await this.request({
         command: 'init',
-        args: { baseUrl: this.options.baseUrl, scope: this.scopeName, installedPackages: [...this.installed] },
+        args: { baseUrl: this.options.baseUrl, scope: [...this.currentScope], installedPackages: [...this.installed] },
       })) as InitResult;
       for (const [formatName, bytes] of this.formats) {
         if (this.worker !== worker) throw new WorkerStopped('crashed', 'the worker was stopped');
@@ -214,8 +247,8 @@ export class TexEngine {
       }
       return result;
     } catch (error) {
-      // setScope() or stop() can stop this worker during its start, and a
-      // new worker can start after that. Stop only this worker.
+      // stop() can stop this worker during its start, and a new worker can
+      // start after that. Stop only this worker.
       if (this.worker === worker) this.stopWorker();
       throw error;
     }

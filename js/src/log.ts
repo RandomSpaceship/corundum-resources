@@ -40,6 +40,18 @@ const MISSING_FILE_PATTERNS: Array<[RegExp, (name: string) => string[]]> = [
   [/^!pdfTeX error: [^(]*\(file ([^)]+)\): cannot open/gm, (name) => [name]],
 ];
 
+// The forms of a missing file's name that TeX can also read: the other
+// candidates that the log patterns give for it. findScope() uses them,
+// because a needs result names only the first candidate.
+export function alternativeFileNames(name: string): string[] {
+  const tikzLibrary = /^tikzlibrary(.+)\.code\.tex$/.exec(name);
+  if (tikzLibrary) return [name, `pgflibrary${tikzLibrary[1]}.code.tex`];
+  const pgfplotsLibrary = /^pgflibrarypgfplots\.(.+)\.code\.tex$/.exec(name);
+  if (pgfplotsLibrary) return [name, `tikzlibrarypgfplots.${pgfplotsLibrary[1]}.code.tex`];
+  if (name.endsWith('.tex')) return [name, name.slice(0, -'.tex'.length)];
+  return /\.[a-z0-9]+$/i.test(name) ? [name] : [name, name + '.tex'];
+}
+
 // For each missing file in the log: the names to look for in the index, in
 // order of preference.
 export function missingFileCandidates(log: string | null | undefined): string[][] {

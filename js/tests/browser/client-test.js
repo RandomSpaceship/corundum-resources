@@ -24,6 +24,10 @@ const brief = (result) => ({
 const MINIMAL = '\\documentclass{standalone}\\usepackage{tikz}\\begin{document}\\tikz\\draw (0,0) -- (1,1);\\end{document}\n';
 const TIKZ_CD = '\\documentclass{standalone}\\usepackage{tikz-cd}\\begin{document}\\begin{tikzcd} A \\arrow[r] & B \\end{tikzcd}\\end{document}\n';
 const LOOP = '\\documentclass{article}\\begin{document}\\loop\\iftrue\\repeat\\end{document}\n';
+const MEDIUM = ['index/index-medium.json'];
+const FULL = ['index/index-medium.json', 'index/index-full-extra.json'];
+const sameScope = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const stagesOf = (reports) => [...new Set(reports.map(({ stage }) => stage))];
 const BROKEN = '\\documentclass{standalone}\n\\usepackage{tikz}\n\\begin{document}\n\\thiscommanddoesnotexist\n\\end{document}\n';
 
 // Compile, and tell the client about the packages that a result needs.
@@ -49,6 +53,7 @@ async function run() {
   const engine = createTexEngine({
     baseUrl: new URL('/', location.href).href,
     createWorker: () => new Worker('/js/worker.js'),
+    scope: MEDIUM,
     onProgress: (report) => progress.push(report),
   });
 
@@ -58,7 +63,7 @@ async function run() {
   const bundleReports = progress.filter(({ stage }) => stage === 'bundle');
   const lastBundle = bundleReports[bundleReports.length - 1];
   check('start: the bundle progress ends at its total', lastBundle && lastBundle.total && lastBundle.loaded === lastBundle.total, lastBundle);
-  check('start: medium scope', started.scope === 'medium' && engine.scope === 'medium', started);
+  check('start: the scope that the app gave', sameScope(started.scope, MEDIUM) && sameScope(engine.scope, MEDIUM), started);
 
   const minimal = await engine.compile(MINIMAL);
   check('compile: a bundle document gives a PDF', minimal.status === 'ok' && isPdf(minimal.pdf), brief(minimal));
@@ -89,26 +94,38 @@ async function run() {
 
   progress.length = 0;
   const scopeNeed = await engine.compile(chessboard);
-  check('needsScope: chessboard needs the full scope', scopeNeed.status === 'needsScope' && scopeNeed.scope === 'full' && scopeNeed.missingFiles.includes('chessboard.sty'), brief(scopeNeed));
-  check('needsScope: the worker loaded the extra index, with progress', progress.some(({ stage }) => stage === 'extraIndex'), [...new Set(progress.map(({ stage }) => stage))]);
+  check('needs: chessboard has a file that no loaded index has', scopeNeed.status === 'needs' && scopeNeed.packages.length === 0
+    && sameScope(scopeNeed.files, ['chessboard.sty']), brief(scopeNeed));
+  check('needs: the compile loaded no other index', progress.length === 0, stagesOf(progress));
+  const found = await engine.findScope(scopeNeed.files, [MEDIUM, FULL]);
+  check('findScope: the full scope has chessboard.sty', sameScope(found.scope, FULL) && found.files.length === 0, found);
+  check('findScope: it loaded the extra index, with progress', sameScope(stagesOf(progress), ['index']), stagesOf(progress));
+  const notFound = await engine.findScope(['no-such-package.sty'], [MEDIUM, FULL]);
+  check('findScope: no scope has a wrong name', notFound.scope === null && sameScope(notFound.files, ['no-such-package.sty']), notFound);
   progress.length = 0;
-  const switched = await engine.setScope('full');
-  check('setScope: the worker starts again in the full scope, with progress', switched && switched.scope === 'full' && progress.some(({ stage }) => stage === 'index'), switched);
+  const switched = await engine.setScope(FULL);
+  check('setScope: the same worker changes to the full scope', switched && sameScope(switched.scope, FULL) && sameScope(engine.scope, FULL), switched);
+  check('setScope: no download and no index parse again (only the file nodes)', sameScope(stagesOf(progress), ['files']), stagesOf(progress));
+  const formatAfterScope = await engine.compile(MINIMAL, { format: 'tikz' });
+  check('setScope: the new engine has the format', formatAfterScope.status === 'ok' && isPdf(formatAfterScope.pdf), brief(formatAfterScope));
   const { result: chess, rounds } = await compileInRounds(engine, chessboard);
   check('full scope: chessboard compiles after its installs', chess.status === 'ok' && isPdf(chess.pdf), { rounds, result: brief(chess) });
   check('full scope: packagesRead names chessboard', chess.packagesRead && chess.packagesRead.includes('chessboard'), chess.packagesRead);
 
-  const timings = { start: started.timings, minimalRunMs: minimal.runMs, formatRunMs: format.runMs };
+  const timings = { start: started.timings, setScope: switched && switched.timings, minimalRunMs: minimal.runMs, formatRunMs: format.runMs };
   engine.stop();
 
   // A scope change right after start(), without a wait: the start and the
   // scope change must not stop each other's worker.
-  const second = createTexEngine({ baseUrl: new URL('/', location.href).href, createWorker: () => new Worker('/js/worker.js') });
-  const [secondStart, secondScope] = await Promise.all([second.start(), second.setScope('full')]);
+  const second = createTexEngine({ baseUrl: new URL('/', location.href).href, createWorker: () => new Worker('/js/worker.js'), scope: MEDIUM });
+  const [secondStart, secondScope] = await Promise.all([second.start(), second.setScope(FULL)]);
   const secondCompile = await second.compile(MINIMAL);
   check('queue: start() and then setScope() at once give the full scope, and a compile works',
-    secondStart.scope === 'medium' && secondScope && secondScope.scope === 'full' && secondCompile.status === 'ok',
+    sameScope(secondStart.scope, MEDIUM) && secondScope && sameScope(secondScope.scope, FULL) && secondCompile.status === 'ok',
     { secondStart: secondStart.scope, secondScope: secondScope && secondScope.scope, compile: brief(secondCompile) });
+  let threw = false;
+  try { createTexEngine({ baseUrl: '/', createWorker: () => null, scope: [] }); } catch { threw = true; }
+  check('options: an empty scope is an error', threw);
   second.stop();
   return timings;
 }

@@ -19,10 +19,15 @@ esbuild.
 ```ts
 import { createTexEngine } from './vendor/quartz-tex/js/client.js';
 
+// The app's scopes, smallest first. A scope is a list of index files below
+// baseUrl, the lowest layer first.
+const MEDIUM = ['index/index-medium.json'];
+const FULL = ['index/index-medium.json', 'index/index-full-extra.json'];
+
 const tex = createTexEngine({
   baseUrl: 'http://quartz-tex.localhost/',   // the custom scheme; ends with '/'
   createWorker: () => new Worker(new URL('./vendor/quartz-tex/js/worker.js', import.meta.url)),
-  scope: savedScope,                          // 'medium' (default) or 'full'
+  scope: savedScope ?? MEDIUM,                // necessary: the library has no default scope
   installedPackages: await listPackageCache(),
   onProgress: ({ stage, loaded, total }) => showStartProgress(stage, loaded, total),
 });
@@ -39,12 +44,17 @@ for (;;) {
     await tex.packagesInstalled(result.packages.map((packageNeed) => packageNeed.name));
     continue;
   }
-  if (result.status === 'needsScope') {
-    // Warn, and save the scope for the device.
-    await tex.setScope('full');
-    continue;
+  if (result.status === 'needs' && result.files.length) {
+    // Files that no loaded index has: look for a larger scope.
+    const found = await tex.findScope(result.files, [MEDIUM, FULL]);
+    if (found.scope) {
+      // Warn, and save the scope for the device.
+      await tex.setScope(found.scope);
+      continue;
+    }
+    // No scope has them: a wrong name, or a package that TeX Live does not have.
   }
-  showErrors(result);  // 'error' (with line numbers), 'timeout' or 'crashed'
+  showErrors(result);  // 'error' and 'needs' (with line numbers), 'timeout' or 'crashed'
   break;
 }
 ```
@@ -61,7 +71,7 @@ The release files at their release paths, and the installed packages:
 |---|---|
 | `busytex/busytex.js`, `busytex/busytex.wasm` | The engine. Serve `busytex.wasm` with `Content-Type: application/wasm`, so that the worker can compile it during the download. |
 | `bundle.tar`, `manifest.json` | The bundle, and the manifest (for `formatKey()`). |
-| `index/index-medium.json`, `index/index-full-extra.json`, `index/generated/…` | The index and the generated files. |
+| `index/index-medium.json`, `index/index-full-extra.json`, `index/generated/…` | The index and the generated files. The generated files of a scope are in `generated/<scope>/` next to its last index file, where `<scope>` is that index's `scope` value. |
 | `texlive/texmf-dist/<path>` | The files of the installed packages, from the package cache. |
 
 The worker reads TeX files with synchronous `GET` requests (`responseType`
@@ -78,7 +88,8 @@ The worker reads TeX files with synchronous `GET` requests (`responseType`
 | `loadFormat(name, bytes)` | Loads a format from quartz's cache. |
 | `formatKey(source, { mylatexformat })` | The cache key of a format: a SHA-512 of the engine, the bundle, the index files, the upstream versions and the source. A new release with a changed package gives a new key. |
 | `packagesInstalled(names)` | Tells the engine about new packages in the package cache. |
-| `setScope(scope)` | Starts the worker again in another scope. |
+| `findScope(files, candidates)` | The first of the candidate scopes (smallest first) that has all the files, as `{ scope, files }`: `scope` is `null` if no candidate has them all, and `files` has the files that no candidate has. A name also matches its other forms (for example `pgflibraryX.code.tex` for `tikzlibraryX.code.tex`). The worker loads a candidate's index files only when it gets to it. |
+| `setScope(scope)` | Changes the scope. The worker keeps the engine file, the bundle and the index files that it has (also the ones that `findScope()` loaded), and makes a new engine. It loads only the index files that it does not have. |
 | `scope` | The current scope. |
 | `stop()` | Stops the worker. The next operation starts a new one. |
 
@@ -93,7 +104,6 @@ Only `stop()` acts at once, also during a compile.
 |---|---|
 | `ok` | `pdf` (or `fmt` for `buildFormat()`). |
 | `needs` | `packages`: the packages to install, as `{ name, reason, files, requiredBy }`. `files`: file names that no loaded index has. `errors`: TeX's errors, as in `error`. |
-| `needsScope` | `scope: 'full'`, `missingFiles` |
 | `error` | `errors`: `{ message, line, context }`. `line` is the line of the document, or `null`. |
 | `timeout` | `timeoutMs`. The worker was stopped. |
 | `crashed` | `message`. The engine aborted, and the worker was stopped. |

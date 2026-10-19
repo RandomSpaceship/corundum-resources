@@ -7,18 +7,25 @@
 
 import { analyzeCompile, type AnalysisContext, type Outcome } from './analysis';
 import { createEngine, type BusytexFactory, type CompileOutput, type Engine, type FormatOutput } from './engine';
-import { bundlePackagesOf, readTarBundle } from './filesystem';
-import { missingFileCandidates } from './log';
-import type { InitArguments, InitResult, Progress, WorkerCompileResult, WorkerFormatResult, WorkerMessage, WorkerRequest } from './protocol';
-import { buildScopeTable, packagesByFileNameOf, type TexIndex } from './scope';
+import { bundlePackagesOf, readTarBundle, type TarBundle } from './filesystem';
+import { alternativeFileNames } from './log';
+import type { FindScopeResult, InitArguments, InitResult, Progress, WorkerCompileResult, WorkerFormatResult, WorkerMessage, WorkerRequest } from './protocol';
+import { buildScopeTable, fileNamesOfIndex, findScopeIn, type TexIndex } from './scope';
 
 declare const self: DedicatedWorkerGlobalScope & { busytex?: BusytexFactory };
 
 let engine: Engine | null = null;
 let baseUrl = '';
-let extraFileNames: Map<string, string[]> | null = null;
 // The packages that have files in the bundle (AnalysisContext).
 let bundlePackages: ReadonlySet<string> = new Set();
+// What a scope change (a second init) uses again: the compiled engine, the
+// bundle, and the parsed index files by path. The worker keeps the indexes
+// of the current scope, and the indexes that findScope() loaded until the
+// next scope change.
+let wasmModule: Promise<WebAssembly.Module> | null = null;
+let bundle: Promise<TarBundle> | null = null;
+const indexes = new Map<string, Promise<TexIndex>>();
+const fileNames = new Map<string, Set<string>>();
 
 const post = (message: WorkerMessage, transfer: Transferable[] = []) => self.postMessage(message, transfer);
 const report = (progress: Progress) => post({ progress });
@@ -66,13 +73,50 @@ async function fetchJson<T>(url: string, stage: Progress['stage']): Promise<T> {
   return JSON.parse(text) as T;
 }
 
+// A download that the worker keeps. A failed one is not kept: the next
+// call tries again.
+function kept<T>(promise: Promise<T>, forget: () => void): Promise<T> {
+  promise.catch(forget);
+  return promise;
+}
+
+function loadIndex(path: string): Promise<TexIndex> {
+  let index = indexes.get(path);
+  if (!index) {
+    index = kept(fetchJson<TexIndex>(baseUrl + path, 'index'), () => indexes.delete(path));
+    indexes.set(path, index);
+  }
+  return index;
+}
+
+function fileNamesOf(path: string, index: TexIndex): Set<string> {
+  let names = fileNames.get(path);
+  if (!names) {
+    names = fileNamesOfIndex(index);
+    fileNames.set(path, names);
+  }
+  return names;
+}
+
+// The generated files of a scope are next to its last index file, in
+// generated/<the index's scope>/.
+const generatedPrefixOf = (indexPath: string) => indexPath.slice(0, indexPath.lastIndexOf('/') + 1) + 'generated/';
+
+// Start the engine in a scope. A second init (a scope change) drops the
+// engine first, and makes a new one from what the worker has: no download
+// or parse again, except for index files that it does not have.
 async function init({ baseUrl: newBaseUrl, scope, installedPackages }: InitArguments): Promise<InitResult> {
-  if (engine) throw new Error('the worker has an engine already; make a new worker');
+  if (!scope.length) throw new Error('the scope has no index files');
+  if (baseUrl && newBaseUrl !== baseUrl) throw new Error('the worker has another baseUrl; make a new worker');
+  // The old engine's memory is free when the garbage collector runs.
+  engine = null;
   baseUrl = newBaseUrl;
   const startTime = performance.now();
-  report({ stage: 'engine', loaded: 0, total: null });
-  self.importScripts(baseUrl + 'busytex/busytex.js');
-  if (!self.busytex) throw new Error('busytex.js did not define busytex');
+  if (!self.busytex) {
+    report({ stage: 'engine', loaded: 0, total: null });
+    self.importScripts(baseUrl + 'busytex/busytex.js');
+    if (!self.busytex) throw new Error('busytex.js did not define busytex');
+  }
   const scriptMs = performance.now() - startTime;
 
   // The downloads, and the compile of busytex.wasm, run at the same time.
@@ -80,19 +124,25 @@ async function init({ baseUrl: newBaseUrl, scope, installedPackages }: InitArgum
   const loadStart = performance.now();
   const sinceLoadStart = <T>(promise: Promise<T>): Promise<[T, number]> =>
     promise.then((value) => [value, performance.now() - loadStart]);
-  const indexNames = scope === 'medium' ? ['index-medium'] : ['index-medium', 'index-full-extra'];
-  const [[wasmModule, wasmMs], [indexes, indexMs], [bundleBytes, bundleMs]] = await Promise.all([
-    sinceLoadStart(compileWasm(`${baseUrl}busytex/busytex.wasm`)),
-    sinceLoadStart(Promise.all(indexNames.map((indexName) => fetchJson<TexIndex>(`${baseUrl}index/${indexName}.json`, 'index')))),
-    sinceLoadStart(fetchBytes(baseUrl + 'bundle.tar', 'bundle')),
+  wasmModule ??= kept(compileWasm(`${baseUrl}busytex/busytex.wasm`), () => { wasmModule = null; });
+  bundle ??= kept(fetchBytes(baseUrl + 'bundle.tar', 'bundle').then(readTarBundle), () => { bundle = null; });
+  const [[compiledModule, wasmMs], [scopeIndexes, indexMs], [tarBundle, bundleMs]] = await Promise.all([
+    sinceLoadStart(wasmModule),
+    sinceLoadStart(Promise.all(scope.map(loadIndex))),
+    sinceLoadStart(bundle),
   ]);
   const loadMs = performance.now() - loadStart;
-  const bundle = readTarBundle(bundleBytes);
+  for (const path of [...indexes.keys()]) {
+    if (!scope.includes(path)) {
+      indexes.delete(path);
+      fileNames.delete(path);
+    }
+  }
 
   report({ stage: 'files', loaded: 0, total: null });
   const tableStart = performance.now();
-  const scopeTable = buildScopeTable(indexes);
-  bundlePackages = bundlePackagesOf(bundle, scopeTable);
+  const scopeTable = buildScopeTable(scopeIndexes, generatedPrefixOf(scope[scope.length - 1]));
+  bundlePackages = bundlePackagesOf(tarBundle, scopeTable);
   const tableMs = performance.now() - tableStart;
   engine = await createEngine({
     busytex: self.busytex,
@@ -101,8 +151,8 @@ async function init({ baseUrl: newBaseUrl, scope, installedPackages }: InitArgum
     baseUrl,
     fetchSync,
     installedPackages,
-    bundle,
-    wasmModule,
+    bundle: tarBundle,
+    wasmModule: compiledModule,
   });
   return {
     scope,
@@ -117,27 +167,26 @@ async function init({ baseUrl: newBaseUrl, scope, installedPackages }: InitArgum
   };
 }
 
-// The outcome of a run. In the medium scope, a file that no medium package
-// has makes the worker load index-full-extra.json once, to check whether
-// the full scope has it. The full scope has no other scope to check.
-async function outcomeOf(output: CompileOutput | FormatOutput, succeeded: boolean): Promise<Outcome> {
+// The first candidate scope that has all the file names. The worker loads a
+// candidate's index files only when it gets to that candidate.
+async function findScope({ files, candidates }: { files: string[]; candidates: string[][] }): Promise<FindScopeResult> {
+  const foundSomewhere = new Set<string>();
+  for (const candidate of candidates) {
+    const candidateIndexes = await Promise.all(candidate.map(loadIndex));
+    const pathOf = new Map(candidateIndexes.map((index, position) => [index, candidate[position]]));
+    const { scope, files: missing } = findScopeIn(files, [{ scope: candidate, indexes: candidateIndexes }],
+      (index) => fileNamesOf(pathOf.get(index) as string, index), alternativeFileNames);
+    if (scope) return { scope, files: [] };
+    for (const fileName of files) if (!missing.includes(fileName)) foundSomewhere.add(fileName);
+  }
+  return { scope: null, files: files.filter((fileName) => !foundSomewhere.has(fileName)) };
+}
+
+// The outcome of a run.
+function outcomeOf(output: CompileOutput | FormatOutput, succeeded: boolean): Outcome {
   const current = engine as Engine;
-  const run = { succeeded, log: output.log, terminal: output.stdout };
   const context: AnalysisContext = { isInstalled: (name) => current.files.isInstalled(name), bundlePackages };
-  let outcome = analyzeCompile(run, current.scope, context);
-  if (outcome.status === 'error' && current.scope.scope === 'medium' && !extraFileNames) {
-    const unknownInMedium = missingFileCandidates(`${output.log ?? ''}\n${output.stdout}`)
-      .some((candidates) => candidates.every((name) => !current.scope.packagesWithFileName(name).length));
-    if (unknownInMedium) {
-      const extraIndex = await fetchJson<TexIndex>(`${baseUrl}index/index-full-extra.json`, 'extraIndex');
-      extraFileNames = packagesByFileNameOf([extraIndex]);
-    }
-  }
-  if (outcome.status === 'error' && extraFileNames) {
-    const names = extraFileNames;
-    outcome = analyzeCompile(run, current.scope, { ...context, fullScopeHas: (name) => names.has(name) });
-  }
-  return outcome;
+  return analyzeCompile({ succeeded, log: output.log, terminal: output.stdout }, current.scope, context);
 }
 
 function runInfo(output: CompileOutput | FormatOutput) {
@@ -162,13 +211,14 @@ function checkCrash(output: CompileOutput | FormatOutput) {
 
 const handlers = {
   init,
+  findScope,
 
   async compile({ source, formatName }: { source: string; formatName: string }): Promise<WorkerCompileResult> {
     const current = requireEngine();
     const output = current.compile(source, { formatName });
     checkCrash(output);
     const succeeded = output.exitCode === 0 && output.pdf !== null;
-    const outcome = await outcomeOf(output, succeeded);
+    const outcome = outcomeOf(output, succeeded);
     return {
       ...outcome,
       ...runInfo(output),
@@ -181,7 +231,7 @@ const handlers = {
     const current = requireEngine();
     const output = current.buildFormat({ formatName, source, mylatexformat });
     checkCrash(output);
-    const outcome = await outcomeOf(output, output.exitCode === 0 && output.fmt !== null);
+    const outcome = outcomeOf(output, output.exitCode === 0 && output.fmt !== null);
     return { ...outcome, ...runInfo(output), fmt: outcome.status === 'ok' ? output.fmt : null };
   },
 

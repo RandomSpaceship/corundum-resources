@@ -2,8 +2,6 @@
 // index files (docs/index-format.md). The table holds directory entries, so
 // that the lazy directories need no other pass over the files.
 
-export type ScopeName = 'medium' | 'full';
-
 export interface ReleaseArchive {
   file: string;
   bytes: number;
@@ -30,8 +28,10 @@ export interface IndexPackage {
 export interface TexIndex {
   format: 'quartz-tex-index';
   version: 1;
-  scope: 'medium' | 'full-extra';
-  extends?: 'medium';
+  // The name of this layer, for example 'medium' or 'full-extra'.
+  scope: string;
+  // The layer under this one, if there is one.
+  extends?: string;
   texlive: { year: number; revision: number; frozen: boolean };
   trees?: { 'texmf-dist': string; 'texmf-var': string };
   packages: Record<string, IndexPackage>;
@@ -54,7 +54,6 @@ export const urlPathOf = (path: string, file: FileEntry): string => file.urlPath
 export type DirectoryTable = Map<string, Map<string, FileEntry | null>>;
 
 export interface ScopeTable {
-  scope: ScopeName;
   indexes: TexIndex[];
   packages: Map<string, IndexPackage>;
   directories: DirectoryTable;
@@ -72,10 +71,10 @@ export function checkIndex(index: TexIndex): void {
   }
 }
 
-// indexes: [index-medium.json] for the medium scope, or
-// [index-medium.json, index-full-extra.json] for the full scope. Generated
-// files come from the last index (the full scope's replace the medium ones),
-// at <generatedPrefix><scope>/<tree>/<path>.
+// indexes: the index files of a scope, the lowest layer first (it has the
+// trees), for example [index-medium.json, index-full-extra.json]. Generated
+// files belong to the scope, so they come from the last index, at
+// <generatedPrefix><its scope>/<tree>/<path>.
 export function buildScopeTable(indexes: TexIndex[], generatedPrefix = 'index/generated/'): ScopeTable {
   indexes.forEach(checkIndex);
   const trees = indexes[0].trees;
@@ -135,7 +134,6 @@ export function buildScopeTable(indexes: TexIndex[], generatedPrefix = 'index/ge
 
   let packagesByFileName: Map<string, string[]> | null = null;
   return {
-    scope: indexes.length === 1 ? 'medium' : 'full',
     indexes,
     packages,
     directories,
@@ -176,6 +174,33 @@ export function packagesByFileNameOf(indexes: TexIndex[]): Map<string, string[]>
     byName.set(name, [...others, ...owners.filter((owner) => !others.includes(owner))]);
   }
   return byName;
+}
+
+// The first of the candidate scopes (each the index files of a scope,
+// smallest first) whose indexes have all the file names. A file name
+// matches if one of its forms (alternativeFileNames()) is in the scope.
+// `files`: the names that no candidate has. `fileNamesOf` gives the file
+// names of one index, so that the worker can keep them.
+export function findScopeIn<T>(fileNames: string[], candidates: Array<{ scope: T; indexes: TexIndex[] }>,
+  fileNamesOf: (index: TexIndex) => ReadonlySet<string> = fileNamesOfIndex,
+  alternativesOf: (fileName: string) => string[] = (fileName) => [fileName]): { scope: T | null; files: string[] } {
+  const foundSomewhere = new Set<string>();
+  for (const { scope, indexes } of candidates) {
+    const nameSets = indexes.map(fileNamesOf);
+    const missing = fileNames.filter((fileName) => !alternativesOf(fileName).some((name) => nameSets.some((names) => names.has(name))));
+    for (const fileName of fileNames) if (!missing.includes(fileName)) foundSomewhere.add(fileName);
+    if (!missing.length) return { scope, files: [] };
+  }
+  return { scope: null, files: fileNames.filter((fileName) => !foundSomewhere.has(fileName)) };
+}
+
+// The file names (the last part of each path) of an index's packages.
+export function fileNamesOfIndex(index: TexIndex): Set<string> {
+  const names = new Set<string>();
+  for (const packageEntry of Object.values(index.packages)) {
+    for (const relativePath of Object.keys(packageEntry.files)) names.add(relativePath.slice(relativePath.lastIndexOf('/') + 1));
+  }
+  return names;
 }
 
 // The packages in `names` and all packages that they depend on.

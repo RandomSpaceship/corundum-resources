@@ -25,7 +25,9 @@ const releaseManifest = JSON.parse(fs.readFileSync(path.join(SITE, 'manifest.jso
 const indexesOf = (scope) => (scope === 'medium' ? [mediumIndex] : [mediumIndex, extraIndex]);
 const bundleDefinition = JSON.parse(fs.readFileSync(process.env.BUNDLE_DOCUMENTS || path.join(__dirname, '..', 'bundle', 'bundle-documents.json')));
 const scopeTables = { medium: library.buildScopeTable(indexesOf('medium')), full: library.buildScopeTable(indexesOf('full')) };
-const extraFileNames = library.packagesByFileNameOf([extraIndex]);
+// The candidate scopes of quartz, smallest first, for findScopeIn().
+const candidateScopes = [{ scope: 'medium', indexes: indexesOf('medium') }, { scope: 'full', indexes: indexesOf('full') }];
+const findScope = (fileNames) => library.findScopeIn(fileNames, candidateScopes, undefined, library.alternativeFileNames);
 
 // TeX's exit() prints this through Emscripten on every run. It is expected.
 const originalConsoleError = console.error;
@@ -73,7 +75,6 @@ function outcomeOf(engine, packageSource, result) {
     {
       isInstalled: (name) => packageSource.installed().includes(name),
       bundlePackages: bundlePackagesOfEngine.get(engine),
-      fullScopeHas: (fileName) => extraFileNames.has(fileName),
     },
   );
 }
@@ -118,6 +119,6 @@ function renderFirstPage(pdfBytes) {
 }
 
 module.exports = {
-  SITE, library, mediumIndex, extraIndex, extraFileNames, releaseManifest, indexesOf, scopeTables, bundleDefinition,
+  SITE, library, mediumIndex, extraIndex, findScope, releaseManifest, indexesOf, scopeTables, bundleDefinition,
   newEngine, outcomeOf, compileInRounds, readBundle, readDocument, assertCompiled, renderFirstPage,
 };

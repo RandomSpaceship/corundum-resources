@@ -1,0 +1,568 @@
+{
+  "results": [
+    {
+      "what": "start: reports progress for the engine, the index and the bundle",
+      "pass": true,
+      "detail": [
+        "engine",
+        "bundle",
+        "index",
+        "files"
+      ]
+    },
+    {
+      "what": "start: the bundle progress ends at its total",
+      "pass": true,
+      "detail": {
+        "stage": "bundle",
+        "loaded": 10352640,
+        "total": 10352640
+      }
+    },
+    {
+      "what": "start: the scope that the app gave",
+      "pass": true,
+      "detail": {
+        "scope": [
+          "index/index-medium.json"
+        ],
+        "files": 27302,
+        "timings": {
+          "scriptMs": 4.799999997019768,
+          "wasmMs": 12.300000011920929,
+          "indexMs": 32.30000001192093,
+          "bundleMs": 41,
+          "loadMs": 41,
+          "tableMs": 25.200000002980232,
+          "instantiateMs": 6.700000002980232,
+          "preloadMs": 11.599999994039536,
+          "registrationMs": 1.5,
+          "totalMs": 92.5
+        }
+      }
+    },
+    {
+      "what": "compile: a bundle document gives a PDF",
+      "pass": true,
+      "detail": {
+        "status": "ok",
+        "log": "000\n 430 hyphenation exceptions out of 8191\n 102i,5n,107p,484b,396s stack positions out of 10000i,1000n,20000p,200000b,200000s\n\nOutput written on main.pdf (1 page, 1065 bytes).\nPDF statistics:\n 11 PDF objects out of 1000 (max. 8388607)\n 7 compressed objects within 1 object stream\n 0 named destinations out of 1000 (max. 500000)\n 13 words of extra memory for PDF output out of 10000 (max. 10000000)\n\n",
+        "runMs": 255.09999999403954,
+        "filesLoaded": 2,
+        "bytesLoaded": 572738,
+        "pdf": 1065,
+        "packagesRead": [
+          "epstopdf-pkg",
+          "graphics",
+          "graphics-cfg",
+          "graphics-def",
+          "iftex",
+          "kpathsea",
+          "l3backend",
+          "latex",
+          "latexconfig",
+          "pgf",
+          "standalone",
+          "tools",
+          "xcolor",
+          "xkeyval"
+        ]
+      }
+    },
+    {
+      "what": "compile: packagesRead names the packages that it read",
+      "pass": true,
+      "detail": [
+        "epstopdf-pkg",
+        "graphics",
+        "graphics-cfg",
+        "graphics-def",
+        "iftex",
+        "kpathsea",
+        "l3backend",
+        "latex",
+        "latexconfig",
+        "pgf",
+        "standalone",
+        "tools",
+        "xcolor",
+        "xkeyval"
+      ]
+    },
+    {
+      "what": "needs: tikz-cd is not installed, and the log names its file",
+      "pass": true,
+      "detail": {
+        "status": "needs",
+        "packages": [
+          {
+            "name": "tikz-cd",
+            "reason": "log",
+            "files": [
+              "tikz-cd.sty"
+            ]
+          }
+        ],
+        "files": [],
+        "errors": [
+          {
+            "message": "LaTeX Error: File `tikz-cd.sty' not found.",
+            "line": null,
+            "context": "Type X to quit or <RETURN> to proceed,\nor enter new name. (Default extension: sty)\n\nEnter file name:"
+          },
+          {
+            "message": "Emergency stop.",
+            "line": 1,
+            "context": "<read *> \n         \nl.1 ...class{standalone}\\usepackage{tikz-cd}\\begin"
+          }
+        ],
+        "log": "trings out of 468659\n 14504 string characters out of 5447011\n 433756 words of memory out of 5000000\n 29676 multiletter control sequences out of 15000+600000\n 627721 words of font info for 40 fonts, out of 8000000 for 9000\n 430 hyphenation exceptions out of 8191\n 57i,0n,71p,311b,36s stack positions out of 10000i,1000n,20000p,200000b,200000s\n!  ==> Fatal error occurred, no output PDF file produced!\n",
+        "runMs": 59.599999994039536,
+        "filesLoaded": 0,
+        "bytesLoaded": 0,
+        "pdf": null,
+        "packagesRead": [
+          "iftex",
+          "kpathsea",
+          "latex",
+          "standalone",
+          "tools",
+          "xkeyval"
+        ]
+      }
+    },
+    {
+      "what": "needs: after the install, it compiles",
+      "pass": true,
+      "detail": {
+        "status": "ok",
+        "log": "50s stack positions out of 10000i,1000n,20000p,200000b,200000s\n</texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb>\nOutput written on main.pdf (1 page, 9686 bytes).\nPDF statistics:\n 16 PDF objects out of 1000 (max. 8388607)\n 10 compressed objects within 1 object stream\n 0 named destinations out of 1000 (max. 500000)\n 13 words of extra memory for PDF output out of 10000 (max. 10000000)\n\n",
+        "runMs": 236,
+        "filesLoaded": 3,
+        "bytesLoaded": 396987,
+        "pdf": 9686,
+        "packagesRead": [
+          "amsfonts",
+          "epstopdf-pkg",
+          "graphics",
+          "graphics-cfg",
+          "graphics-def",
+          "iftex",
+          "kpathsea",
+          "l3backend",
+          "latex",
+          "latexconfig",
+          "pgf",
+          "standalone",
+          "tikz-cd",
+          "tools",
+          "xcolor",
+          "xkeyval"
+        ]
+      }
+    },
+    {
+      "what": "error: message and line",
+      "pass": true,
+      "detail": [
+        {
+          "message": "Undefined control sequence.",
+          "line": 4,
+          "context": "l.4 \\thiscommanddoesnotexist"
+        },
+        {
+          "message": "==> Fatal error occurred, no output PDF file produced!",
+          "line": null,
+          "context": ""
+        }
+      ]
+    },
+    {
+      "what": "format: builds",
+      "pass": true,
+      "detail": {
+        "status": "ok",
+        "log": " 19 for language 8\n  21 for language 7\n  5 for language 6\n  46 for language 5\n  440 for language 4\n  440 for language 3\n  2 for language 1\n  181 for language 0\n0 words of pdfTeX memory\n3 indirect objects\nNo pages of output.\nPDF statistics:\n 3 PDF objects out of 1000 (max. 8388607)\n 0 named destinations out of 1000 (max. 500000)\n 1 words of extra memory for PDF output out of 10000 (max. 10000000)\n\n",
+        "runMs": 363.29999999701977,
+        "filesLoaded": 0,
+        "bytesLoaded": 0,
+        "fmt": 4542426
+      }
+    },
+    {
+      "what": "format: a compile with it gives a PDF",
+      "pass": true,
+      "detail": {
+        "status": "ok",
+        "log": " 9000\n 430 hyphenation exceptions out of 8191\n 57i,5n,71p,291b,396s stack positions out of 10000i,1000n,20000p,200000b,200000s\n\nOutput written on main.pdf (1 page, 1066 bytes).\nPDF statistics:\n 11 PDF objects out of 1000 (max. 8388607)\n 7 compressed objects within 1 object stream\n 0 named destinations out of 1000 (max. 500000)\n 13 words of extra memory for PDF output out of 10000 (max. 10000000)\n\n",
+        "runMs": 81,
+        "filesLoaded": 0,
+        "bytesLoaded": 0,
+        "pdf": 1066,
+        "packagesRead": [
+          "epstopdf-pkg",
+          "iftex",
+          "kpathsea",
+          "l3backend",
+          "latex",
+          "latexconfig",
+          "standalone",
+          "tools",
+          "xkeyval"
+        ]
+      }
+    },
+    {
+      "what": "format: the cache key is a SHA-512",
+      "pass": true,
+      "detail": "faf51ebca83ab0b684860919d073410addd5bd7f72e12f0dd5b0f5dadf3c8b140b40dcaab248f2aa5ad33186496ef2cd2f3c1f90ed15734a1f0871d57642d83d"
+    },
+    {
+      "what": "timeout: an endless loop stops after the limit",
+      "pass": true,
+      "detail": {
+        "status": "timeout",
+        "timeoutMs": 3000
+      }
+    },
+    {
+      "what": "timeout: the next compile starts a new worker, with the format loaded again",
+      "pass": true,
+      "detail": {
+        "status": "ok",
+        "log": " 9000\n 430 hyphenation exceptions out of 8191\n 57i,5n,71p,291b,396s stack positions out of 10000i,1000n,20000p,200000b,200000s\n\nOutput written on main.pdf (1 page, 1066 bytes).\nPDF statistics:\n 11 PDF objects out of 1000 (max. 8388607)\n 7 compressed objects within 1 object stream\n 0 named destinations out of 1000 (max. 500000)\n 13 words of extra memory for PDF output out of 10000 (max. 10000000)\n\n",
+        "runMs": 132.1000000089407,
+        "filesLoaded": 2,
+        "bytesLoaded": 572738,
+        "pdf": 1066,
+        "packagesRead": [
+          "epstopdf-pkg",
+          "iftex",
+          "kpathsea",
+          "l3backend",
+          "latex",
+          "latexconfig",
+          "standalone",
+          "tools",
+          "xkeyval"
+        ]
+      }
+    },
+    {
+      "what": "timeout: the new worker has the installed packages",
+      "pass": true,
+      "detail": {
+        "status": "ok",
+        "log": "50s stack positions out of 10000i,1000n,20000p,200000b,200000s\n</texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb>\nOutput written on main.pdf (1 page, 9686 bytes).\nPDF statistics:\n 16 PDF objects out of 1000 (max. 8388607)\n 10 compressed objects within 1 object stream\n 0 named destinations out of 1000 (max. 500000)\n 13 words of extra memory for PDF output out of 10000 (max. 10000000)\n\n",
+        "runMs": 243.5,
+        "filesLoaded": 5,
+        "bytesLoaded": 420869,
+        "pdf": 9686,
+        "packagesRead": [
+          "amsfonts",
+          "epstopdf-pkg",
+          "graphics",
+          "graphics-cfg",
+          "graphics-def",
+          "iftex",
+          "kpathsea",
+          "l3backend",
+          "latex",
+          "latexconfig",
+          "pgf",
+          "standalone",
+          "tikz-cd",
+          "tools",
+          "xcolor",
+          "xkeyval"
+        ]
+      }
+    },
+    {
+      "what": "needs: chessboard has a file that no loaded index has",
+      "pass": true,
+      "detail": {
+        "status": "needs",
+        "packages": [],
+        "files": [
+          "chessboard.sty"
+        ],
+        "errors": [
+          {
+            "message": "LaTeX Error: File `chessboard.sty' not found.",
+            "line": null,
+            "context": "Type X to quit or <RETURN> to proceed,\nor enter new name. (Default extension: sty)\n\nEnter file name:"
+          },
+          {
+            "message": "Emergency stop.",
+            "line": 7,
+            "context": "<read *> \n         \nl.7 \\begin"
+          }
+        ],
+        "log": "trings out of 468659\n 14516 string characters out of 5447011\n 433756 words of memory out of 5000000\n 29676 multiletter control sequences out of 15000+600000\n 627721 words of font info for 40 fonts, out of 8000000 for 9000\n 430 hyphenation exceptions out of 8191\n 57i,0n,71p,215b,36s stack positions out of 10000i,1000n,20000p,200000b,200000s\n!  ==> Fatal error occurred, no output PDF file produced!\n",
+        "runMs": 57.29999999701977,
+        "filesLoaded": 0,
+        "bytesLoaded": 0,
+        "pdf": null,
+        "packagesRead": [
+          "iftex",
+          "kpathsea",
+          "latex",
+          "standalone",
+          "tools",
+          "xkeyval"
+        ]
+      }
+    },
+    {
+      "what": "needs: the compile loaded no other index",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "what": "findScope: the full scope has chessboard.sty",
+      "pass": true,
+      "detail": {
+        "scope": [
+          "index/index-medium.json",
+          "index/index-full-extra.json"
+        ],
+        "files": []
+      }
+    },
+    {
+      "what": "findScope: it loaded the extra index, with progress",
+      "pass": true,
+      "detail": [
+        "index"
+      ]
+    },
+    {
+      "what": "findScope: no scope has a wrong name",
+      "pass": true,
+      "detail": {
+        "scope": null,
+        "files": [
+          "no-such-package.sty"
+        ]
+      }
+    },
+    {
+      "what": "setScope: the same worker changes to the full scope",
+      "pass": true,
+      "detail": {
+        "scope": [
+          "index/index-medium.json",
+          "index/index-full-extra.json"
+        ],
+        "files": 161333,
+        "timings": {
+          "scriptMs": 0,
+          "wasmMs": 0,
+          "indexMs": 0,
+          "bundleMs": 0,
+          "loadMs": 0,
+          "tableMs": 73.29999999701977,
+          "instantiateMs": 3.9000000059604645,
+          "preloadMs": 19.399999991059303,
+          "registrationMs": 1.7999999970197678,
+          "totalMs": 99.3999999910593
+        }
+      }
+    },
+    {
+      "what": "setScope: no download and no index parse again (only the file nodes)",
+      "pass": true,
+      "detail": [
+        "files"
+      ]
+    },
+    {
+      "what": "setScope: the new engine has the format",
+      "pass": true,
+      "detail": {
+        "status": "ok",
+        "log": " 9000\n 430 hyphenation exceptions out of 8191\n 57i,5n,71p,291b,396s stack positions out of 10000i,1000n,20000p,200000b,200000s\n\nOutput written on main.pdf (1 page, 1066 bytes).\nPDF statistics:\n 11 PDF objects out of 1000 (max. 8388607)\n 7 compressed objects within 1 object stream\n 0 named destinations out of 1000 (max. 500000)\n 13 words of extra memory for PDF output out of 10000 (max. 10000000)\n\n",
+        "runMs": 156.59999999403954,
+        "filesLoaded": 2,
+        "bytesLoaded": 3996683,
+        "pdf": 1066,
+        "packagesRead": [
+          "epstopdf-pkg",
+          "iftex",
+          "kpathsea",
+          "l3backend",
+          "latex",
+          "latexconfig",
+          "standalone",
+          "tools",
+          "xkeyval"
+        ]
+      }
+    },
+    {
+      "what": "full scope: chessboard compiles after its installs",
+      "pass": true,
+      "detail": {
+        "rounds": [
+          [
+            "chessboard"
+          ],
+          [
+            "chessfss"
+          ],
+          [
+            "latex"
+          ],
+          [
+            "xifthen"
+          ],
+          [
+            "ifmtarg"
+          ],
+          [
+            "iftex"
+          ],
+          [
+            "skaknew"
+          ],
+          [
+            "amsfonts"
+          ]
+        ],
+        "result": {
+          "status": "ok",
+          "log": "ve/texmf-dist/fonts/type1/public/skaknew/SkakNew-Diagram.pfb></texlive\n/texmf-dist/fonts/type1/public/amsfonts/cm/cmss10.pfb>\nOutput written on main.pdf (1 page, 26890 bytes).\nPDF statistics:\n 21 PDF objects out of 1000 (max. 8388607)\n 13 compressed objects within 1 object stream\n 0 named destinations out of 1000 (max. 500000)\n 13 words of extra memory for PDF output out of 10000 (max. 10000000)\n\n",
+          "runMs": 433.90000000596046,
+          "filesLoaded": 1,
+          "bytesLoaded": 24457,
+          "pdf": 26890,
+          "packagesRead": [
+            "amsfonts",
+            "chessboard",
+            "chessfss",
+            "cm",
+            "epstopdf-pkg",
+            "etoolbox",
+            "fontname",
+            "graphics",
+            "graphics-cfg",
+            "graphics-def",
+            "ifmtarg",
+            "iftex",
+            "kpathsea",
+            "l3backend",
+            "latex",
+            "latexconfig",
+            "pgf",
+            "skaknew",
+            "standalone",
+            "tools",
+            "xcolor",
+            "xifthen",
+            "xkeyval"
+          ]
+        }
+      }
+    },
+    {
+      "what": "full scope: packagesRead names chessboard",
+      "pass": true,
+      "detail": [
+        "amsfonts",
+        "chessboard",
+        "chessfss",
+        "cm",
+        "epstopdf-pkg",
+        "etoolbox",
+        "fontname",
+        "graphics",
+        "graphics-cfg",
+        "graphics-def",
+        "ifmtarg",
+        "iftex",
+        "kpathsea",
+        "l3backend",
+        "latex",
+        "latexconfig",
+        "pgf",
+        "skaknew",
+        "standalone",
+        "tools",
+        "xcolor",
+        "xifthen",
+        "xkeyval"
+      ]
+    },
+    {
+      "what": "queue: start() and then setScope() at once give the full scope, and a compile works",
+      "pass": true,
+      "detail": {
+        "secondStart": [
+          "index/index-medium.json"
+        ],
+        "secondScope": [
+          "index/index-medium.json",
+          "index/index-full-extra.json"
+        ],
+        "compile": {
+          "status": "ok",
+          "log": "000\n 430 hyphenation exceptions out of 8191\n 102i,5n,107p,484b,396s stack positions out of 10000i,1000n,20000p,200000b,200000s\n\nOutput written on main.pdf (1 page, 1065 bytes).\nPDF statistics:\n 11 PDF objects out of 1000 (max. 8388607)\n 7 compressed objects within 1 object stream\n 0 named destinations out of 1000 (max. 500000)\n 13 words of extra memory for PDF output out of 10000 (max. 10000000)\n\n",
+          "runMs": 283.1000000089407,
+          "filesLoaded": 2,
+          "bytesLoaded": 3996683,
+          "pdf": 1065,
+          "packagesRead": [
+            "epstopdf-pkg",
+            "graphics",
+            "graphics-cfg",
+            "graphics-def",
+            "iftex",
+            "kpathsea",
+            "l3backend",
+            "latex",
+            "latexconfig",
+            "pgf",
+            "standalone",
+            "tools",
+            "xcolor",
+            "xkeyval"
+          ]
+        }
+      }
+    },
+    {
+      "what": "options: an empty scope is an error",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "timings": {
+    "start": {
+      "scriptMs": 4.799999997019768,
+      "wasmMs": 12.300000011920929,
+      "indexMs": 32.30000001192093,
+      "bundleMs": 41,
+      "loadMs": 41,
+      "tableMs": 25.200000002980232,
+      "instantiateMs": 6.700000002980232,
+      "preloadMs": 11.599999994039536,
+      "registrationMs": 1.5,
+      "totalMs": 92.5
+    },
+    "setScope": {
+      "scriptMs": 0,
+      "wasmMs": 0,
+      "indexMs": 0,
+      "bundleMs": 0,
+      "loadMs": 0,
+      "tableMs": 73.29999999701977,
+      "instantiateMs": 3.9000000059604645,
+      "preloadMs": 19.399999991059303,
+      "registrationMs": 1.7999999970197678,
+      "totalMs": 99.3999999910593
+    },
+    "minimalRunMs": 255.09999999403954,
+    "formatRunMs": 363.29999999701977
+  }
+}

@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {
-  SITE, library, mediumIndex, extraFileNames, scopeTables, bundleDefinition, newEngine, outcomeOf, compileInRounds, readBundle, readDocument,
+  SITE, library, mediumIndex, findScope, scopeTables, bundleDefinition, newEngine, outcomeOf, compileInRounds, readBundle, readDocument,
   assertCompiled, renderFirstPage,
 } = require('./helpers.cjs');
 
@@ -120,10 +120,13 @@ test('needs: the closure uses the file record, then the package record, then dep
   assert.deepEqual(analyze('multicol.sty', true).packages[0], { name: 'tools', reason: 'log', files: ['multicol.sty'] });
 });
 
-test('mirror packages: chessboard needs the full scope from the medium scope, then installs from the mirrors', async () => {
+test('mirror packages: chessboard needs a file that only the full scope has, then installs from the mirrors', async () => {
   const { engine: mediumEngine, packageSource: mediumSource } = await newEngine();
   const outcome = outcomeOf(mediumEngine, mediumSource, mediumEngine.compile(readDocument('chessboard')));
-  assert.deepEqual(outcome, { status: 'needsScope', scope: 'full', missingFiles: ['chessboard.sty'] });
+  assert.equal(outcome.status, 'needs');
+  assert.deepEqual([outcome.packages, outcome.files], [[], ['chessboard.sty']]);
+  assert.ok(outcome.errors.some(({ message }) => message.includes('chessboard.sty')), JSON.stringify(outcome.errors));
+  assert.deepEqual(findScope(outcome.files), { scope: 'full', files: [] });
 
   const { engine, packageSource } = await newEngine({ scope: 'full' });
   const { result, outcome: finalOutcome, rounds } = compileInRounds(engine, packageSource, readDocument('chessboard'));
@@ -150,30 +153,39 @@ test('mirror packages: chessboard needs the full scope from the medium scope, th
   packageSource.remove();
 });
 
-test('mirror packages: a TikZ library outside the medium scope needs the full scope, then compiles', async () => {
+test('mirror packages: a TikZ library outside the medium scope is in the full scope, then compiles', async () => {
   const { engine: mediumEngine, packageSource: mediumSource } = await newEngine();
   const outcome = outcomeOf(mediumEngine, mediumSource, mediumEngine.compile(readDocument('tikz-library-mirror')));
-  assert.deepEqual(outcome, { status: 'needsScope', scope: 'full', missingFiles: ['tikzlibrarywargame.hex.code.tex'] });
+  assert.deepEqual([outcome.status, outcome.packages, outcome.files], ['needs', [], ['tikzlibrarywargame.hex.code.tex']]);
+  assert.deepEqual(findScope(outcome.files), { scope: 'full', files: [] });
   const { engine, packageSource } = await newEngine({ scope: 'full' });
   const { result, rounds } = compileInRounds(engine, packageSource, readDocument('tikz-library-mirror'));
   assertCompiled(result, 'tikz-library-mirror');
   assert.ok(rounds.some((names) => names.includes('wargame')), JSON.stringify(rounds));
 });
 
-test('analysis: wrapped logs, pgfplots libraries, and errors that no package can fix', () => {
-  const analyze = (log) => library.analyzeCompile({ succeeded: false, log }, scopeTables.medium,
-    { isInstalled: () => false, fullScopeHas: (fileName) => extraFileNames.has(fileName) });
+test('analysis: wrapped logs, pgfplots libraries, and files that no scope has', () => {
+  const analyze = (log) => library.analyzeCompile({ succeeded: false, log }, scopeTables.medium, { isInstalled: () => false });
   // A TikZ error as TeX writes it: broken after every 79 characters.
   const message = "! Package tikz Error: I did not find the tikz library 'wargame.chit'. I looked "
     + 'for files named tikzlibrarywargame.chit.code.tex and pgflibrarywargame.chit.code.tex.';
   const wrapped = message.match(/.{1,79}/g).join('\n') + '\n';
   assert.equal(wrapped.split('\n')[0].length, 79);
-  assert.deepEqual(analyze(wrapped), { status: 'needsScope', scope: 'full', missingFiles: ['tikzlibrarywargame.chit.code.tex'] });
+  const chit = analyze(wrapped);
+  assert.deepEqual([chit.status, chit.files], ['needs', ['tikzlibrarywargame.chit.code.tex']]);
+  assert.deepEqual(findScope(chit.files), { scope: 'full', files: [] });
   // pgfplots inputs pgflibrarypgfplots.<name>.code.tex last; no scope has this one.
-  assert.equal(analyze("! I can't find file `pgflibrarypgfplots.nosuchlibrary.code.tex'.\n").status, 'error');
+  const noLibrary = analyze("! I can't find file `pgflibrarypgfplots.nosuchlibrary.code.tex'.\n");
+  assert.deepEqual(findScope(noLibrary.files), { scope: null, files: ['pgflibrarypgfplots.nosuchlibrary.code.tex'] });
+  // No scope has it: the app shows the errors.
   const unfixable = analyze("! LaTeX Error: File `no-such-package.sty' not found.\n");
-  assert.equal(unfixable.status, 'error');
+  assert.deepEqual([unfixable.status, unfixable.packages, unfixable.files], ['needs', [], ['no-such-package.sty']]);
   assert.match(unfixable.errors[0].message, /no-such-package\.sty/);
+  assert.deepEqual(findScope(['chessboard.sty', 'no-such-package.sty']), { scope: null, files: ['no-such-package.sty'] });
+  // Another form of the name: a pgfplots library can also be a TikZ library file.
+  assert.deepEqual(findScope(['pgflibrarypgfplots.groupplots.code.tex']), { scope: 'medium', files: [] });
+  // An error with no missing file.
+  assert.equal(analyze('! Undefined control sequence.\nl.4 \\foo\n').status, 'error');
   // A medium package that is not installed.
   const needs = analyze("! LaTeX Error: File `pgfplots.sty' not found.\n");
   assert.equal(needs.status, 'needs');

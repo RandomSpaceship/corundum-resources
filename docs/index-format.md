@@ -20,7 +20,7 @@ database revision 78234).
 | `busytex/busytex.js`, `busytex/busytex.wasm` | The engine. |
 | `bundle.tar` | The preloaded bundle. It includes `pdflatex.fmt`. |
 | `index/index-medium.json` | The index of the medium scope. The engine loads it by default. |
-| `index/index-full-extra.json` | The packages that the full scope adds. quartz loads it only after a switch to the full scope. |
+| `index/index-full-extra.json` | The packages that the full scope adds. The library loads it only when quartz asks (`findScope()`, or the full scope). |
 | `index/generated/<scope>/<tree>/<path>` | The generated files of each index file (`ls-R`, `pdftex.map`, `language.dat`). |
 | `archives/hosted/<package>.r<revision>.tar.xz` | Archives of the hosted packages. |
 | `archives/medium.tar.xz` | All files of the medium packages, for offline use. |
@@ -224,8 +224,9 @@ file in the index, and the compile result tells quartz what to do:
   (from the `loads` records, else from `depends`) that are not installed and
   not in the bundle. Each package has a `reason`. The result has no download
   data: quartz reads it from the index. See [`js/README.md`](../js/README.md).
-- **`needsScope`:** the file is only in the full scope (see below).
-- **An error:** no index has the file (for example a wrong package name).
+- **`needs` with `files`:** no loaded index has the file. quartz can look
+  for it in a larger scope (see below). If no scope has it (for example a
+  wrong package name), quartz shows the errors of the result.
 
 For the packages of `needs`, quartz:
 
@@ -263,15 +264,20 @@ untrusted, also after the hash check:
 
 ### Switch to the full scope
 
-When a file is in no package of the medium scope, the wrapper library loads
-`index-full-extra.json` and looks for the file there. If it finds the file,
-the result is `needsScope: "full"`. Then quartz:
+A scope is a list of index files that quartz gives, for example
+`['index/index-medium.json']` (medium) or
+`['index/index-medium.json', 'index/index-full-extra.json']` (full). The
+library has no fixed scope names. When the `files` of a `needs` result are
+in no package of the current scope, quartz:
 
-1. Shows a warning, and saves the full scope for the device.
-2. Starts the engine in the full scope: the files of the packages of both
-   index files, and the generated files of `index-full-extra.json`. The
-   library reports the progress of the start.
-3. Compiles again. The result is then usually `needs`.
+1. Calls `findScope(files, [medium, full])`. The library loads
+   `index-full-extra.json` and finds the full scope.
+2. Shows a warning, and saves the full scope for the device.
+3. Calls `setScope(full)`. The worker makes a new engine in the full scope:
+   the files of the packages of both index files, and the generated files of
+   `index-full-extra.json`. It uses the index that `findScope()` loaded, so
+   it downloads and parses nothing again.
+4. Compiles again. The result is then usually `needs` with packages.
 
 Keep the full scope for the device from then on. In the full scope, each
 compile takes about 100 ms more on a desktop, because pdfTeX and kpathsea read

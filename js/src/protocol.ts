@@ -1,30 +1,33 @@
 // The messages between the client (main thread) and the worker.
 
 import type { Outcome } from './analysis';
-import type { ScopeName } from './scope';
 
 export interface Progress {
-  // engine: busytex.js and busytex.wasm; index: the index files; bundle:
-  // bundle.tar; files: the WebAssembly instance and the file nodes;
-  // extraIndex: index-full-extra.json, to check whether the full scope has a
-  // file. Each stage reports its start (loaded 0, total null). The index,
-  // bundle and extraIndex downloads also report their end. The downloads of
-  // engine, index and bundle run at the same time, so their reports can mix.
-  stage: 'engine' | 'index' | 'bundle' | 'files' | 'extraIndex';
+  // engine: busytex.js and busytex.wasm; index: the index files (also the
+  // ones that findScope() loads); bundle: bundle.tar; files: the WebAssembly
+  // instance and the file nodes. Each stage reports its start (loaded 0,
+  // total null). The index and bundle downloads also report their end. The
+  // downloads of engine, index and bundle run at the same time, so their
+  // reports can mix. A scope change reports only what it must load again.
+  stage: 'engine' | 'index' | 'bundle' | 'files';
   // Bytes (characters for the index files).
   loaded: number;
   // The same unit, or null if not known.
   total: number | null;
 }
 
+// A scope: the paths of its index files below the base URL, the lowest layer
+// first, for example ['index/index-medium.json', 'index/index-full-extra.json'].
+export type Scope = string[];
+
 export interface InitArguments {
   baseUrl: string;
-  scope: ScopeName;
+  scope: Scope;
   installedPackages: string[];
 }
 
 export interface InitResult {
-  scope: ScopeName;
+  scope: Scope;
   files: number;
   timings: Record<string, number>;
 }
@@ -46,8 +49,16 @@ export type WorkerCompileResult = Outcome & RunInfo & {
 
 export type WorkerFormatResult = Outcome & RunInfo & { fmt: Uint8Array | null };
 
+// scope: the first candidate that has all the files, or null. files: the
+// files that no candidate has.
+export interface FindScopeResult {
+  scope: Scope | null;
+  files: string[];
+}
+
 export type WorkerRequest =
   | { id: number; command: 'init'; args: InitArguments }
+  | { id: number; command: 'findScope'; args: { files: string[]; candidates: Scope[] } }
   | { id: number; command: 'compile'; args: { source: string; formatName: string } }
   | { id: number; command: 'buildFormat'; args: { formatName: string; source: string; mylatexformat: boolean } }
   | { id: number; command: 'loadFormat'; args: { formatName: string; bytes: Uint8Array } }

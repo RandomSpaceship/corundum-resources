@@ -1,6 +1,6 @@
 # Plan: dependency closures, the scan, and the `needs` result
 
-Status: decided (maintainer, 2026-10-19). Steps 1 (the index records) and 2 (the `needs` result) are done. The other steps are not built yet.
+Status: decided (maintainer, 2026-10-19). Steps 1 to 3 (the index records, the `needs` result, the scopes) are done. The other steps are not built yet.
 "Not decided here" lists the points for the repo split. This plan is for the generic
 repo after the repo split (see [`hosted-packages.md`](hosted-packages.md)).
 It changes the library API and the index format, which quartz uses.
@@ -439,9 +439,27 @@ Not decided yet (deferred, 2026-10-19):
    - `packageInfo()` is not built. quartz reads the index itself.
    - In the Node test without the bundle, `motor-circuit` needs 6 rounds,
      not 17. Step 6 measures the rounds and the time.
-3. **Library, scopes:** a scope as a list of index files in `setScope()`,
+3. **Library, scopes (done, 2026-10-19):** a scope as a list of index files in `setScope()`,
    and `findScope()` in the worker. Remove `needsScope` and the fixed
-   names `medium` and `full` from the library.
+   names `medium` and `full` from the library. As built:
+   - A scope is a list of paths below the base URL. `createTexEngine()`
+     needs one: the library has no default (maintainer, 2026-10-19).
+   - `setScope()` keeps the worker (maintainer, 2026-10-19). The worker
+     drops its engine, and makes a new one from the compiled engine, the
+     bundle and the parsed indexes that it has. It keeps the indexes that
+     `findScope()` loaded until the next scope change. In Chromium, the
+     change to the full scope takes 99 ms, with no download (73 ms is the
+     scope table). V8 frees the old engine's memory when its garbage
+     collector runs; nobody can start it by hand in a WebView. The peak is
+     not measured (phase 8).
+   - `findScope()` checks the candidates in order, and loads a candidate's
+     index files only when it gets to it. `needs.files` gives the first
+     name of each missing file, and `findScope()` also accepts its other
+     forms (`alternativeFileNames()`).
+   - A file that no scope has gives `needs` with `files` and `errors`, not
+     `error`. The app shows the errors if `findScope()` finds no scope.
+   - `formatKey()` hashes every index file of the release, so a scope
+     change keeps the key.
 4. **Library, the normalizer:** use it in `formatKey()` and export it for
    the SVG cache key. Test it with the test documents.
 5. **Library, the scan:** of the preamble, before each compile. Test both

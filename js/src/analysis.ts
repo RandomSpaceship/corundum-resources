@@ -27,7 +27,6 @@ export type Outcome =
   // files: file names that no loaded index has.
   // errors: TeX's errors, for when no scope has the files.
   | { status: 'needs'; packages: PackageNeed[]; files: string[]; errors: TexError[] }
-  | { status: 'needsScope'; scope: 'full'; missingFiles: string[] }
   | { status: 'error'; errors: TexError[] };
 
 export interface AnalysisContext {
@@ -37,9 +36,6 @@ export interface AnalysisContext {
   // list them: the bundle has the files that their usual documents read. If
   // a document needs another file of one of them, the log names it.
   bundlePackages?: ReadonlySet<string>;
-  // For the medium scope: whether the full scope has a file name (the worker
-  // can load index-full-extra.json). Not used in the full scope.
-  fullScopeHas?: ((fileName: string) => boolean) | null;
 }
 
 const REASON_ORDER: NeedReason[] = ['log', 'loads', 'depends'];
@@ -104,10 +100,11 @@ export function analyzeCompile(
   context: AnalysisContext,
 ): Outcome {
   if (succeeded) return { status: 'ok' };
-  const { isInstalled, fullScopeHas = null } = context;
+  const { isInstalled } = context;
   const direct = new Map<string, string[]>();
+  // For a file that no loaded index has: its first candidate name. The app
+  // can look for it in other scopes (findScope()).
   const unknownFiles: string[] = [];
-  let onlyInFullScope = false;
   // A fatal pdfTeX error (for example a missing Type 1 font) can be only in
   // the terminal output.
   const seen = new Set<string>();
@@ -127,15 +124,12 @@ export function analyzeCompile(
       direct.set(owners[0], [...(direct.get(owners[0]) ?? []), name]);
       break;
     }
-    if (!found) {
-      const name = fullScopeHas && scope.scope === 'medium' ? candidates.find(fullScopeHas) : undefined;
-      if (name) onlyInFullScope = true;
-      unknownFiles.push(name ?? candidates[0]);
-    }
+    if (!found && !unknownFiles.includes(candidates[0])) unknownFiles.push(candidates[0]);
   }
   const errors = texErrors(log);
-  if (direct.size) return { status: 'needs', packages: packageNeeds(direct, scope, context), files: unknownFiles, errors };
-  if (onlyInFullScope) return { status: 'needsScope', scope: 'full', missingFiles: unknownFiles.filter((name) => fullScopeHas?.(name)) };
+  if (direct.size || unknownFiles.length) {
+    return { status: 'needs', packages: packageNeeds(direct, scope, context), files: unknownFiles, errors };
+  }
   if (!errors.length) {
     // No error in the log, or no log: TeX stopped before it could write one
     // (for example a format that does not load). Its terminal output says why.
