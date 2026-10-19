@@ -5,7 +5,9 @@
 //
 // Where an install comes from:
 //   'release'  the package has a releaseArchive: the archive from the release
-//              is checked against its SHA-512 and unpacked with tar
+//              is checked against its SHA-512 and unpacked with tar. The tests
+//              do not download: the file with the URL's asset name comes from
+//              archives/ on the site
 //   'mirror'   any other package. The tests have no network, so the files come
 //              from the full tree on the site, as if downloaded and unpacked.
 //              (tex/tools/check_mirror_download.py tests real downloads.)
@@ -23,6 +25,16 @@ function createPackageSource({ site, scope }) {
   // Requests for files of packages that are not installed. The engine must never make one.
   const unexpectedRequests = [];
 
+  // The release's copy of a release asset, by its asset name.
+  function localArchive(url) {
+    const assetName = url.slice(url.lastIndexOf('/') + 1);
+    for (const directory of ['archives/hosted', 'archives']) {
+      const candidate = path.join(site, directory, assetName);
+      if (fs.existsSync(candidate)) return candidate;
+    }
+    throw new Error(`no archive ${assetName} on the site`);
+  }
+
   function install(names) {
     for (const name of names) {
       if (installed.has(name)) continue;
@@ -31,9 +43,9 @@ function createPackageSource({ site, scope }) {
       const startTime = performance.now();
       const archive = packageEntry.releaseArchive;
       if (archive) {
-        const archivePath = path.join(site, archive.file);
+        const archivePath = localArchive(archive.url);
         const sha512 = crypto.createHash('sha512').update(fs.readFileSync(archivePath)).digest('hex');
-        if (sha512 !== archive.sha512) throw new Error(`${name}: SHA-512 of ${archive.file} does not match the index`);
+        if (sha512 !== archive.sha512) throw new Error(`${name}: SHA-512 of ${archive.url} does not match the index`);
         // Archives hold paths relative to texmf-dist, as TeX Live's do.
         fs.mkdirSync(path.join(cacheDirectory, 'texmf-dist'), { recursive: true });
         const result = childProcess.spawnSync('tar', ['-xJf', archivePath, '-C', path.join(cacheDirectory, 'texmf-dist')]);

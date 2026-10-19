@@ -26,7 +26,7 @@ import gzip
 import json
 import lzma
 import os
-import shutil
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -39,6 +39,10 @@ INCLUDE_TOP = {"tex", "fonts", "web2c"}
 # Formats made by the native engines: the wasm engine can only load formats
 # that it made itself, so kpathsea must not find these.
 EXCLUDE_SUFFIX = (".fmt", ".base", ".mem", ".log")
+# updmap writes the paths of its inputs into comments of pdftex.map. In a Nix
+# build these are store paths: they would make the release depend on the
+# whole TeX tree, and they mean nothing on a device.
+STORE_PATH = re.compile(rb"/nix/store/[0-9a-z]{32}-[^/\s]*")
 
 
 def read_tlpdb(path):
@@ -221,7 +225,7 @@ def main():
             source = os.path.join(var_tree, relative_path)
             target = generated_root / "texmf-var" / relative_path
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(source, target)
+            target.write_bytes(STORE_PATH.sub(b"<tree>", Path(source).read_bytes()))
             var_files[relative_path] = target.stat().st_size
         dist_paths = sorted(scope_files[tree_scope])
         dist_ls_r_bytes, dist_directories = write_ls_r(generated_root / "texmf-dist" / "ls-R", dist_paths)
