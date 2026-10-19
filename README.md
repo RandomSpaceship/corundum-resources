@@ -16,7 +16,9 @@ how quartz uses it, and how a compile works.
 ## Status
 
 Phases 1, 2, 3 and 5 are complete. Phase 6 (the wrapper library, in
-[`js/`](js/)) is complete in this repo, and quartz's integration is next.
+[`js/`](js/)) is complete in this repo. Next: the split into a generic repo,
+`lazytex` ([`docs/plans/repo-split.md`](docs/plans/repo-split.md)), and
+quartz's integration.
 Nothing is released yet.
 [`docs/overview.md`](docs/overview.md) has the status of each phase.
 
@@ -37,8 +39,10 @@ Nothing is released yet.
 | Index | The list of all TeX files that the engine can ask for, with their sizes. |
 | Lazy loading | The engine downloads a file only when it first reads it. A typical diagram reads 100–170 files. |
 | Bundle | A set of TeX files that quartz ships with the app and loads before the first compile. All other files load lazily. |
-| Scope | The set of TeX files that the engine can see. *medium* (the default) has the frequently used parts of TeX Live; *full* has all of TeX Live that pdfTeX can use. The engine changes to full when a document needs a file outside medium. |
+| Scope | The set of TeX files that the engine can see: a list of index files that quartz gives. *medium* has the frequently used parts of TeX Live; *full* (medium and full-extra) has all of TeX Live that pdfTeX can use. quartz changes to full when a document needs a file outside medium. |
 | Package archive | One TeX Live package as a compressed file (`.tar.xz`). When a compile needs a package that is not installed, quartz downloads its archive, and compiles again. |
+| Scan | Before each compile, the library reads the preamble and finds the packages that it loads, so that most packages install in one round. |
+| Closure | The packages that a package loads in turn: measured (`loads` in the index) for the hosted packages, else TeX Live's `depends`. |
 | Format (`.fmt`) | A saved state of TeX after it read LaTeX, and optionally TikZ and other packages. A compile that starts from a format does not read those files again, so it is faster. A format only works with the engine build that made it. |
 | Shared format | A format with LaTeX, TikZ, common libraries and math packages. quartz builds it on the device. |
 | Personal format | A format that quartz builds on the device from one preamble (for example, a user's own TikZ preamble). It is a local cache, not part of the notes. |
@@ -54,7 +58,7 @@ Nothing is released yet.
 | [`tex/engine/`](tex/engine/) | Phase 2: the pdfTeX-only engine, built from BusyTeX's scripts and TeX Live source with Nix. |
 | [`tex/`](tex/) | Phase 3: the scopes, the file index, the bundle and the package archives. Phase 5: the reference set for SVG converters (`tex/reference/`). See its [README](tex/README.md). |
 | [`js/`](js/) | Phase 6: the wrapper library that quartz imports (TypeScript): `client.js`, `worker.js`, and `core.cjs` for Node. |
-| [`docs/plans/`](docs/plans/) | Designs that are decided in part and not built yet. |
+| [`docs/plans/`](docs/plans/) | Designs and their decisions: the closures and the scan (built), the repo split and the hosted list (not started). |
 | [`docs/findings.md`](docs/findings.md), [`docs/findings/`](docs/findings/) | Measurements and conclusions, one file for each phase, with dates, versions and conditions. `findings.md` lists them. |
 | [`docs/overview.md`](docs/overview.md) | How it works: the parts, a compile step by step, and the status. |
 | [`docs/index-format.md`](docs/index-format.md) | The formats of the index, bundle and archives, and how quartz uses them. |
@@ -73,7 +77,7 @@ nix build .#tex-js                 # the wrapper library
 nix build .#tex-release            # all release files with manifest.json
 nix build .#tex-reference          # the reference set for quartz's PDF to SVG converter
 nix build .#engine                 # build our engine (about 4 minutes the first time)
-nix build .#tex-index              # the file index (also .#tex-bundle, .#tex-archives)
+nix build .#tex-index              # the file index (also .#tex-bundle, .#tex-archives, .#tex-index-loads)
 nix run .#tex-browser-test -- --configs scopes   # measure the scopes in headless Chromium
 nix run .#browser-lazyfs-custom    # serve the spike page with our engine
 nix run .#browser-lazyfs           # serve the spike page on http://127.0.0.1:8040/

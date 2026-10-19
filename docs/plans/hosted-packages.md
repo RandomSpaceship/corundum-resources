@@ -6,7 +6,7 @@ Status: decided (maintainer, 2026-10-19), not applied yet.
 A repo split is planned: the library, the engine, the full index and the
 tools move to a generic repo, `lazytex`, and quartz-resources keeps the
 quartz-specific bundle and formats
-([`dependency-closures.md`](dependency-closures.md), "Not decided here").
+([`repo-split.md`](repo-split.md)).
 The list below is for lazytex. Apply it there, or here before the split.
 lazytex also hosts the packages of its own bundle. quartz-resources hosts
 the packages of its bundle and its own list, where lazytex does not host

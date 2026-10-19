@@ -1,5 +1,5 @@
-// The scan of the preamble before a compile (docs/plans/dependency-closures.md,
-// "The scan before the compile"). It finds the loads that the preamble names,
+// The scan of the preamble before a compile (js/README.md, "The scan"). It
+// finds the loads that the preamble names,
 // so that one `needs` result can give most packages before the engine runs.
 //
 // It has its own parser, and it does not use the normalizer. It is

@@ -1,5 +1,5 @@
 // The source normalizer for the cache keys: the format key and quartz's SVG
-// key (docs/plans/dependency-closures.md, "The source normalizer"). The
+// key (js/README.md, "The source normalizer"). The
 // engine always compiles the original source, so a mistake here can change a
 // key, but never a page.
 //

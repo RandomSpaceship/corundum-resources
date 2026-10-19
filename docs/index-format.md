@@ -116,7 +116,6 @@ in the full scope, and records the packages that the run opened:
 | `<name>.sty` | `\documentclass{article}\usepackage{<name>}` |
 | `<name>.cls` | `\documentclass{<name>}`, with an empty body |
 | `tikzlibrary<name>.code.tex` | `\usepackage{tikz}\usetikzlibrary{<name>}` (`pgfplots` instead of `tikz` for the libraries of pgfplots) |
-| `pgfplotslibrary<name>.code.tex` | `\usepackage{pgfplots}\usepgfplotslibrary{<name>}` |
 
 - A run counts only if it has no error and reads the entry file itself.
   Obsolete files, LuaTeX-only libraries and files of the same name in another
@@ -130,8 +129,8 @@ in the full scope, and records the packages that the run opened:
   `\usepackage{atveryend}`).
 - A record is a lower bound. Package options and later commands can load more
   files. The compile and its log find the rest.
-- Lookup for a missing file (the library, from step 2 of the plan): the
-  file's record, else its package's `loads`, else the `depends` closure.
+- Lookup for a missing file (the library): the file's record, else its
+  package's `loads`, else the `depends` closure.
 
 The hosted list is the current one, and it will change (see
 [`plans/hosted-packages.md`](plans/hosted-packages.md)). The measurement
@@ -189,6 +188,12 @@ regular file at its path in the engine's file system, without the leading
 `/`: for example `texlive/texmf-dist/tex/latex/pgf/basiclayer/pgf.sty`, and
 `home/web_user/fmt/pdflatex.fmt`. It has no generated files.
 
+Its files are the files that representative documents read: the build
+compiles the documents and format builds of
+`tex/bundle/bundle-documents.json`, and records each file that the runs
+read. Not the inputs of `pdflatex.fmt`, because the device never builds it
+([`tex/README.md`](../tex/README.md)).
+
 The engine reads it with `readTarBundle()` (in `js/src/filesystem.ts`).
 Each file stays a view into the tar's bytes, so nothing is copied. The tar is
 not compressed, so that the reader stays small. Compression during transport
@@ -216,8 +221,10 @@ not compressed, so that the reader stays small. Compression during transport
 ### When a compile needs packages
 
 The engine never waits for the network (maintainer's decision, 2026-10-18).
-When TeX stops because a file is missing, the wrapper library finds the
-file in the index, and the compile result tells quartz what to do:
+Before each run, the wrapper library scans the preamble. It maps each file
+that the preamble loads to its package with the index. After a run, it does
+the same for the file at which TeX stopped. The result tells quartz what to
+do:
 
 - **`needs`:** the file is in a package of the current scope that is not
   installed. The result lists that package, and the packages that it needs
@@ -295,8 +302,7 @@ network.
 - The package cache: its location, size limit and cleanup (quartz's
   integration).
 - Whether quartz ships `index-full-extra.json` or downloads it when it is
-  first necessary. The library loads it when a file is in no package of the
-  medium scope.
+  first necessary. The library loads it when quartz calls `findScope()`.
 - The mirror list for mirror packages, and the User-Agent text.
 - How the release paths map to GitHub release asset names (phase 7).
 - The target design (not scheduled) changes mirror packages to current TeX Live, with

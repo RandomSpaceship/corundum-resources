@@ -1,5 +1,5 @@
 // Measure the packages that each entry file of a package reads
-// (docs/plans/dependency-closures.md, "How to measure"). For each entry file
+// (docs/index-format.md, "Measured loads"). For each entry file
 // of each measured package, compile a small document in the full scope with
 // all packages installed, and record the packages that the run opened.
 //
@@ -8,9 +8,8 @@
 //   <name>.cls                   \documentclass{<name>} with an empty body
 //   tikzlibrary<name>.code.tex   \usepackage{tikz}\usetikzlibrary{<name>}, or
 //                                \usepackage{pgfplots}\usetikzlibrary{<name>} for a
-//                                library of pgfplots (most need pgfplots first)
-//   pgfplotslibrary<name>.code.tex
-//                                \usepackage{pgfplots}\usepgfplotslibrary{<name>}
+//                                library of pgfplots (most need pgfplots first;
+//                                \usepgfplotslibrary{X} reads tikzlibrarypgfplots.X)
 //
 // A run counts only if it ends without an error and reads the entry file
 // itself (not a file of the same name in another package). The most frequent
@@ -54,9 +53,6 @@ function documentFor(packageName, relativePath) {
   const fileName = relativePath.slice(relativePath.lastIndexOf('/') + 1);
   const body = '\\begin{document}x\\end{document}\n';
   let match;
-  if ((match = /^pgfplotslibrary(.+)\.code\.tex$/.exec(fileName))) {
-    return `\\documentclass{article}\\usepackage{pgfplots}\\usepgfplotslibrary{${match[1]}}${body}`;
-  }
   if ((match = /^tikzlibrary(.+)\.code\.tex$/.exec(fileName))) {
     const base = packageName === 'pgfplots' ? 'pgfplots' : 'tikz';
     return `\\documentclass{article}\\usepackage{${base}}\\usetikzlibrary{${match[1]}}${body}`;

@@ -4,6 +4,11 @@
 has its API, and [`docs/overview.md`](../overview.md) explains how a compile
 works.
 
+The names in this file are those of 2026-10-18. On 2026-10-19, `needs`
+replaced `needsPackages` and `needsScope`, and `packagesRead` replaced
+`mirrorPackages` ([`plans/dependency-closures.md`](../plans/dependency-closures.md)).
+The measurements stay valid.
+
 ## Conclusions
 
 - **The library works as planned.** 17 Node tests and 20 browser checks pass,
