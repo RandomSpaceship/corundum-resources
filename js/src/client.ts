@@ -14,11 +14,13 @@
 // - A scope is a list of index files. The library knows no scope names.
 
 import type { NeedReason, Outcome, PackageNeed } from './analysis';
+import { normalizeSource } from './normalize';
 import type { FindScopeResult, InitResult, Progress, Scope, WorkerCompileResult, WorkerFormatResult, WorkerMessage, WorkerRequest } from './protocol';
 
 export type { FindScopeResult, NeedReason, Outcome, PackageNeed, Progress, Scope };
 export type { TexError } from './log';
 export { formatSource, toPreambleForm, type FormatContents } from './formats';
+export { normalizeSource } from './normalize';
 
 export interface TexEngineOptions {
   // The URL of the TeX resources (ends with '/'): the release files, and the
@@ -161,8 +163,9 @@ export class TexEngine {
 
   // A key for quartz's format cache (SHA-512, hex): the engine, the bundle
   // and the index files of the release, its upstream versions, and the
-  // format's source. A format holds files that it read, so a change to any
-  // indexed package must give a new key.
+  // format's source after normalizeSource() (so a change to a comment keeps
+  // the key). A format holds files that it read, so a change to any indexed
+  // package must give a new key.
   async formatKey(source: string, { mylatexformat = false }: { mylatexformat?: boolean } = {}): Promise<string> {
     if (!this.manifestHashes) {
       this.manifestHashes = fetch(this.options.baseUrl + 'manifest.json')
@@ -180,7 +183,7 @@ export class TexEngine {
       // A failed read must not stay in the cache: the next call tries again.
       this.manifestHashes.catch(() => { this.manifestHashes = null; });
     }
-    const text = `${await this.manifestHashes}\n${mylatexformat ? 'mylatexformat' : 'dump'}\n${source}`;
+    const text = `${await this.manifestHashes}\n${mylatexformat ? 'mylatexformat' : 'dump'}\n${normalizeSource(source)}`;
     const digest = await crypto.subtle.digest('SHA-512', new TextEncoder().encode(text));
     return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
   }

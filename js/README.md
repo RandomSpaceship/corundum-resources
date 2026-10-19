@@ -86,12 +86,15 @@ The worker reads TeX files with synchronous `GET` requests (`responseType`
 | `compile(source, { format, timeoutMs })` | Compiles a document. `format` is `'pdflatex'` (default) or a format that `buildFormat()` or `loadFormat()` gave. |
 | `buildFormat(name, source, { mylatexformat, timeoutMs })` | Builds a format on top of `pdflatex.fmt`. With `mylatexformat`, `source` is a document whose preamble goes into the format. Without it, `source` must end with `\dump`. |
 | `loadFormat(name, bytes)` | Loads a format from quartz's cache. |
-| `formatKey(source, { mylatexformat })` | The cache key of a format: a SHA-512 of the engine, the bundle, the index files, the upstream versions and the source. A new release with a changed package gives a new key. |
+| `formatKey(source, { mylatexformat })` | The cache key of a format: a SHA-512 of the engine, the bundle, the index files, the upstream versions and the source after `normalizeSource()`. A new release with a changed package gives a new key. |
 | `packagesInstalled(names)` | Tells the engine about new packages in the package cache. |
 | `findScope(files, candidates)` | The first of the candidate scopes (smallest first) that has all the files, as `{ scope, files }`: `scope` is `null` if no candidate has them all, and `files` has the files that no candidate has. A name also matches its other forms (for example `pgflibraryX.code.tex` for `tikzlibraryX.code.tex`). The worker loads a candidate's index files only when it gets to it. |
 | `setScope(scope)` | Changes the scope. The worker keeps the engine file, the bundle and the index files that it has (also the ones that `findScope()` loaded), and makes a new engine. It loads only the index files that it does not have. |
 | `scope` | The current scope. |
 | `stop()` | Stops the worker. The next operation starts a new one. |
+
+The module also exports `normalizeSource(source)`, a synchronous function
+(see "The source normalizer"). Use it for the SVG cache key.
 
 One operation runs at a time, also `start()`. The others wait in order.
 Only `stop()` acts at once, also during a compile.
@@ -144,10 +147,38 @@ file at `baseUrl` is missing). The next operation tries the start again.
 TeX stops at the first missing file, so a document can need more than one
 round of `needs`. Show one progress view for all rounds of a compile.
 
+## The source normalizer
+
+`normalizeSource(source)` gives the source as the cache keys see it.
+`formatKey()` uses it, and quartz uses it for the SVG cache key. The engine
+always compiles the original source, so a mistake in the normalizer can
+change a key, but never a page. Where the normalizer is not sure, it changes
+nothing.
+
+- CRLF becomes LF. It removes the spaces at the end of each line (TeX
+  removes them when it reads a line), and the blank lines at the end. The
+  result ends with one line end.
+- It removes the text of each comment, but it keeps the `%`, so that the
+  line end still gives no space. `\%` is not a comment.
+- It keeps blank lines inside the text (a blank line is `\par`), and spaces
+  inside a line.
+- It keeps comments in protected text, where `%` is not a comment:
+  - `\verb` and `\verb*`, up to the end of the line;
+  - `\lstinline`, `\mintinline` and `\url`, up to the end of the line where
+    their braces close;
+  - each environment whose name contains `verbatim`, `listing` or `minted`
+    (for example `Verbatim` or `lstlisting`), up to its `\end`.
+- It removes no comments at all if the source has `\catcode`, or a command
+  that makes a verbatim command or environment with another name (for
+  example `\MakeShortVerb`, `\DefineVerbatimEnvironment`,
+  `\lstnewenvironment`, `\newminted`, `\newtcblisting`, or an xparse
+  command such as `\NewDocumentCommand`, which can have a verbatim `v`
+  argument).
+
 ## Tests
 
 - `tex/tests/` (Node): the engine with the release, installs in rounds,
-  scopes, errors and copied text. Check `tex-resources`.
+  scopes, errors, copied text and the normalizer. Check `tex-resources`.
 - `js/tests/` (headless Chromium): the client with the real worker: start
   and progress, installs, formats, timeout and restart, scope change. Check
   `tex-js-browser`.

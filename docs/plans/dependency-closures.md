@@ -255,7 +255,9 @@ page. It is conservative: where it is not sure, it changes nothing.
   - The `comment` environment needs no protection: TeX ignores its text.
 - **`\catcode`:** after a `\catcode` change, `%` can also be a normal
   character. If the source has `\catcode` anywhere, the normalizer removes
-  no comments (maintainer, 2026-10-19). Other ways to change catcodes
+  no comments (maintainer, 2026-10-19). This also applies to commands that make
+  verbatim commands or environments with other names (for example
+  `\MakeShortVerb` or `\DefineVerbatimEnvironment`). Other ways to change catcodes
   (for example a package that does it) are not detected. They are very
   rare.
 - It is plain TypeScript, so Node tests can test it with the test
@@ -494,9 +496,20 @@ Not decided yet (deferred, 2026-10-19):
      `error`. The app shows the errors if `findScope()` finds no scope.
    - `formatKey()` hashes every index file of the release, so a scope
      change keeps the key.
-4. **Library, the normalizer:** use it in `formatKey()` and export it for
-   the SVG cache key. Test it with the test documents, and with sources
-   that differ only in protected text.
+4. **Library, the normalizer (done, 2026-10-19):** use it in `formatKey()`
+   and export it for the SVG cache key. Test it with the test documents,
+   and with sources that differ only in protected text. As built:
+   - `normalizeSource()` is in `js/src/normalize.ts`. `client.js` exports
+     it, and `js/README.md` gives its rules.
+   - `\verb` protects the rest of its line. `\lstinline`, `\mintinline`
+     and `\url` protect up to the end of the line where their braces close.
+     If the braces do not close, the rest of the source stays.
+   - The rule for `\catcode` also applies to commands that make verbatim
+     commands or environments with other names, for example
+     `\MakeShortVerb`, `\DefineVerbatimEnvironment`, `\lstnewenvironment`,
+     `\newtcblisting` and the xparse commands (a `v` argument is verbatim).
+   - The Node tests (`tex/tests/normalize.test.cjs`) compile six test
+     documents before and after normalization, and get the same page.
 5. **Library, the scan:** of the preamble, before each compile, with its
    own parser, and `scan(source)` on the client (with `operations`). Test
    both paths (scan and log) with the documents in `tex/testdocs/`.

@@ -84,6 +84,10 @@ async function run() {
   check('format: a compile with it gives a PDF', withFormat.status === 'ok' && isPdf(withFormat.pdf), brief(withFormat));
   const key = await engine.formatKey(formatSource(formatContents, 'package'));
   check('format: the cache key is a SHA-512', /^[0-9a-f]{128}$/.test(key), key);
+  const [commentOne, commentTwo] = await Promise.all(['% one\r\n', '% two  \n'].map((comment) => engine.formatKey(comment + formatSource(formatContents, 'package'))));
+  check('format: a change to the comments keeps the key', commentOne === commentTwo && commentOne !== key, [commentOne, commentTwo]);
+  const [verbOne, verbTwo] = await Promise.all(['\\verb|50%|abc', '\\verb|50%|xyz'].map((source) => engine.formatKey(source)));
+  check('format: a change to protected text gives a new key', verbOne !== verbTwo, verbOne);
 
   const timedOut = await engine.compile(LOOP, { timeoutMs: 3000 });
   check('timeout: an endless loop stops after the limit', timedOut.status === 'timeout', timedOut);
