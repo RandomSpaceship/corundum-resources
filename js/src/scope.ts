@@ -144,7 +144,8 @@ export function buildScopeTable(indexes: TexIndex[], generatedPrefix = 'index/ge
       return directories.get(path.slice(0, lastSlash))?.get(path.slice(lastSlash + 1)) ?? undefined;
     },
     packagesWithFileName(name) {
-      // Made on first use: only a compile with a missing file needs it.
+      // Made on first use: a scan that finds a file outside the bundle, or a
+      // compile with a missing file.
       if (!packagesByFileName) packagesByFileName = packagesByFileNameOf(indexes);
       return packagesByFileName.get(name) ?? [];
     },

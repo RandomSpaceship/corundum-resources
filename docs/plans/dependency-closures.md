@@ -529,9 +529,17 @@ Not decided yet (deferred, 2026-10-19):
      rounds: the scan finds only `chessboard`, and the log finds the rest.
      The scan takes below 0.1 ms for each test document (after the first
      call). Step 6 measures the time.
-6. **Measure:** the rounds and the time to the first PDF, before and after,
-   for `chessboard` and a document with many packages that are not
-   installed.
+6. **Measure (done, 2026-10-19):** the rounds and the time to the first
+   PDF, before and after, for `chessboard` and a document with many
+   packages that are not installed. Results:
+   [`findings/rounds-measurement.md`](../findings/rounds-measurement.md).
+   - `many-packages` (new): 12 compiles, not 29, and the first PDF 4.0 s
+     sooner. `chessboard`: 8 compiles, not 10.
+   - The measurement found a fault of step 5: the scan made the table of
+     file names at each first compile. Now the bundle's file names come
+     first, so a bundle document makes no table.
+   - The findings list the rounds that stay, and possible next changes
+     (not decided).
 7. **Docs:** `AGENTS.md` ("Notes for quartz" still tells the current
    `needsPackages` flow), `docs/overview.md`, and the findings.
 

@@ -1,0 +1,1179 @@
+{
+  "date": "2026-10-19T08:39:25.669Z",
+  "node": "v24.21.0",
+  "repeats": 3,
+  "release": 1,
+  "results": [
+    {
+      "document": "many-packages",
+      "withBundle": true,
+      "configuration": "before",
+      "compiles": 29,
+      "installRounds": 28,
+      "scopeChanges": 0,
+      "scanNeeds": 0,
+      "packages": 63,
+      "downloadBytes": 71096872,
+      "firstPdfMs": 11621.720995999998,
+      "startMs": 76.48295799999869,
+      "scanMs": 0,
+      "compileMs": 11545.238038,
+      "scopeChangeMs": 0,
+      "installMs": 357.0463910000144,
+      "installed": [
+        "microtype",
+        "etoolbox",
+        "booktabs",
+        "multirow",
+        "tools",
+        "enumitem",
+        "caption",
+        "csquotes",
+        "physics",
+        "l3packages",
+        "l3backend",
+        "l3kernel",
+        "cancel",
+        "mhchem",
+        "amsmath",
+        "chemgreek",
+        "graphics",
+        "graphics-cfg",
+        "graphics-def",
+        "chemfig",
+        "simplekv",
+        "tcolorbox",
+        "atveryend",
+        "environ",
+        "fp",
+        "pdftexcmds",
+        "pgf",
+        "trimspaces",
+        "xcolor",
+        "tikzfill",
+        "pdfcol",
+        "listings",
+        "listingsutf8",
+        "stringenc",
+        "pdfescape",
+        "tikz-cd",
+        "hyperref",
+        "atbegshi",
+        "auxhook",
+        "bigintcalc",
+        "bitset",
+        "etexcmds",
+        "gettitlestring",
+        "hycolor",
+        "iftex",
+        "infwarerr",
+        "intcalc",
+        "kvdefinekeys",
+        "kvoptions",
+        "kvsetkeys",
+        "letltxmacro",
+        "ltxcmds",
+        "refcount",
+        "rerunfilecheck",
+        "uniquecounter",
+        "url",
+        "zapfding",
+        "cleveref",
+        "latex",
+        "cm",
+        "ec",
+        "cm-super",
+        "amsfonts"
+      ],
+      "rounds": [
+        [
+          "microtype:log",
+          "etoolbox:depends"
+        ],
+        [
+          "booktabs:log"
+        ],
+        [
+          "multirow:log"
+        ],
+        [
+          "tools:log"
+        ],
+        [
+          "enumitem:log"
+        ],
+        [
+          "caption:log"
+        ],
+        [
+          "csquotes:log"
+        ],
+        [
+          "physics:log"
+        ],
+        [
+          "l3packages:log",
+          "l3backend:depends",
+          "l3kernel:depends"
+        ],
+        [
+          "cancel:log"
+        ],
+        [
+          "mhchem:log",
+          "amsmath:depends",
+          "chemgreek:depends",
+          "graphics:depends",
+          "graphics-cfg:depends",
+          "graphics-def:depends"
+        ],
+        [
+          "chemfig:log"
+        ],
+        [
+          "simplekv:log"
+        ],
+        [
+          "tcolorbox:log",
+          "atveryend:depends",
+          "environ:depends",
+          "fp:depends",
+          "pdftexcmds:depends",
+          "pgf:depends",
+          "trimspaces:depends",
+          "xcolor:depends"
+        ],
+        [
+          "tikzfill:log"
+        ],
+        [
+          "pdfcol:log"
+        ],
+        [
+          "listings:log"
+        ],
+        [
+          "listingsutf8:log"
+        ],
+        [
+          "stringenc:log"
+        ],
+        [
+          "pdfescape:log"
+        ],
+        [
+          "tikz-cd:log"
+        ],
+        [
+          "hyperref:log",
+          "atbegshi:depends",
+          "auxhook:depends",
+          "bigintcalc:depends",
+          "bitset:depends",
+          "etexcmds:depends",
+          "gettitlestring:depends",
+          "hycolor:depends",
+          "iftex:depends",
+          "infwarerr:depends",
+          "intcalc:depends",
+          "kvdefinekeys:depends",
+          "kvoptions:depends",
+          "kvsetkeys:depends",
+          "letltxmacro:depends",
+          "ltxcmds:depends",
+          "refcount:depends",
+          "rerunfilecheck:depends",
+          "uniquecounter:depends",
+          "url:depends",
+          "zapfding:depends"
+        ],
+        [
+          "cleveref:log"
+        ],
+        [
+          "latex:log"
+        ],
+        [
+          "cm:log"
+        ],
+        [
+          "ec:log"
+        ],
+        [
+          "cm-super:log"
+        ],
+        [
+          "amsfonts:log"
+        ]
+      ]
+    },
+    {
+      "document": "many-packages",
+      "withBundle": true,
+      "configuration": "loads",
+      "compiles": 30,
+      "installRounds": 29,
+      "scopeChanges": 0,
+      "scanNeeds": 0,
+      "packages": 48,
+      "downloadBytes": 70952740,
+      "firstPdfMs": 11850.511504000016,
+      "startMs": 65.16925700000138,
+      "scanMs": 0,
+      "compileMs": 11781.708567000016,
+      "scopeChangeMs": 0,
+      "installMs": 241.67629499998293,
+      "installed": [
+        "microtype",
+        "booktabs",
+        "multirow",
+        "tools",
+        "enumitem",
+        "caption",
+        "csquotes",
+        "physics",
+        "l3packages",
+        "l3kernel",
+        "cancel",
+        "mhchem",
+        "chemgreek",
+        "chemfig",
+        "simplekv",
+        "tcolorbox",
+        "environ",
+        "trimspaces",
+        "tikzfill",
+        "pdfcol",
+        "listings",
+        "listingsutf8",
+        "stringenc",
+        "pdfescape",
+        "pgf",
+        "tikz-cd",
+        "hyperref",
+        "atbegshi",
+        "atveryend",
+        "auxhook",
+        "bigintcalc",
+        "bitset",
+        "etexcmds",
+        "gettitlestring",
+        "hycolor",
+        "intcalc",
+        "letltxmacro",
+        "refcount",
+        "rerunfilecheck",
+        "uniquecounter",
+        "url",
+        "zapfding",
+        "cleveref",
+        "latex",
+        "cm",
+        "ec",
+        "cm-super",
+        "amsfonts"
+      ],
+      "rounds": [
+        [
+          "microtype:log"
+        ],
+        [
+          "booktabs:log"
+        ],
+        [
+          "multirow:log"
+        ],
+        [
+          "tools:log"
+        ],
+        [
+          "enumitem:log"
+        ],
+        [
+          "caption:log"
+        ],
+        [
+          "csquotes:log"
+        ],
+        [
+          "physics:log"
+        ],
+        [
+          "l3packages:log",
+          "l3kernel:depends"
+        ],
+        [
+          "cancel:log"
+        ],
+        [
+          "mhchem:log",
+          "chemgreek:depends"
+        ],
+        [
+          "chemfig:log"
+        ],
+        [
+          "simplekv:log"
+        ],
+        [
+          "tcolorbox:log",
+          "environ:depends",
+          "trimspaces:depends"
+        ],
+        [
+          "tikzfill:log"
+        ],
+        [
+          "pdfcol:log"
+        ],
+        [
+          "listings:log"
+        ],
+        [
+          "listingsutf8:log"
+        ],
+        [
+          "stringenc:log"
+        ],
+        [
+          "pdfescape:log"
+        ],
+        [
+          "pgf:log"
+        ],
+        [
+          "tikz-cd:log"
+        ],
+        [
+          "hyperref:log",
+          "atbegshi:depends",
+          "atveryend:depends",
+          "auxhook:depends",
+          "bigintcalc:depends",
+          "bitset:depends",
+          "etexcmds:depends",
+          "gettitlestring:depends",
+          "hycolor:depends",
+          "intcalc:depends",
+          "letltxmacro:depends",
+          "refcount:depends",
+          "rerunfilecheck:depends",
+          "uniquecounter:depends",
+          "url:depends",
+          "zapfding:depends"
+        ],
+        [
+          "cleveref:log"
+        ],
+        [
+          "latex:log"
+        ],
+        [
+          "cm:log"
+        ],
+        [
+          "ec:log"
+        ],
+        [
+          "cm-super:log"
+        ],
+        [
+          "amsfonts:log"
+        ]
+      ]
+    },
+    {
+      "document": "many-packages",
+      "withBundle": true,
+      "configuration": "now",
+      "compiles": 12,
+      "installRounds": 12,
+      "scopeChanges": 0,
+      "scanNeeds": 1,
+      "packages": 48,
+      "downloadBytes": 70952740,
+      "firstPdfMs": 7614.356514999978,
+      "startMs": 70.62394399999175,
+      "scanMs": 12.088315999979386,
+      "compileMs": 7529.922804999995,
+      "scopeChangeMs": 0,
+      "installMs": 253.54283900000155,
+      "installed": [
+        "booktabs",
+        "cancel",
+        "caption",
+        "chemfig",
+        "cleveref",
+        "csquotes",
+        "enumitem",
+        "hyperref",
+        "mhchem",
+        "microtype",
+        "multirow",
+        "physics",
+        "tcolorbox",
+        "tikz-cd",
+        "tools",
+        "atbegshi",
+        "atveryend",
+        "auxhook",
+        "bigintcalc",
+        "bitset",
+        "chemgreek",
+        "environ",
+        "etexcmds",
+        "gettitlestring",
+        "hycolor",
+        "intcalc",
+        "l3kernel",
+        "l3packages",
+        "letltxmacro",
+        "pdfescape",
+        "refcount",
+        "rerunfilecheck",
+        "stringenc",
+        "trimspaces",
+        "uniquecounter",
+        "url",
+        "zapfding",
+        "simplekv",
+        "tikzfill",
+        "pdfcol",
+        "listings",
+        "listingsutf8",
+        "pgf",
+        "latex",
+        "cm",
+        "ec",
+        "cm-super",
+        "amsfonts"
+      ],
+      "rounds": [
+        [
+          "booktabs:scan",
+          "cancel:scan",
+          "caption:scan",
+          "chemfig:scan",
+          "cleveref:scan",
+          "csquotes:scan",
+          "enumitem:scan",
+          "hyperref:scan",
+          "mhchem:scan",
+          "microtype:scan",
+          "multirow:scan",
+          "physics:scan",
+          "tcolorbox:scan",
+          "tikz-cd:scan",
+          "tools:scan",
+          "atbegshi:depends",
+          "atveryend:depends",
+          "auxhook:depends",
+          "bigintcalc:depends",
+          "bitset:depends",
+          "chemgreek:depends",
+          "environ:depends",
+          "etexcmds:depends",
+          "gettitlestring:depends",
+          "hycolor:depends",
+          "intcalc:depends",
+          "l3kernel:depends",
+          "l3packages:depends",
+          "letltxmacro:depends",
+          "pdfescape:depends",
+          "refcount:depends",
+          "rerunfilecheck:depends",
+          "stringenc:depends",
+          "trimspaces:depends",
+          "uniquecounter:depends",
+          "url:depends",
+          "zapfding:depends"
+        ],
+        [
+          "simplekv:log"
+        ],
+        [
+          "tikzfill:log"
+        ],
+        [
+          "pdfcol:log"
+        ],
+        [
+          "listings:log"
+        ],
+        [
+          "listingsutf8:log"
+        ],
+        [
+          "pgf:log"
+        ],
+        [
+          "latex:log"
+        ],
+        [
+          "cm:log"
+        ],
+        [
+          "ec:log"
+        ],
+        [
+          "cm-super:log"
+        ],
+        [
+          "amsfonts:log"
+        ]
+      ]
+    },
+    {
+      "document": "chessboard",
+      "withBundle": true,
+      "configuration": "before",
+      "compiles": 10,
+      "installRounds": 8,
+      "scopeChanges": 1,
+      "scanNeeds": 0,
+      "packages": 8,
+      "downloadBytes": 4082488,
+      "firstPdfMs": 2115.0700630000065,
+      "startMs": 69.41549400000076,
+      "scanMs": 0,
+      "compileMs": 1988.2372129999858,
+      "scopeChangeMs": 59.50125100000878,
+      "installMs": 124.76313999998092,
+      "installed": [
+        "chessboard",
+        "chessfss",
+        "latex",
+        "xifthen",
+        "ifmtarg",
+        "iftex",
+        "skaknew",
+        "amsfonts"
+      ],
+      "rounds": [
+        [
+          "scope:full"
+        ],
+        [
+          "chessboard:log"
+        ],
+        [
+          "chessfss:log"
+        ],
+        [
+          "latex:log"
+        ],
+        [
+          "xifthen:log"
+        ],
+        [
+          "ifmtarg:log"
+        ],
+        [
+          "iftex:log"
+        ],
+        [
+          "skaknew:log"
+        ],
+        [
+          "amsfonts:log"
+        ]
+      ]
+    },
+    {
+      "document": "chessboard",
+      "withBundle": true,
+      "configuration": "loads",
+      "compiles": 10,
+      "installRounds": 8,
+      "scopeChanges": 1,
+      "scanNeeds": 0,
+      "packages": 8,
+      "downloadBytes": 4082488,
+      "firstPdfMs": 2099.9051720000134,
+      "startMs": 68.31801699999778,
+      "scanMs": 0,
+      "compileMs": 1970.0409090000176,
+      "scopeChangeMs": 61.16133600000467,
+      "installMs": 127.11523700000544,
+      "installed": [
+        "chessboard",
+        "chessfss",
+        "latex",
+        "xifthen",
+        "ifmtarg",
+        "iftex",
+        "skaknew",
+        "amsfonts"
+      ],
+      "rounds": [
+        [
+          "scope:full"
+        ],
+        [
+          "chessboard:log"
+        ],
+        [
+          "chessfss:log"
+        ],
+        [
+          "latex:log"
+        ],
+        [
+          "xifthen:log"
+        ],
+        [
+          "ifmtarg:log"
+        ],
+        [
+          "iftex:log"
+        ],
+        [
+          "skaknew:log"
+        ],
+        [
+          "amsfonts:log"
+        ]
+      ]
+    },
+    {
+      "document": "chessboard",
+      "withBundle": true,
+      "configuration": "now",
+      "compiles": 8,
+      "installRounds": 8,
+      "scopeChanges": 1,
+      "scanNeeds": 2,
+      "packages": 8,
+      "downloadBytes": 4082488,
+      "firstPdfMs": 1890.1037909999577,
+      "startMs": 67.11591000000772,
+      "scanMs": 78.35593500001414,
+      "compileMs": 1688.0511159999878,
+      "scopeChangeMs": 56.54981100000441,
+      "installMs": 124.32721399998991,
+      "installed": [
+        "chessboard",
+        "chessfss",
+        "latex",
+        "xifthen",
+        "ifmtarg",
+        "iftex",
+        "skaknew",
+        "amsfonts"
+      ],
+      "rounds": [
+        [
+          "scope:full"
+        ],
+        [
+          "chessboard:scan"
+        ],
+        [
+          "chessfss:log"
+        ],
+        [
+          "latex:log"
+        ],
+        [
+          "xifthen:log"
+        ],
+        [
+          "ifmtarg:log"
+        ],
+        [
+          "iftex:log"
+        ],
+        [
+          "skaknew:log"
+        ],
+        [
+          "amsfonts:log"
+        ]
+      ]
+    },
+    {
+      "document": "motor-circuit",
+      "withBundle": false,
+      "configuration": "before",
+      "compiles": 18,
+      "installRounds": 17,
+      "scopeChanges": 0,
+      "scanNeeds": 0,
+      "packages": 30,
+      "downloadBytes": 5096080,
+      "firstPdfMs": 6570.567315999986,
+      "startMs": 73.86117200000444,
+      "scanMs": 0,
+      "compileMs": 6496.706143999982,
+      "scopeChangeMs": 0,
+      "installMs": 403.96218699999736,
+      "installed": [
+        "standalone",
+        "adjustbox",
+        "collectbox",
+        "currfile",
+        "filemod",
+        "gincltex",
+        "graphics",
+        "graphics-cfg",
+        "graphics-def",
+        "xkeyval",
+        "latex",
+        "pgf",
+        "atveryend",
+        "fp",
+        "pdftexcmds",
+        "xcolor",
+        "siunitx",
+        "amsmath",
+        "tools",
+        "circuitikz",
+        "l3backend",
+        "epstopdf-pkg",
+        "infwarerr",
+        "grfext",
+        "kvdefinekeys",
+        "kvoptions",
+        "ltxcmds",
+        "kvsetkeys",
+        "iftex",
+        "amsfonts"
+      ],
+      "rounds": [
+        [
+          "standalone:log",
+          "adjustbox:depends",
+          "collectbox:depends",
+          "currfile:depends",
+          "filemod:depends",
+          "gincltex:depends",
+          "graphics:depends",
+          "graphics-cfg:depends",
+          "graphics-def:depends",
+          "xkeyval:depends"
+        ],
+        [
+          "latex:log"
+        ],
+        [
+          "pgf:log",
+          "atveryend:depends",
+          "fp:depends",
+          "pdftexcmds:depends",
+          "xcolor:depends"
+        ],
+        [
+          "siunitx:log"
+        ],
+        [
+          "amsmath:log"
+        ],
+        [
+          "tools:log"
+        ],
+        [
+          "circuitikz:log"
+        ],
+        [
+          "l3backend:log"
+        ],
+        [
+          "epstopdf-pkg:log"
+        ],
+        [
+          "infwarerr:log"
+        ],
+        [
+          "grfext:log"
+        ],
+        [
+          "kvdefinekeys:log"
+        ],
+        [
+          "kvoptions:log"
+        ],
+        [
+          "ltxcmds:log"
+        ],
+        [
+          "kvsetkeys:log"
+        ],
+        [
+          "iftex:log"
+        ],
+        [
+          "amsfonts:log"
+        ]
+      ]
+    },
+    {
+      "document": "motor-circuit",
+      "withBundle": false,
+      "configuration": "loads",
+      "compiles": 7,
+      "installRounds": 6,
+      "scopeChanges": 0,
+      "scanNeeds": 0,
+      "packages": 27,
+      "downloadBytes": 5080432,
+      "firstPdfMs": 2406.220941000036,
+      "startMs": 72.34674199999426,
+      "scanMs": 0,
+      "compileMs": 2334.582635000028,
+      "scopeChangeMs": 0,
+      "installMs": 384.09598400004325,
+      "installed": [
+        "standalone",
+        "iftex",
+        "l3backend",
+        "latex",
+        "preview",
+        "tools",
+        "xkeyval",
+        "pgf",
+        "amsfonts",
+        "epstopdf-pkg",
+        "graphics",
+        "graphics-cfg",
+        "graphics-def",
+        "latexconfig",
+        "xcolor",
+        "siunitx",
+        "amsmath",
+        "etoolbox",
+        "infwarerr",
+        "ltxcmds",
+        "pdftexcmds",
+        "translations",
+        "circuitikz",
+        "grfext",
+        "kvdefinekeys",
+        "kvoptions",
+        "kvsetkeys"
+      ],
+      "rounds": [
+        [
+          "standalone:log",
+          "iftex:loads",
+          "l3backend:loads",
+          "latex:loads",
+          "preview:loads",
+          "tools:loads",
+          "xkeyval:loads"
+        ],
+        [
+          "pgf:log",
+          "amsfonts:loads",
+          "epstopdf-pkg:loads",
+          "graphics:loads",
+          "graphics-cfg:loads",
+          "graphics-def:loads",
+          "latexconfig:loads",
+          "xcolor:loads"
+        ],
+        [
+          "siunitx:log",
+          "amsmath:loads",
+          "etoolbox:loads",
+          "infwarerr:loads",
+          "ltxcmds:loads",
+          "pdftexcmds:loads",
+          "translations:loads"
+        ],
+        [
+          "circuitikz:log"
+        ],
+        [
+          "grfext:log",
+          "kvdefinekeys:loads"
+        ],
+        [
+          "kvoptions:log",
+          "kvsetkeys:loads"
+        ]
+      ]
+    },
+    {
+      "document": "motor-circuit",
+      "withBundle": false,
+      "configuration": "now",
+      "compiles": 3,
+      "installRounds": 3,
+      "scopeChanges": 0,
+      "scanNeeds": 1,
+      "packages": 27,
+      "downloadBytes": 5080432,
+      "firstPdfMs": 1804.268841000012,
+      "startMs": 77.28131200000644,
+      "scanMs": 8.920905000006314,
+      "compileMs": 1721.4949900000065,
+      "scopeChangeMs": 0,
+      "installMs": 401.6075309999869,
+      "installed": [
+        "circuitikz",
+        "pgf",
+        "siunitx",
+        "standalone",
+        "amsfonts",
+        "amsmath",
+        "epstopdf-pkg",
+        "etoolbox",
+        "graphics",
+        "graphics-cfg",
+        "graphics-def",
+        "iftex",
+        "infwarerr",
+        "l3backend",
+        "latex",
+        "latexconfig",
+        "ltxcmds",
+        "pdftexcmds",
+        "preview",
+        "tools",
+        "translations",
+        "xcolor",
+        "xkeyval",
+        "grfext",
+        "kvdefinekeys",
+        "kvoptions",
+        "kvsetkeys"
+      ],
+      "rounds": [
+        [
+          "circuitikz:scan",
+          "pgf:scan",
+          "siunitx:scan",
+          "standalone:scan",
+          "amsfonts:loads",
+          "amsmath:loads",
+          "epstopdf-pkg:loads",
+          "etoolbox:loads",
+          "graphics:loads",
+          "graphics-cfg:loads",
+          "graphics-def:loads",
+          "iftex:loads",
+          "infwarerr:loads",
+          "l3backend:loads",
+          "latex:loads",
+          "latexconfig:loads",
+          "ltxcmds:loads",
+          "pdftexcmds:loads",
+          "preview:loads",
+          "tools:loads",
+          "translations:loads",
+          "xcolor:loads",
+          "xkeyval:loads"
+        ],
+        [
+          "grfext:log",
+          "kvdefinekeys:loads"
+        ],
+        [
+          "kvoptions:log",
+          "kvsetkeys:loads"
+        ]
+      ]
+    },
+    {
+      "document": "fm-plots",
+      "withBundle": false,
+      "configuration": "before",
+      "compiles": 9,
+      "installRounds": 8,
+      "scopeChanges": 0,
+      "scanNeeds": 0,
+      "packages": 21,
+      "downloadBytes": 5492008,
+      "firstPdfMs": 4331.303339999984,
+      "startMs": 73.01068900001701,
+      "scanMs": 0,
+      "compileMs": 4255.711696999992,
+      "scopeChangeMs": 0,
+      "installMs": 314.0187900000019,
+      "installed": [
+        "standalone",
+        "adjustbox",
+        "collectbox",
+        "currfile",
+        "filemod",
+        "gincltex",
+        "graphics",
+        "graphics-cfg",
+        "graphics-def",
+        "xkeyval",
+        "latex",
+        "pgf",
+        "atveryend",
+        "fp",
+        "pdftexcmds",
+        "xcolor",
+        "pgfplots",
+        "l3backend",
+        "epstopdf-pkg",
+        "cm",
+        "amsfonts"
+      ],
+      "rounds": [
+        [
+          "standalone:log",
+          "adjustbox:depends",
+          "collectbox:depends",
+          "currfile:depends",
+          "filemod:depends",
+          "gincltex:depends",
+          "graphics:depends",
+          "graphics-cfg:depends",
+          "graphics-def:depends",
+          "xkeyval:depends"
+        ],
+        [
+          "latex:log"
+        ],
+        [
+          "pgf:log",
+          "atveryend:depends",
+          "fp:depends",
+          "pdftexcmds:depends",
+          "xcolor:depends"
+        ],
+        [
+          "pgfplots:log"
+        ],
+        [
+          "l3backend:log"
+        ],
+        [
+          "epstopdf-pkg:log"
+        ],
+        [
+          "cm:log"
+        ],
+        [
+          "amsfonts:log"
+        ]
+      ]
+    },
+    {
+      "document": "fm-plots",
+      "withBundle": false,
+      "configuration": "loads",
+      "compiles": 5,
+      "installRounds": 4,
+      "scopeChanges": 0,
+      "scanNeeds": 0,
+      "packages": 17,
+      "downloadBytes": 5498904,
+      "firstPdfMs": 2213.1655519999913,
+      "startMs": 71.89308400001028,
+      "scanMs": 0,
+      "compileMs": 2138.832039000001,
+      "scopeChangeMs": 0,
+      "installMs": 323.0592159999942,
+      "installed": [
+        "standalone",
+        "iftex",
+        "l3backend",
+        "latex",
+        "preview",
+        "tools",
+        "xkeyval",
+        "pgf",
+        "amsfonts",
+        "epstopdf-pkg",
+        "graphics",
+        "graphics-cfg",
+        "graphics-def",
+        "latexconfig",
+        "xcolor",
+        "pgfplots",
+        "cm"
+      ],
+      "rounds": [
+        [
+          "standalone:log",
+          "iftex:loads",
+          "l3backend:loads",
+          "latex:loads",
+          "preview:loads",
+          "tools:loads",
+          "xkeyval:loads"
+        ],
+        [
+          "pgf:log",
+          "amsfonts:loads",
+          "epstopdf-pkg:loads",
+          "graphics:loads",
+          "graphics-cfg:loads",
+          "graphics-def:loads",
+          "latexconfig:loads",
+          "xcolor:loads"
+        ],
+        [
+          "pgfplots:log"
+        ],
+        [
+          "cm:log"
+        ]
+      ]
+    },
+    {
+      "document": "fm-plots",
+      "withBundle": false,
+      "configuration": "now",
+      "compiles": 2,
+      "installRounds": 2,
+      "scopeChanges": 0,
+      "scanNeeds": 1,
+      "packages": 17,
+      "downloadBytes": 5498904,
+      "firstPdfMs": 1872.6129049999872,
+      "startMs": 71.3052210000169,
+      "scanMs": 8.651791999989655,
+      "compileMs": 1790.824392999988,
+      "scopeChangeMs": 0,
+      "installMs": 328.07963999998174,
+      "installed": [
+        "pgf",
+        "pgfplots",
+        "standalone",
+        "amsfonts",
+        "epstopdf-pkg",
+        "graphics",
+        "graphics-cfg",
+        "graphics-def",
+        "iftex",
+        "l3backend",
+        "latex",
+        "latexconfig",
+        "preview",
+        "tools",
+        "xcolor",
+        "xkeyval",
+        "cm"
+      ],
+      "rounds": [
+        [
+          "pgf:scan",
+          "pgfplots:scan",
+          "standalone:scan",
+          "amsfonts:loads",
+          "epstopdf-pkg:loads",
+          "graphics:loads",
+          "graphics-cfg:loads",
+          "graphics-def:loads",
+          "iftex:loads",
+          "l3backend:loads",
+          "latex:loads",
+          "latexconfig:loads",
+          "preview:loads",
+          "tools:loads",
+          "xcolor:loads",
+          "xkeyval:loads"
+        ],
+        [
+          "cm:log"
+        ]
+      ]
+    }
+  ]
+}

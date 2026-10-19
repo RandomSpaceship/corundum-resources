@@ -17,6 +17,7 @@ how. Raw results are in
 | [Phase 6: the wrapper library](findings/phase-6-library.md) | The library's speed against the spike, rounds of installs, and what we found. |
 | [Phase 5: SVG output](findings/phase-5-svg-output.md) | The reference set for quartz's converter, the converter survey, and copied text. |
 | [The `loads` records](findings/loads-measurement.md) | The measured packages that each hosted package reads, the runs that do not count, and the cost in the index. |
+| [Rounds and the time to the first PDF](findings/rounds-measurement.md) | The install rounds before and after the measured closures and the scan, the rounds that stay, and a 65 MB font for one symbol. |
 
 The formats of the release files are in
 [`index-format.md`](index-format.md).

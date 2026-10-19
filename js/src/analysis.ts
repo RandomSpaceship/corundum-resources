@@ -111,6 +111,11 @@ function directPackages(candidateLists: string[][], scope: ScopeTable, isInstall
     const key = candidates.join('\n');
     if (seen.has(key)) continue;
     seen.add(key);
+    // A preloaded file is available. The bundle has the files that TeX read,
+    // so if it has one candidate (pgflibraryX for tikzlibraryX), TeX does not
+    // find an earlier one. This check comes first, so that a scan of a bundle
+    // document does not make the file-name table.
+    if (candidates.some(isPreloaded)) continue;
     let found = false;
     for (const name of candidates) {
       const owners = scope.packagesWithFileName(name);
@@ -118,7 +123,7 @@ function directPackages(candidateLists: string[][], scope: ScopeTable, isInstall
       found = true;
       // Most names have one package. If several have it, and one is already
       // installed, the file is available.
-      if (owners.some(isInstalled) || isPreloaded(name)) break;
+      if (owners.some(isInstalled)) break;
       direct.set(owners[0], [...(direct.get(owners[0]) ?? []), name]);
       break;
     }

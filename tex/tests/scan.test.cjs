@@ -91,9 +91,19 @@ test('scan: the outcome leaves out installed packages and bundle files, and give
 
 test('scan: the bundle documents need nothing (no download that the compile does not need)', async () => {
   const { engine, packageSource } = await newEngine();
+  // The file-name table costs 7 to 60 ms to make. The scan of a bundle
+  // document must not make it.
+  const lookups = [];
+  const packagesWithFileName = engine.scope.packagesWithFileName;
+  engine.scope.packagesWithFileName = (name) => {
+    lookups.push(name);
+    return packagesWithFileName(name);
+  };
   for (const name of ['minimal', 'probe-tikz', 'probe-math', 'control-loop', 'motor-circuit', 'fm-plots', 'copied-text', 'broken']) {
     assert.deepEqual(scanOutcomeOf(engine, packageSource, readDocument(name)), { status: 'ok' }, name);
   }
+  engine.scope.packagesWithFileName = packagesWithFileName;
+  assert.deepEqual(lookups, []);
 });
 
 test('scan and log: without the bundle, both paths give the same pages, and the scan saves compiles', async () => {
