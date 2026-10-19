@@ -115,22 +115,25 @@ file, the file is available. So the scan of a bundle document makes no
 table, and a Node test checks this. In Chromium, the first compile of
 `minimal` took 257 ms after the change (254 ms in phase 6).
 
-## Possible next changes (not decided)
+## Possible next changes
 
-These would remove more rounds. Each one is the maintainer's decision.
+These would remove more rounds. The maintainer's decisions (2026-10-19)
+are after each item, and in the plan (decisions 18 to 23).
 
 1. **Measure all of medium** (planned for later). This gives records for
    `chemfig`, `tcolorbox` and the others, and it finds loads that
    `depends` does not list (`simplekv`). Measuring the full scope too
    would help `chessboard`. A record still does not show loads that depend
-   on the options (`tcolorbox` with `most`).
+   on the options (`tcolorbox` with `most`). **Decided: later, as planned.**
 2. **Bundle packages in the closures, by file.** The measurement already
    knows which files each package reads (`loads.json` has the files). A
    closure could list a bundle package only if the record reads a file of
    it that the bundle does not have. This needs the files in the index, or
-   a list of them in the release.
+   a list of them in the release. **Decided: no.**
 3. **Fonts.** One round for each font package is the largest remaining
-   cost for documents with text fonts. No simple fix is known.
+   cost for documents with text fonts. No simple fix is known. **Decided:
+   acceptable.**
 4. **Large font packages.** `cm-super` (64.6 MB) for one glyph is a lot. A
    download of single files for large font packages would need a change to
-   quartz's download model.
+   quartz's download model. **Decided: no. quartz's warning gives the
+   size.**

@@ -141,6 +141,25 @@ it comes from** and **whether to get it**.
 17. **`requiredBy` is one string**, the first package that the library
     found. It can become a list later if an app needs more.
 
+### After the measurement (maintainer, 2026-10-19)
+
+From [`findings/rounds-measurement.md`](../findings/rounds-measurement.md):
+
+18. **The normalizer stays conservative.** It also keeps all comments for
+    the xparse commands (a `v` argument is verbatim), so that it never
+    breaks a user's document. A format build after a change to a comment
+    is an acceptable cost.
+19. **Measure all of medium later**, as planned (decision 2). Not now.
+20. **The closures continue to leave out all bundle packages.** No closure
+    by file (a bundle package only if its record reads a file that the
+    bundle does not have). The rounds for `pgf`, `latex` and `amsfonts`
+    are acceptable.
+21. **One round for each font package is acceptable.** No change.
+22. **Large font packages stay whole packages.** quartz's warning before a
+    download gives the size (for example `cm-super`, 64.6 MB). No download
+    of single files, and no subset of `cm-super`.
+23. **The reference set leaves out `many-packages.tex`.**
+
 ## The index format
 
 The new data is optional, and readers that do not know it ignore it. So
