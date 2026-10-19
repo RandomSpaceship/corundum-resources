@@ -41,22 +41,40 @@ Each value is the median of 3 new workers. No HTTP cache.
 
 ## The engine against native pdfTeX
 
-Warm compiles in Node 24 (V8) with the release engine, medium scope, against
-native `pdflatex` of the same TeX Live 2025 tree. Median of 5 runs, NixOS
-WSL.
+Warm compiles in Node 24 (V8) with the release engine, medium scope, with
+the bundle, against native `pdflatex` (pdfTeX 1.40.27) of the same TeX Live
+2025 tree, NixOS WSL. Wasm: the median of 5 compiles after one compile in
+the same engine. Native: the median of 5 runs after one run.
 
-| Document | wasm in Node | native pdfTeX |
-|---|---|---|
-| `minimal` | 199 ms | 270 ms |
-| `control-loop` | 236 ms | 296 ms |
-| `fm-plots` | 1,344 ms | 1,211 ms |
-| `motor-circuit` | 697 ms | 684 ms |
+| Document | Wasm in Node | Native pdfTeX | Wasm against native |
+|---|---|---|---|
+| `minimal` | 196 ms | 176 ms | 1.11 × |
+| `control-loop` | 229 ms | 203 ms | 1.13 × |
+| `motor-circuit` | 689 ms | 572 ms | 1.20 × |
+| `fm-plots` | 1,384 ms | 1,085 ms | 1.28 × |
 
-Native pdfTeX also starts a process and reads the full tree's `ls-R` (4 MB)
-each time, so it is slower on short documents. On the heaviest document,
-the engine is 11 % slower than native code. A Rust WebAssembly runtime
-generates code of about the same quality as V8. So it cannot make TeX
-itself much faster.
+Measured again on 2026-10-19. The first measurement (2026-10-18) gave
+almost the same wasm times (199, 236, 697 and 1,344 ms), but native times of
+270, 296, 684 and 1,211 ms. So in that run, native pdfTeX was slower than
+the engine on short documents. That native run was probably slow for a
+cause on the machine: the new native times are 93 to 126 ms shorter for
+each document. Use the new values.
+
+- **A warm compile takes 1.1 to 1.3 times as long as native pdfTeX.** The
+  difference is larger for documents with more TeX work. Native pdfTeX
+  also starts a process and reads the full tree's `ls-R` (4 MB) at each
+  run, and the engine does not. So TeX's own work is a little slower than
+  the table shows.
+- Phase 1 gave 1.15 to 1.25 times native for the published engine. Our
+  build did not change this ratio. The gains since phase 1 are in the
+  start, not in the compile.
+- **The first PDF takes about two times as long as one native run**:
+  0.36 s in Chromium (worker ready after 86 ms, then a compile of about
+  270 ms) against 0.18 s for `minimal`. A format makes a warm compile
+  faster than native pdfTeX without a format: `control-loop` takes about
+  120 ms with the shared TikZ format (phase 1).
+- A Rust WebAssembly runtime generates code of about the same quality as
+  V8. So it cannot make TeX itself much faster.
 
 ## What a Rust runtime could remove
 
