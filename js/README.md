@@ -34,6 +34,11 @@ const tex = createTexEngine({
 
 await tex.start();   // optional: start early, for example when the user edits a LaTeX block
 
+// Optional: install the packages of a note before its first compile, for
+// example when the note opens. A 'needs' result is the same as from compile().
+const scanned = await tex.scan(source);
+if (scanned.status === 'needs') await installForNote(scanned.packages, scanned.operations);
+
 for (;;) {
   const result = await tex.compile(source, { format: 'pdflatex' });
   if (result.status === 'ok') { await convertAndCache(result.pdf); break; }
@@ -83,8 +88,9 @@ The worker reads TeX files with synchronous `GET` requests (`responseType`
 | Method | What it does |
 |---|---|
 | `start()` | Starts the worker, if it is not running. Reports progress with `onProgress`. |
-| `compile(source, { format, timeoutMs })` | Compiles a document. `format` is `'pdflatex'` (default) or a format that `buildFormat()` or `loadFormat()` gave. |
-| `buildFormat(name, source, { mylatexformat, timeoutMs })` | Builds a format on top of `pdflatex.fmt`. With `mylatexformat`, `source` is a document whose preamble goes into the format. Without it, `source` must end with `\dump`. |
+| `compile(source, { format, timeoutMs, scan })` | Compiles a document. `format` is `'pdflatex'` (default) or a format that `buildFormat()` or `loadFormat()` gave. With `scan` (default `true`), the worker scans the preamble first. If the scan finds needs, the result is that `needs`, and the engine does not run. |
+| `scan(source)` | The scan of `compile()`, without a compile: `ok` or `needs`, and `operations` (see "The scan"). |
+| `buildFormat(name, source, { mylatexformat, timeoutMs, scan })` | Builds a format on top of `pdflatex.fmt`. With `mylatexformat`, `source` is a document whose preamble goes into the format. Without it, `source` must end with `\dump`. `scan` as for `compile()`. |
 | `loadFormat(name, bytes)` | Loads a format from quartz's cache. |
 | `formatKey(source, { mylatexformat })` | The cache key of a format: a SHA-512 of the engine, the bundle, the index files, the upstream versions and the source after `normalizeSource()`. A new release with a changed package gives a new key. |
 | `packagesInstalled(names)` | Tells the engine about new packages in the package cache. |
@@ -106,7 +112,7 @@ Only `stop()` acts at once, also during a compile.
 | Status | Fields |
 |---|---|
 | `ok` | `pdf` (or `fmt` for `buildFormat()`). |
-| `needs` | `packages`: the packages to install, as `{ name, reason, files, requiredBy }`. `files`: file names that no loaded index has. `errors`: TeX's errors, as in `error`. |
+| `needs` | `packages`: the packages to install, as `{ name, reason, files, requiredBy }`. `files`: file names that no loaded index has. `errors`: TeX's errors, as in `error` (empty if the scan found the needs). |
 | `error` | `errors`: `{ message, line, context }`. `line` is the line of the document, or `null`. |
 | `timeout` | `timeoutMs`. The worker was stopped. |
 | `crashed` | `message`. The engine aborted, and the worker was stopped. |
@@ -123,6 +129,7 @@ Each package has a `reason`, in this order of priority:
 
 | `reason` | Why the package is there | Evidence |
 |---|---|---|
+| `scan` | The scan found a file of the package in the preamble. | `files`: the file names. |
 | `log` | TeX stopped, because it did not find a file of the package. | `files`: the file names. |
 | `loads` | The measured record of another package lists it (the index's `loads`). | `requiredBy`: that package. |
 | `depends` | The `depends` closure of another package lists it, because that package was not measured. | `requiredBy`: that package. |
@@ -135,8 +142,9 @@ The library finds the other packages in this order: the missing file's own
 record, then its package's `loads`, then the `depends` closure. A measured
 package in a `depends` closure adds its `loads`, and the closure does not go
 through it. The result leaves out the installed packages and the packages
-that have files in the bundle. A `log` package is always there, also a
-bundle package: the bundle has only some of its files.
+that have files in the bundle. A `scan` or `log` package is always there,
+also a bundle package: the bundle has only some of its files. The scan does
+not ask for a file that the bundle has.
 
 After `timeout` or `crashed`, the next operation starts a new worker with
 the same scope, packages and formats.
@@ -146,6 +154,34 @@ file at `baseUrl` is missing). The next operation tries the start again.
 
 TeX stops at the first missing file, so a document can need more than one
 round of `needs`. Show one progress view for all rounds of a compile.
+
+## The scan
+
+Before each run, the worker scans the preamble: the text up to
+`\begin{document}` (or `\dump` in a format source). Without either, it scans
+nothing. The scan has its own parser, not the normalizer. It removes all
+comments, and it ignores what it does not understand. A mistake costs one
+download too many or one more round, never a wrong page: the log finds what
+the scan did not.
+
+| Command | `kind` | Files |
+|---|---|---|
+| `\documentclass`, `\LoadClass` | `class` | `X.cls` |
+| `\usepackage`, `\RequirePackage` | `package` | `X.sty` |
+| `\usetikzlibrary` | `tikzlibrary` | `tikzlibraryX.code.tex`, else `pgflibraryX.code.tex` |
+| `\usepgflibrary` | `pgflibrary` | `pgflibraryX.code.tex` |
+| `\usepgfplotslibrary` | `pgfplotslibrary` | `tikzlibrarypgfplots.X.code.tex`, else `pgflibrarypgfplots.X.code.tex` |
+| `\input` (`{X}` or `X`) | `input` | `X.tex`, else `X` |
+
+- Each operation is `{ kind, names, options }`, for example
+  `{ kind: 'package', names: ['circuitikz'], options: ['european'] }`.
+  `operations` is for display: nothing depends on it.
+- It splits lists (`\usepackage{a,b}`), and leaves out names with macros
+  (`\usepackage{\mypackages}`).
+- It does not read the body. A load in the body (for example
+  `\usetikzlibrary` in a `tikz` block) is for the log.
+- Loads in conditionals (`\iffalse`) are false positives. If the user
+  refuses such a download, the app can compile with `scan: false`.
 
 ## The source normalizer
 

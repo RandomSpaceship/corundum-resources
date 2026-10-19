@@ -33,6 +33,11 @@ export interface TarBundle {
   bytes: Uint8Array;
 }
 
+// The names (without directories) of the files in the bundle.
+export function bundleFileNamesOf(bundle: TarBundle): Set<string> {
+  return new Set(bundle.manifest.map(([path]) => path.slice(path.lastIndexOf('/') + 1)));
+}
+
 // The packages that have files in the bundle.
 export function bundlePackagesOf(bundle: TarBundle, scope: ScopeTable): Set<string> {
   const names = new Set<string>();

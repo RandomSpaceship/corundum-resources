@@ -2,19 +2,20 @@
 // "The `needs` result").
 
 import { missingFileCandidates, texErrors, type TexError } from './log';
+import { fileCandidatesOf, type Operation } from './scan';
 import type { IndexPackage, ScopeTable } from './scope';
 
 // Why a package is in a `needs` result, in order of priority:
+// scan: the scan of the preamble found a file of it;
 // log: TeX stopped because a file of it was missing;
 // loads: a measured record of another package lists it;
 // depends: the `depends` closure of another package lists it.
-// (The scan of the preamble adds 'scan', before 'log'.)
-export type NeedReason = 'log' | 'loads' | 'depends';
+export type NeedReason = 'scan' | 'log' | 'loads' | 'depends';
 
 export interface PackageNeed {
   name: string;
   reason: NeedReason;
-  // For 'log': the file names that caused it.
+  // For 'scan' and 'log': the file names that caused it.
   files?: string[];
   // For 'loads' and 'depends': one package that needs it (the first that
   // the library found). The app can follow the chain back to a file.
@@ -25,7 +26,7 @@ export type Outcome =
   | { status: 'ok' }
   // packages: install them, call packagesInstalled(), and compile again.
   // files: file names that no loaded index has.
-  // errors: TeX's errors, for when no scope has the files.
+  // errors: TeX's errors, for when no scope has the files (empty after a scan).
   | { status: 'needs'; packages: PackageNeed[]; files: string[]; errors: TexError[] }
   | { status: 'error'; errors: TexError[] };
 
@@ -36,9 +37,12 @@ export interface AnalysisContext {
   // list them: the bundle has the files that their usual documents read. If
   // a document needs another file of one of them, the log names it.
   bundlePackages?: ReadonlySet<string>;
+  // The names of the files in the bundle. The scan does not ask for a file
+  // that the bundle has.
+  bundleFileNames?: ReadonlySet<string>;
 }
 
-const REASON_ORDER: NeedReason[] = ['log', 'loads', 'depends'];
+const REASON_ORDER: NeedReason[] = ['scan', 'log', 'loads', 'depends'];
 
 // The measured set for a missing file: the file's own record, else its
 // package's record. Null if the package was not measured.
@@ -51,18 +55,19 @@ function measuredLoads(packageEntry: IndexPackage, fileName: string): string[] |
 }
 
 // The packages that the missing files need. `direct` has the package of
-// each missing file, with the file names. Lookup for each file: its record,
+// each missing file, with the file names, and `directReason` says how the
+// library found them (the scan or the log). Lookup for each file: its record,
 // else its package's record, else the `depends` closure of its package. A
 // measured package in a `depends` closure adds its record, and the closure
 // does not go further through it (a record is the complete set).
 export function packageNeeds(direct: Map<string, string[]>, scope: ScopeTable,
-  { isInstalled, bundlePackages = new Set() }: AnalysisContext): PackageNeed[] {
+  { isInstalled, bundlePackages = new Set() }: AnalysisContext, directReason: 'scan' | 'log' = 'log'): PackageNeed[] {
   const needs = new Map<string, PackageNeed>();
   const add = (need: PackageNeed) => {
     const existing = needs.get(need.name);
     if (!existing || REASON_ORDER.indexOf(need.reason) < REASON_ORDER.indexOf(existing.reason)) needs.set(need.name, need);
   };
-  for (const [name, files] of direct) add({ name, reason: 'log', files });
+  for (const [name, files] of direct) add({ name, reason: directReason, files });
   const addLoads = (loads: string[], requiredBy: string) => {
     for (const name of loads) add({ name, reason: 'loads', requiredBy });
   };
@@ -88,27 +93,20 @@ export function packageNeeds(direct: Map<string, string[]>, scope: ScopeTable,
     }
   }
   return [...needs.values()]
-    .filter((need) => !isInstalled(need.name) && (need.reason === 'log' || !bundlePackages.has(need.name)))
+    .filter((need) => !isInstalled(need.name) && (need.reason === directReason || !bundlePackages.has(need.name)))
     .sort((a, b) => REASON_ORDER.indexOf(a.reason) - REASON_ORDER.indexOf(b.reason) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 }
 
-// succeeded: the compile made a PDF with exit code 0.
-// terminal: TeX's terminal output, for a failure without a log.
-export function analyzeCompile(
-  { succeeded, log, terminal = null }: { succeeded: boolean; log: string | null; terminal?: string | null },
-  scope: ScopeTable,
-  context: AnalysisContext,
-): Outcome {
-  if (succeeded) return { status: 'ok' };
-  const { isInstalled } = context;
+// The package of each file that is not available, from candidate lists (the
+// names to look for, in order of preference). A file is available if a
+// package that has it is installed, or if `isPreloaded` says so. unknownFiles:
+// the first candidate of each file that no loaded index has.
+function directPackages(candidateLists: string[][], scope: ScopeTable, isInstalled: (packageName: string) => boolean,
+  isPreloaded: (fileName: string) => boolean = () => false) {
   const direct = new Map<string, string[]>();
-  // For a file that no loaded index has: its first candidate name. The app
-  // can look for it in other scopes (findScope()).
   const unknownFiles: string[] = [];
-  // A fatal pdfTeX error (for example a missing Type 1 font) can be only in
-  // the terminal output.
   const seen = new Set<string>();
-  for (const candidates of missingFileCandidates(`${log ?? ''}\n${terminal ?? ''}`)) {
+  for (const candidates of candidateLists) {
     // The log and the terminal output usually report the same file.
     const key = candidates.join('\n');
     if (seen.has(key)) continue;
@@ -119,13 +117,39 @@ export function analyzeCompile(
       if (!owners.length) continue;
       found = true;
       // Most names have one package. If several have it, and one is already
-      // installed, the missing file is not the reason.
-      if (owners.some(isInstalled)) break;
+      // installed, the file is available.
+      if (owners.some(isInstalled) || isPreloaded(name)) break;
       direct.set(owners[0], [...(direct.get(owners[0]) ?? []), name]);
       break;
     }
     if (!found && !unknownFiles.includes(candidates[0])) unknownFiles.push(candidates[0]);
   }
+  return { direct, unknownFiles };
+}
+
+// The outcome of the scan (scanPreamble()): `needs` if a file that the
+// preamble names is not available, or if no loaded index has it. Files in
+// the bundle are available. The closures are as for the log.
+export function analyzeScan(operations: Operation[], scope: ScopeTable, context: AnalysisContext): Outcome {
+  const { isInstalled, bundleFileNames = new Set() } = context;
+  const { direct, unknownFiles } = directPackages(operations.flatMap(fileCandidatesOf), scope, isInstalled,
+    (fileName) => bundleFileNames.has(fileName));
+  if (!direct.size && !unknownFiles.length) return { status: 'ok' };
+  return { status: 'needs', packages: packageNeeds(direct, scope, context, 'scan'), files: unknownFiles, errors: [] };
+}
+
+// succeeded: the compile made a PDF with exit code 0.
+// terminal: TeX's terminal output, for a failure without a log.
+export function analyzeCompile(
+  { succeeded, log, terminal = null }: { succeeded: boolean; log: string | null; terminal?: string | null },
+  scope: ScopeTable,
+  context: AnalysisContext,
+): Outcome {
+  if (succeeded) return { status: 'ok' };
+  // A fatal pdfTeX error (for example a missing Type 1 font) can be only in
+  // the terminal output. A file that no loaded index has: the app can look
+  // for it in other scopes (findScope()).
+  const { direct, unknownFiles } = directPackages(missingFileCandidates(`${log ?? ''}\n${terminal ?? ''}`), scope, context.isInstalled);
   const errors = texErrors(log);
   if (direct.size || unknownFiles.length) {
     return { status: 'needs', packages: packageNeeds(direct, scope, context), files: unknownFiles, errors };

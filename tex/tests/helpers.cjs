@@ -36,9 +36,9 @@ console.error = (...messageParts) => {
 };
 
 const readBundle = () => library.readTarBundle(new Uint8Array(fs.readFileSync(path.join(SITE, 'bundle.tar'))));
-// The bundle's packages of each engine with the bundle (for the analysis
-// context, as the worker has it).
-const bundlePackagesOfEngine = new WeakMap();
+// The analysis context of each engine, as the worker has it: the bundle's
+// packages and file names (empty without the bundle).
+const bundleOfEngine = new WeakMap();
 
 // An engine in one scope, with no installed packages. With withBundle, the
 // bundle is preloaded (it has pdflatex.fmt and texmf.cnf); without it,
@@ -59,7 +59,9 @@ async function newEngine({ scope = 'medium', withBundle = true, installed = [] }
     installedPackages: packageSource.installed(),
     bundle: withBundle ? bundle : null,
   });
-  bundlePackagesOfEngine.set(engine, withBundle ? library.bundlePackagesOf(bundle, scopeTable) : new Set());
+  bundleOfEngine.set(engine, withBundle
+    ? { bundlePackages: library.bundlePackagesOf(bundle, scopeTable), bundleFileNames: library.bundleFileNamesOf(bundle) }
+    : { bundlePackages: new Set(), bundleFileNames: new Set() });
   if (!withBundle) {
     const [, offset, size] = bundle.manifest.find(([filePath]) => filePath.endsWith('/pdflatex.fmt'));
     engine.loadFormat(bundle.bytes.slice(offset, offset + size), 'pdflatex');
@@ -67,27 +69,43 @@ async function newEngine({ scope = 'medium', withBundle = true, installed = [] }
   return { engine, packageSource };
 }
 
+const analysisContextOf = (engine, packageSource) => ({
+  isInstalled: (name) => packageSource.installed().includes(name),
+  ...bundleOfEngine.get(engine),
+});
+
 // What a compile result means (analyzeCompile), as the client gives it.
 function outcomeOf(engine, packageSource, result) {
   return library.analyzeCompile(
     { succeeded: result.exitCode === 0 && result.pdf !== null, log: result.log, terminal: result.stdout },
     engine.scope,
-    {
-      isInstalled: (name) => packageSource.installed().includes(name),
-      bundlePackages: bundlePackagesOfEngine.get(engine),
-    },
+    analysisContextOf(engine, packageSource),
   );
 }
 
+// The scan of a source (analyzeScan), as the worker does it before a run.
+function scanOutcomeOf(engine, packageSource, source) {
+  return library.analyzeScan(library.scanPreamble(source), engine.scope, analysisContextOf(engine, packageSource));
+}
+
 // Compile, and install the packages that a result needs, until the compile
-// succeeds or needs something else. Returns the last result and outcome,
-// and the packages of each round.
-function compileInRounds(engine, packageSource, source, { maxRounds = 10 } = {}) {
+// succeeds or needs something else. With scan (as the client does it by
+// default), each round scans first and compiles only if the scan finds
+// nothing. Returns the last result and outcome, the packages of each round,
+// and the number of compiles.
+function compileInRounds(engine, packageSource, source, { maxRounds = 10, scan = true } = {}) {
   const rounds = [];
+  let compiles = 0;
   for (let round = 0; round < maxRounds; round++) {
-    const result = engine.compile(source);
-    const outcome = outcomeOf(engine, packageSource, result);
-    if (outcome.status !== 'needs') return { result, outcome, rounds };
+    const scanned = scan ? scanOutcomeOf(engine, packageSource, source) : { status: 'ok' };
+    let result = null;
+    let outcome = scanned;
+    if (scanned.status !== 'needs') {
+      result = engine.compile(source);
+      compiles++;
+      outcome = outcomeOf(engine, packageSource, result);
+    }
+    if (outcome.status !== 'needs' || !outcome.packages.length) return { result, outcome, rounds, compiles };
     const names = outcome.packages.map(({ name }) => name);
     rounds.push(names);
     packageSource.install(names);
@@ -120,5 +138,5 @@ function renderFirstPage(pdfBytes) {
 
 module.exports = {
   SITE, library, mediumIndex, extraIndex, findScope, releaseManifest, indexesOf, scopeTables, bundleDefinition,
-  newEngine, outcomeOf, compileInRounds, readBundle, readDocument, assertCompiled, renderFirstPage,
+  newEngine, outcomeOf, scanOutcomeOf, compileInRounds, readBundle, readDocument, assertCompiled, renderFirstPage,
 };

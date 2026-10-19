@@ -284,7 +284,8 @@ page. It is conservative: where it is not sure, it changes nothing.
   `\usetikzlibrary`, `\usepgfplotslibrary`, and `\input` with literal
   names. It splits lists such as `\usepackage{a,b}`.
 - It maps each name to its file (`X.sty`, `X.cls`,
-  `tikzlibraryX.code.tex` or `pgflibraryX.code.tex`, `pgfplots.X.code.tex`),
+  `tikzlibraryX.code.tex` or `pgflibraryX.code.tex`,
+  `tikzlibrarypgfplots.X.code.tex` or `pgflibrarypgfplots.X.code.tex`),
   and each file to its package with the loaded indexes. Then it adds the
   closure (lookup order above) and removes the installed packages and the
   bundle's packages, as for the log.
@@ -510,9 +511,24 @@ Not decided yet (deferred, 2026-10-19):
      `\newtcblisting` and the xparse commands (a `v` argument is verbatim).
    - The Node tests (`tex/tests/normalize.test.cjs`) compile six test
      documents before and after normalization, and get the same page.
-5. **Library, the scan:** of the preamble, before each compile, with its
-   own parser, and `scan(source)` on the client (with `operations`). Test
-   both paths (scan and log) with the documents in `tex/testdocs/`.
+5. **Library, the scan (done, 2026-10-19):** of the preamble, before each
+   compile, with its own parser, and `scan(source)` on the client (with
+   `operations`). Test both paths (scan and log) with the documents in
+   `tex/testdocs/`. As built:
+   - `scanPreamble()` (`js/src/scan.ts`) gives the operations, and
+     `analyzeScan()` (`js/src/analysis.ts`) gives the outcome. The reason
+     `scan` comes first. The result of a scan has no `errors`.
+   - The scan does not ask for a file that the bundle has. So the bundle
+     documents need nothing, and a file of a bundle package that is not in
+     the bundle (for example a pgfplots library) asks for that package.
+   - `compile()` and `buildFormat()` scan by default. With `scan: false`,
+     only the log finds needs (for a download that the user refused). The
+     scan also stops at `\dump`, so it reads format sources.
+   - Without the bundle, `motor-circuit` needs 3 compiles, not 7, and
+     `fm-plots` 2, not 5. `chessboard` in the full scope still needs 8
+     rounds: the scan finds only `chessboard`, and the log finds the rest.
+     The scan takes below 0.1 ms for each test document (after the first
+     call). Step 6 measures the time.
 6. **Measure:** the rounds and the time to the first PDF, before and after,
    for `chessboard` and a document with many packages that are not
    installed.

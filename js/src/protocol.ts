@@ -1,6 +1,7 @@
 // The messages between the client (main thread) and the worker.
 
 import type { Outcome } from './analysis';
+import type { Operation } from './scan';
 
 export interface Progress {
   // engine: busytex.js and busytex.wasm; index: the index files (also the
@@ -49,6 +50,10 @@ export type WorkerCompileResult = Outcome & RunInfo & {
 
 export type WorkerFormatResult = Outcome & RunInfo & { fmt: Uint8Array | null };
 
+// The scan of a preamble without a compile: 'ok' or 'needs' (with no
+// errors), and the preamble's loads for display.
+export type ScanResult = Exclude<Outcome, { status: 'error' }> & { operations: Operation[] };
+
 // scope: the first candidate that has all the files, or null. files: the
 // files that no candidate has.
 export interface FindScopeResult {
@@ -59,8 +64,10 @@ export interface FindScopeResult {
 export type WorkerRequest =
   | { id: number; command: 'init'; args: InitArguments }
   | { id: number; command: 'findScope'; args: { files: string[]; candidates: Scope[] } }
-  | { id: number; command: 'compile'; args: { source: string; formatName: string } }
-  | { id: number; command: 'buildFormat'; args: { formatName: string; source: string; mylatexformat: boolean } }
+  | { id: number; command: 'scan'; args: { source: string } }
+  // scan: scan the preamble first, and return its `needs` without a run.
+  | { id: number; command: 'compile'; args: { source: string; formatName: string; scan: boolean } }
+  | { id: number; command: 'buildFormat'; args: { formatName: string; source: string; mylatexformat: boolean; scan: boolean } }
   | { id: number; command: 'loadFormat'; args: { formatName: string; bytes: Uint8Array } }
   | { id: number; command: 'installPackages'; args: { names: string[] } };
 

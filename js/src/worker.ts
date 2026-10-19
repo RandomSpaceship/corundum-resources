@@ -5,19 +5,22 @@
 // The worker loads the engine from the base URL, reads the files of the
 // TeX resources with synchronous requests, and never downloads packages.
 
-import { analyzeCompile, type AnalysisContext, type Outcome } from './analysis';
+import { analyzeCompile, analyzeScan, type AnalysisContext, type Outcome } from './analysis';
 import { createEngine, type BusytexFactory, type CompileOutput, type Engine, type FormatOutput } from './engine';
-import { bundlePackagesOf, readTarBundle, type TarBundle } from './filesystem';
+import { bundleFileNamesOf, bundlePackagesOf, readTarBundle, type TarBundle } from './filesystem';
 import { alternativeFileNames } from './log';
-import type { FindScopeResult, InitArguments, InitResult, Progress, WorkerCompileResult, WorkerFormatResult, WorkerMessage, WorkerRequest } from './protocol';
+import type { FindScopeResult, InitArguments, InitResult, Progress, ScanResult, WorkerCompileResult, WorkerFormatResult, WorkerMessage, WorkerRequest } from './protocol';
+import { scanPreamble } from './scan';
 import { buildScopeTable, fileNamesOfIndex, findScopeIn, type TexIndex } from './scope';
 
 declare const self: DedicatedWorkerGlobalScope & { busytex?: BusytexFactory };
 
 let engine: Engine | null = null;
 let baseUrl = '';
-// The packages that have files in the bundle (AnalysisContext).
+// The packages that have files in the bundle, and the names of its files
+// (AnalysisContext).
 let bundlePackages: ReadonlySet<string> = new Set();
+let bundleFileNames: ReadonlySet<string> = new Set();
 // What a scope change (a second init) uses again: the compiled engine, the
 // bundle, and the parsed index files by path. The worker keeps the indexes
 // of the current scope, and the indexes that findScope() loaded until the
@@ -143,6 +146,7 @@ async function init({ baseUrl: newBaseUrl, scope, installedPackages }: InitArgum
   const tableStart = performance.now();
   const scopeTable = buildScopeTable(scopeIndexes, generatedPrefixOf(scope[scope.length - 1]));
   bundlePackages = bundlePackagesOf(tarBundle, scopeTable);
+  bundleFileNames = bundleFileNamesOf(tarBundle);
   const tableMs = performance.now() - tableStart;
   engine = await createEngine({
     busytex: self.busytex,
@@ -182,12 +186,25 @@ async function findScope({ files, candidates }: { files: string[]; candidates: s
   return { scope: null, files: files.filter((fileName) => !foundSomewhere.has(fileName)) };
 }
 
+function analysisContext(current: Engine): AnalysisContext {
+  return { isInstalled: (name) => current.files.isInstalled(name), bundlePackages, bundleFileNames };
+}
+
 // The outcome of a run.
 function outcomeOf(output: CompileOutput | FormatOutput, succeeded: boolean): Outcome {
   const current = engine as Engine;
-  const context: AnalysisContext = { isInstalled: (name) => current.files.isInstalled(name), bundlePackages };
-  return analyzeCompile({ succeeded, log: output.log, terminal: output.stdout }, current.scope, context);
+  return analyzeCompile({ succeeded, log: output.log, terminal: output.stdout }, current.scope, analysisContext(current));
 }
+
+// The scan of the preamble, before a run.
+function scanOf(source: string): ScanResult {
+  const current = requireEngine();
+  const operations = scanPreamble(source);
+  return { ...(analyzeScan(operations, current.scope, analysisContext(current)) as Exclude<Outcome, { status: 'error' }>), operations };
+}
+
+// A result for a run that did not happen, because the scan found needs.
+const NO_RUN = { log: null, runMs: 0, filesLoaded: 0, bytesLoaded: 0 };
 
 function runInfo(output: CompileOutput | FormatOutput) {
   return {
@@ -213,8 +230,16 @@ const handlers = {
   init,
   findScope,
 
-  async compile({ source, formatName }: { source: string; formatName: string }): Promise<WorkerCompileResult> {
+  async scan({ source }: { source: string }): Promise<ScanResult> {
+    return scanOf(source);
+  },
+
+  async compile({ source, formatName, scan }: { source: string; formatName: string; scan: boolean }): Promise<WorkerCompileResult> {
     const current = requireEngine();
+    if (scan) {
+      const { operations, ...scanned } = scanOf(source);
+      if (scanned.status === 'needs') return { ...scanned, ...NO_RUN, pdf: null, packagesRead: [] };
+    }
     const output = current.compile(source, { formatName });
     checkCrash(output);
     const succeeded = output.exitCode === 0 && output.pdf !== null;
@@ -227,8 +252,12 @@ const handlers = {
     };
   },
 
-  async buildFormat({ formatName, source, mylatexformat }: { formatName: string; source: string; mylatexformat: boolean }): Promise<WorkerFormatResult> {
+  async buildFormat({ formatName, source, mylatexformat, scan }: { formatName: string; source: string; mylatexformat: boolean; scan: boolean }): Promise<WorkerFormatResult> {
     const current = requireEngine();
+    if (scan) {
+      const { operations, ...scanned } = scanOf(source);
+      if (scanned.status === 'needs') return { ...scanned, ...NO_RUN, fmt: null };
+    }
     const output = current.buildFormat({ formatName, source, mylatexformat });
     checkCrash(output);
     const outcome = outcomeOf(output, output.exitCode === 0 && output.fmt !== null);

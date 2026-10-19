@@ -69,9 +69,18 @@ async function run() {
   check('compile: a bundle document gives a PDF', minimal.status === 'ok' && isPdf(minimal.pdf), brief(minimal));
   check('compile: packagesRead names the packages that it read', minimal.packagesRead && ['pgf', 'standalone'].every((name) => minimal.packagesRead.includes(name)), minimal.packagesRead);
 
+  const scanned = await engine.scan(TIKZ_CD);
+  check('scan: tikz-cd is not installed, and the preamble names its file', scanned.status === 'needs'
+    && JSON.stringify(scanned.packages) === JSON.stringify([{ name: 'tikz-cd', reason: 'scan', files: ['tikz-cd.sty'] }]), scanned);
+  check('scan: operations lists the loads of the preamble', JSON.stringify(scanned.operations) === JSON.stringify([
+    { kind: 'class', names: ['standalone'], options: [] }, { kind: 'package', names: ['tikz-cd'], options: [] }]), scanned.operations);
+  check('scan: a bundle document needs nothing', (await engine.scan(MINIMAL)).status === 'ok');
   const needs = await engine.compile(TIKZ_CD);
-  check('needs: tikz-cd is not installed, and the log names its file', needs.status === 'needs'
-    && JSON.stringify(needs.packages) === JSON.stringify([{ name: 'tikz-cd', reason: 'log', files: ['tikz-cd.sty'] }]), brief(needs));
+  check('needs: a compile scans first, and the engine does not run', needs.status === 'needs' && needs.packages[0].reason === 'scan'
+    && needs.log === null && needs.runMs === 0, brief(needs));
+  const logNeeds = await engine.compile(TIKZ_CD, { scan: false });
+  check('needs: without the scan, the log names the file', logNeeds.status === 'needs'
+    && JSON.stringify(logNeeds.packages) === JSON.stringify([{ name: 'tikz-cd', reason: 'log', files: ['tikz-cd.sty'] }]), brief(logNeeds));
   const { result: tikzCd } = await compileInRounds(engine, TIKZ_CD);
   check('needs: after the install, it compiles', tikzCd.status === 'ok' && isPdf(tikzCd.pdf), brief(tikzCd));
 

@@ -9,15 +9,17 @@
 //   formats.
 // - The engine never waits for the network. A compile that needs packages
 //   returns needs; quartz installs them, calls packagesInstalled(), and
-//   compiles again. For files that no loaded index has (needs.files), quartz
+//   compiles again. Before each run, the worker scans the preamble, so one
+//   needs result gives most packages; scan() gives it without a compile. For files that no loaded index has (needs.files), quartz
 //   can call findScope(), then setScope(), and compile again.
 // - A scope is a list of index files. The library knows no scope names.
 
 import type { NeedReason, Outcome, PackageNeed } from './analysis';
 import { normalizeSource } from './normalize';
-import type { FindScopeResult, InitResult, Progress, Scope, WorkerCompileResult, WorkerFormatResult, WorkerMessage, WorkerRequest } from './protocol';
+import type { Operation } from './scan';
+import type { FindScopeResult, InitResult, Progress, ScanResult, Scope, WorkerCompileResult, WorkerFormatResult, WorkerMessage, WorkerRequest } from './protocol';
 
-export type { FindScopeResult, NeedReason, Outcome, PackageNeed, Progress, Scope };
+export type { FindScopeResult, NeedReason, Operation, Outcome, PackageNeed, Progress, ScanResult, Scope };
 export type { TexError } from './log';
 export { formatSource, toPreambleForm, type FormatContents } from './formats';
 export { normalizeSource } from './normalize';
@@ -90,10 +92,24 @@ export class TexEngine {
     return this.enqueue(() => this.ensureStarted());
   }
 
-  compile(source: string, { format = 'pdflatex', timeoutMs }: { format?: string; timeoutMs?: number } = {}): Promise<CompileResult> {
+  // With scan (the default), the worker scans the preamble first. If the
+  // scan finds needs, the result is that `needs` (reason 'scan'), and the
+  // engine does not run. Without it, only the log finds needs, for example
+  // if the user refused a download that the scan asked for.
+  compile(source: string, { format = 'pdflatex', timeoutMs, scan = true }: { format?: string; timeoutMs?: number; scan?: boolean } = {}): Promise<CompileResult> {
     return this.enqueue(async () => {
       await this.ensureStarted();
-      return this.runWithLimit<WorkerCompileResult>({ command: 'compile', args: { source, formatName: format } }, timeoutMs);
+      return this.runWithLimit<WorkerCompileResult>({ command: 'compile', args: { source, formatName: format, scan } }, timeoutMs);
+    });
+  }
+
+  // The scan of compile() without a compile: 'ok' or 'needs', and the
+  // preamble's loads (operations) for display. quartz can install the
+  // packages of a note before its first compile.
+  scan(source: string): Promise<ScanResult> {
+    return this.enqueue(async () => {
+      await this.ensureStarted();
+      return (await this.request({ command: 'scan', args: { source } })) as ScanResult;
     });
   }
 
@@ -101,10 +117,11 @@ export class TexEngine {
   // LaTeX document whose preamble goes into the format; without it, `source`
   // must end with \dump. On 'ok', the format is loaded, and the client loads
   // it again into a new worker. quartz caches `fmt` (see formatKey()).
-  buildFormat(name: string, source: string, { mylatexformat = false, timeoutMs }: { mylatexformat?: boolean; timeoutMs?: number } = {}): Promise<FormatResult> {
+  // `scan` as for compile(). The scan reads up to \begin{document} or \dump.
+  buildFormat(name: string, source: string, { mylatexformat = false, timeoutMs, scan = true }: { mylatexformat?: boolean; timeoutMs?: number; scan?: boolean } = {}): Promise<FormatResult> {
     return this.enqueue(async () => {
       await this.ensureStarted();
-      const result = await this.runWithLimit<WorkerFormatResult>({ command: 'buildFormat', args: { formatName: name, source, mylatexformat } }, timeoutMs);
+      const result = await this.runWithLimit<WorkerFormatResult>({ command: 'buildFormat', args: { formatName: name, source, mylatexformat, scan } }, timeoutMs);
       if (result.status === 'ok' && result.fmt) this.formats.set(name, result.fmt.slice());
       return result;
     });
