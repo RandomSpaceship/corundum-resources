@@ -15,7 +15,7 @@
 // This uses MEMFS internals (node.contents, node.usedBytes, node_ops,
 // stream_ops), not Emscripten's public API.
 
-import { urlPathOf, type DirectoryTable, type FileEntry } from './scope';
+import { urlPathOf, type DirectoryTable, type FileEntry, type ScopeTable } from './scope';
 
 // Emscripten's FS object. Its internals have no types.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -31,6 +31,16 @@ export interface TarBundle {
   // [absolute path, offset, size] of each regular file
   manifest: Array<[string, number, number]>;
   bytes: Uint8Array;
+}
+
+// The packages that have files in the bundle.
+export function bundlePackagesOf(bundle: TarBundle, scope: ScopeTable): Set<string> {
+  const names = new Set<string>();
+  for (const [path] of bundle.manifest) {
+    const packageName = scope.fileAt(path)?.packageName;
+    if (packageName) names.add(packageName);
+  }
+  return names;
 }
 
 // Read an uncompressed ustar file (bundle.tar) into a manifest. The files stay

@@ -32,9 +32,10 @@ await tex.start();   // optional: start early, for example when the user edits a
 for (;;) {
   const result = await tex.compile(source, { format: 'pdflatex' });
   if (result.status === 'ok') { await convertAndCache(result.pdf); break; }
-  if (result.status === 'needsPackages') {
-    // Warn for packages without releaseArchive (mirror packages). Show progress.
-    await downloadVerifyUnpack(result.packages);
+  if (result.status === 'needs' && result.packages.length) {
+    // Read each package's archive from the index. Warn for packages without
+    // releaseArchive (mirror packages). Show progress.
+    await downloadVerifyUnpack(result.packages.map((packageNeed) => packageNeed.name));
     await tex.packagesInstalled(result.packages.map((packageNeed) => packageNeed.name));
     continue;
   }
@@ -90,8 +91,8 @@ Only `stop()` acts at once, also during a compile.
 
 | Status | Fields |
 |---|---|
-| `ok` | `pdf` (or `fmt` for `buildFormat()`). `compile()` also gives `mirrorPackages`: the packages that it read and that the release does not host. |
-| `needsPackages` | `packages`: `{ name, revision, bytes, sha512, releaseArchive }` for each package, with its dependencies. `releaseArchive` is `null` for a package from the TeX Live mirrors. Also `missingFiles`. |
+| `ok` | `pdf` (or `fmt` for `buildFormat()`). |
+| `needs` | `packages`: the packages to install, as `{ name, reason, files, requiredBy }`. `files`: file names that no loaded index has. `errors`: TeX's errors, as in `error`. |
 | `needsScope` | `scope: 'full'`, `missingFiles` |
 | `error` | `errors`: `{ message, line, context }`. `line` is the line of the document, or `null`. |
 | `timeout` | `timeoutMs`. The worker was stopped. |
@@ -99,7 +100,30 @@ Only `stop()` acts at once, also during a compile.
 
 The results of a run (all except `timeout` and `crashed`) also have `log`,
 `runMs`, and `filesLoaded` and `bytesLoaded` (the files that the run read
-with a request).
+with a request). The results of `compile()` also have `packagesRead`: the
+packages that the run read. On `ok`, the app can find the mirror packages
+among them (the packages without a `releaseArchive`), for its warning.
+
+### The packages of a `needs` result
+
+Each package has a `reason`, in this order of priority:
+
+| `reason` | Why the package is there | Evidence |
+|---|---|---|
+| `log` | TeX stopped, because it did not find a file of the package. | `files`: the file names. |
+| `loads` | The measured record of another package lists it (the index's `loads`). | `requiredBy`: that package. |
+| `depends` | The `depends` closure of another package lists it, because that package was not measured. | `requiredBy`: that package. |
+
+The app can follow `requiredBy` back to a `log` package. The result has no
+download data (sizes, SHA-512, `releaseArchive`): the app reads these from
+the index.
+
+The library finds the other packages in this order: the missing file's own
+record, then its package's `loads`, then the `depends` closure. A measured
+package in a `depends` closure adds its `loads`, and the closure does not go
+through it. The result leaves out the installed packages and the packages
+that have files in the bundle. A `log` package is always there, also a
+bundle package: the bundle has only some of its files.
 
 After `timeout` or `crashed`, the next operation starts a new worker with
 the same scope, packages and formats.
@@ -108,7 +132,7 @@ An operation rejects its promise if the worker cannot start (for example, a
 file at `baseUrl` is missing). The next operation tries the start again.
 
 TeX stops at the first missing file, so a document can need more than one
-round of `needsPackages`. Show one progress view for all rounds of a compile.
+round of `needs`. Show one progress view for all rounds of a compile.
 
 ## Tests
 

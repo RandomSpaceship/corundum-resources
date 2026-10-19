@@ -1,6 +1,6 @@
 # Plan: dependency closures, the scan, and the `needs` result
 
-Status: decided (maintainer, 2026-10-19). Step 1 (the index records) is done. The other steps are not built yet.
+Status: decided (maintainer, 2026-10-19). Steps 1 (the index records) and 2 (the `needs` result) are done. The other steps are not built yet.
 "Not decided here" lists the points for the repo split. This plan is for the generic
 repo after the repo split (see [`hosted-packages.md`](hosted-packages.md)).
 It changes the library API and the index format, which quartz uses.
@@ -422,10 +422,23 @@ Not decided yet (deferred, 2026-10-19):
    The measurement uses the current hosted list, which will change
    ([`hosted-packages.md`](hosted-packages.md)). Results:
    [`findings/loads-measurement.md`](../findings/loads-measurement.md).
-2. **Library, the result:** `needs` with `reason`, `files` and
-   `requiredBy`; no download data; `packagesRead` in `ok`; the lookup order
-   for closures. Update `js/README.md`, the Node tests and the browser
-   test.
+2. **Library, the result (done, 2026-10-19):** `needs` with `reason`,
+   `files` and `requiredBy`; no download data; `packagesRead` in `ok`; the
+   lookup order for closures. Update `js/README.md`, the Node tests and the
+   browser test. As built:
+   - The closures leave out the packages that have files in the bundle
+     (maintainer, 2026-10-19). A `log` package is always there. Without
+     this, a first miss of `circuitikz`, `pgfplots`, `siunitx` or `tikz-cd`
+     costs 4 to 5 MB more, because each record lists `latex`, `amsfonts`,
+     `pgf` and other bundle packages. The index does not change: the worker
+     knows the bundle's packages from `bundle.tar`.
+   - `packagesRead` is in each result of `compile()`, not only in `ok`.
+   - A file name that is in `tex/latex-dev/` and in `tex/latex/` belongs
+     first to the package that pdfLaTeX reads (an old fault: a missing
+     `multicol.sty` asked for `latex-tools-dev`).
+   - `packageInfo()` is not built. quartz reads the index itself.
+   - In the Node test without the bundle, `motor-circuit` needs 6 rounds,
+     not 17. Step 6 measures the rounds and the time.
 3. **Library, scopes:** a scope as a list of index files in `setScope()`,
    and `findScope()` in the worker. Remove `needsScope` and the fixed
    names `medium` and `full` from the library.

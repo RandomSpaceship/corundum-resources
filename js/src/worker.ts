@@ -5,9 +5,9 @@
 // The worker loads the engine from the base URL, reads the files of the
 // TeX resources with synchronous requests, and never downloads packages.
 
-import { analyzeCompile, mirrorPackages, type Outcome } from './analysis';
+import { analyzeCompile, type AnalysisContext, type Outcome } from './analysis';
 import { createEngine, type BusytexFactory, type CompileOutput, type Engine, type FormatOutput } from './engine';
-import { readTarBundle } from './filesystem';
+import { bundlePackagesOf, readTarBundle } from './filesystem';
 import { missingFileCandidates } from './log';
 import type { InitArguments, InitResult, Progress, WorkerCompileResult, WorkerFormatResult, WorkerMessage, WorkerRequest } from './protocol';
 import { buildScopeTable, packagesByFileNameOf, type TexIndex } from './scope';
@@ -17,6 +17,8 @@ declare const self: DedicatedWorkerGlobalScope & { busytex?: BusytexFactory };
 let engine: Engine | null = null;
 let baseUrl = '';
 let extraFileNames: Map<string, string[]> | null = null;
+// The packages that have files in the bundle (AnalysisContext).
+let bundlePackages: ReadonlySet<string> = new Set();
 
 const post = (message: WorkerMessage, transfer: Transferable[] = []) => self.postMessage(message, transfer);
 const report = (progress: Progress) => post({ progress });
@@ -90,6 +92,7 @@ async function init({ baseUrl: newBaseUrl, scope, installedPackages }: InitArgum
   report({ stage: 'files', loaded: 0, total: null });
   const tableStart = performance.now();
   const scopeTable = buildScopeTable(indexes);
+  bundlePackages = bundlePackagesOf(bundle, scopeTable);
   const tableMs = performance.now() - tableStart;
   engine = await createEngine({
     busytex: self.busytex,
@@ -120,8 +123,8 @@ async function init({ baseUrl: newBaseUrl, scope, installedPackages }: InitArgum
 async function outcomeOf(output: CompileOutput | FormatOutput, succeeded: boolean): Promise<Outcome> {
   const current = engine as Engine;
   const run = { succeeded, log: output.log, terminal: output.stdout };
-  const isInstalled = (name: string) => current.files.isInstalled(name);
-  let outcome = analyzeCompile(run, current.scope, isInstalled, null);
+  const context: AnalysisContext = { isInstalled: (name) => current.files.isInstalled(name), bundlePackages };
+  let outcome = analyzeCompile(run, current.scope, context);
   if (outcome.status === 'error' && current.scope.scope === 'medium' && !extraFileNames) {
     const unknownInMedium = missingFileCandidates(`${output.log ?? ''}\n${output.stdout}`)
       .some((candidates) => candidates.every((name) => !current.scope.packagesWithFileName(name).length));
@@ -132,7 +135,7 @@ async function outcomeOf(output: CompileOutput | FormatOutput, succeeded: boolea
   }
   if (outcome.status === 'error' && extraFileNames) {
     const names = extraFileNames;
-    outcome = analyzeCompile(run, current.scope, isInstalled, (name) => names.has(name));
+    outcome = analyzeCompile(run, current.scope, { ...context, fullScopeHas: (name) => names.has(name) });
   }
   return outcome;
 }
@@ -170,7 +173,7 @@ const handlers = {
       ...outcome,
       ...runInfo(output),
       pdf: outcome.status === 'ok' ? output.pdf : null,
-      mirrorPackages: mirrorPackages(output.packagesRead, current.scope),
+      packagesRead: output.packagesRead,
     };
   },
 

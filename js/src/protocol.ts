@@ -39,8 +39,9 @@ export interface RunInfo {
 
 export type WorkerCompileResult = Outcome & RunInfo & {
   pdf: Uint8Array | null;
-  // Packages that the compile read and that the release does not host.
-  mirrorPackages: string[];
+  // The packages that the compile read. On 'ok', the app can find the
+  // mirror packages among them (the ones without a releaseArchive).
+  packagesRead: string[];
 };
 
 export type WorkerFormatResult = Outcome & RunInfo & { fmt: Uint8Array | null };

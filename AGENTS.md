@@ -145,9 +145,9 @@ quartz converts the PDF to SVG in Rust, so this repo builds no converter. `tex/r
 6. **JS wrapper library (complete, 2026-10-18):** `js/`, a TypeScript library that quartz imports. It returns a PDF or structured errors. quartz converts the PDF to SVG in Rust.
    - A client on the main thread (async API) and a worker that holds the engine. quartz makes the worker (`createWorker`), because a worker must come from the app's origin. The library keeps it independent of Tauri.
    - quartz passes in the scheme's base URL, because it differs by platform: `http://<scheme>.localhost/` on Windows and Android, `<scheme>://localhost/` on macOS, iOS and Linux.
-   - **Downloads happen outside the compile (decided 2026-10-18).** The engine sees only the installed packages. A compile that needs more returns `needsPackages` (with the `depends` closure) or `needsScope`. quartz shows a warning and progress, downloads, and compiles again. The engine never waits for the network.
+   - **Downloads happen outside the compile (decided 2026-10-18).** The engine sees only the installed packages. A compile that needs more returns `needs` (with the measured closure, see "Plans") or `needsScope`. quartz shows a warning and progress, downloads, and compiles again. The engine never waits for the network.
    - The client starts the worker early (`start()`), keeps it alive, stops it after a timeout (default 60 s) or an abort, and loads the formats again into a new worker. It reports the progress of a start (`onProgress`).
-   - It owns the lazy file nodes, the lazy directories, the log parsing (errors, missing files), the mirror-package report and the cleanup after each run.
+   - It owns the lazy file nodes, the lazy directories, the log parsing (errors, missing files), the closures and the cleanup after each run.
    - It builds the directory table directly from the index's package objects (phase 3 found that the named-key index is slower to turn into a file list).
    - It is part of each release, and `manifest.json` pins it with the engine and the bundle.
    - The spike keeps its own `web/engine.js` for its measurements. `tex/` uses the library.
@@ -165,6 +165,7 @@ quartz converts the PDF to SVG in Rust, so this repo builds no converter. `tex/r
   - `depends` stays as the fallback. Measure the hosted list first, and all of medium later (not now, so that development stays fast).
   - Index: `loads` in each measured package (also when empty), and `{ bytes, loads }` in `files` for an entry file that differs. Lookup: the file, then the package, then `depends`.
   - Step 1 is done (2026-10-19): `tex/index/measure_loads.cjs` measures the hosted packages, and the release step writes the records into the index. No top-level `loadsMeasurement`. It uses the current hosted list, which will change. The library reads both forms of a file entry, but it does not use `loads` yet (step 2). quartz's Rust reader must also accept both forms. Results: [`docs/findings/loads-measurement.md`](docs/findings/loads-measurement.md).
+  - Step 2 is done (2026-10-19): `needs` replaces `needsPackages` (no download data, a `reason` for each package), and `packagesRead` replaces `mirrorPackages`. The closures leave out the bundle's packages (maintainer, 2026-10-19), and a file name in `tex/latex-dev/` belongs last to its dev package. `needsScope` stays until step 3.
   - The library scans the preamble (up to `\begin{document}`) before the compile.
   - One status, `needs`, replaces `needsPackages` and `needsScope`. It gives only what is needed: `packages` (each with a `reason` and its `files` or `requiredBy`), `files` that no loaded index has, and TeX's `errors`. No download data: the app reads it from the index. `ok` loses `mirrorPackages`.
   - Scopes belong to the app (a list of index files). The library has no fixed scope names, and a helper (`findScope()`) finds the smallest scope that has the files.
@@ -194,7 +195,7 @@ Phase 1 and the review of `obsidian-swiftlatex-render` raised these points for q
   - With the bundle, the test documents make 3 lazy requests (generated files only). So **the number of lazy requests matters on Android**, but the bundle keeps it low. The maintainer accepts slower compiles there. Measure the real engine over the scheme on the phone before any change to the lazy loading.
 - **Package downloads and cache (`docs/index-format.md`).**
   - quartz's Rust side serves each file that the engine requests.
-  - The engine sees only the installed packages. When a compile needs a package that is not installed, the wrapper library returns `needsPackages`. quartz then downloads the whole package archive: from the release for a package with a `releaseArchive`, or else from a TeX Live historic mirror. It shows a warning for mirror packages, and the progress.
+  - The engine sees only the installed packages. When a compile needs a package that is not installed, the wrapper library returns `needs`. quartz reads the package's archive from the index, and downloads the whole package archive: from the release for a package with a `releaseArchive`, or else from a TeX Live historic mirror. It shows a warning for mirror packages, and the progress.
   - It verifies the archive's SHA-512, and unpacks it into a package cache in local app data, never in the vault. Follow the safety rules for unpacking in `docs/index-format.md`. Then it compiles again.
   - The engine never waits for the network (decided 2026-10-18).
   - Cache size and cleanup: not decided (quartz's integration).

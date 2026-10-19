@@ -153,17 +153,27 @@ export function buildScopeTable(indexes: TexIndex[], generatedPrefix = 'index/ge
   };
 }
 
+// The owners of each file name. pdfLaTeX finds a file in tex/latex-dev/ only
+// if tex/latex/ and tex/generic/ do not have it (TEXINPUTS.pdflatex in
+// texmf.cnf), so the latex-dev packages (for example latex-tools-dev) come
+// last.
 export function packagesByFileNameOf(indexes: TexIndex[]): Map<string, string[]> {
   const byName = new Map<string, string[]>();
+  const devOwners = new Map<string, string[]>();
   for (const index of indexes) {
     for (const [packageName, packageEntry] of Object.entries(index.packages)) {
       for (const relativePath of Object.keys(packageEntry.files)) {
         const name = relativePath.slice(relativePath.lastIndexOf('/') + 1);
-        const owners = byName.get(name);
-        if (!owners) byName.set(name, [packageName]);
+        const table = relativePath.startsWith('tex/latex-dev/') ? devOwners : byName;
+        const owners = table.get(name);
+        if (!owners) table.set(name, [packageName]);
         else if (!owners.includes(packageName)) owners.push(packageName);
       }
     }
+  }
+  for (const [name, owners] of devOwners) {
+    const others = byName.get(name) ?? [];
+    byName.set(name, [...others, ...owners.filter((owner) => !others.includes(owner))]);
   }
   return byName;
 }

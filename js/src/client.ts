@@ -8,15 +8,15 @@
 //   next operation starts a new one, with the same scope, packages and
 //   formats.
 // - The engine never waits for the network. A compile that needs packages
-//   returns needsPackages; quartz installs them, calls packagesInstalled(),
-//   and compiles again. A compile that needs the full scope returns
+//   returns needs; quartz installs them, calls packagesInstalled(), and
+//   compiles again. A compile that needs the full scope returns
 //   needsScope; quartz calls setScope('full') and compiles again.
 
-import type { Outcome, PackageNeed } from './analysis';
+import type { NeedReason, Outcome, PackageNeed } from './analysis';
 import type { InitResult, Progress, WorkerCompileResult, WorkerFormatResult, WorkerMessage, WorkerRequest } from './protocol';
 import type { ScopeName } from './scope';
 
-export type { Outcome, PackageNeed, Progress, ScopeName };
+export type { NeedReason, Outcome, PackageNeed, Progress, ScopeName };
 export type { TexError } from './log';
 export { formatSource, toPreambleForm, type FormatContents } from './formats';
 

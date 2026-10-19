@@ -28,7 +28,7 @@ database revision 78234).
 
 quartz ships (or downloads once) the engine, the bundle, the index files and
 the generated files. It downloads a TeX package when a compile result asks
-for it (`needsPackages`, see below), never during a compile.
+for it (`needs`, see below), never during a compile.
 
 GitHub release assets cannot be in folders. Phase 7 decides how the paths of
 the release map to asset names.
@@ -219,16 +219,17 @@ The engine never waits for the network (maintainer's decision, 2026-10-18).
 When TeX stops because a file is missing, the wrapper library finds the
 file in the index, and the compile result tells quartz what to do:
 
-- **`needsPackages`:** the file is in a package of the current scope that is
-  not installed. The result lists that package and each package of its
-  `depends` closure that is not installed, with its archive size and
-  source.
+- **`needs`:** the file is in a package of the current scope that is not
+  installed. The result lists that package, and the packages that it needs
+  (from the `loads` records, else from `depends`) that are not installed and
+  not in the bundle. Each package has a `reason`. The result has no download
+  data: quartz reads it from the index. See [`js/README.md`](../js/README.md).
 - **`needsScope`:** the file is only in the full scope (see below).
 - **An error:** no index has the file (for example a wrong package name).
 
-For `needsPackages`, quartz:
+For the packages of `needs`, quartz:
 
-1. Shows the packages, their sizes and their source. A package without a
+1. Shows the packages, and their sizes and source from the index. A package without a
    `releaseArchive` comes from the TeX Live mirrors (a mirror package). Show a
    warning for it, because the result can differ between devices and over
    time.
@@ -270,7 +271,7 @@ the result is `needsScope: "full"`. Then quartz:
 2. Starts the engine in the full scope: the files of the packages of both
    index files, and the generated files of `index-full-extra.json`. The
    library reports the progress of the start.
-3. Compiles again. The result is then usually `needsPackages`.
+3. Compiles again. The result is then usually `needs`.
 
 Keep the full scope for the device from then on. In the full scope, each
 compile takes about 100 ms more on a desktop, because pdfTeX and kpathsea read

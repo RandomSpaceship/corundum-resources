@@ -31,7 +31,7 @@ async function compileInRounds(engine, source, options) {
   const rounds = [];
   for (let round = 0; round < 12; round++) {
     const result = await engine.compile(source, options);
-    if (result.status !== 'needsPackages') return { result, rounds };
+    if (result.status !== 'needs') return { result, rounds };
     rounds.push(result.packages.map(({ name }) => name));
     await engine.packagesInstalled(rounds[rounds.length - 1]);
   }
@@ -62,13 +62,13 @@ async function run() {
 
   const minimal = await engine.compile(MINIMAL);
   check('compile: a bundle document gives a PDF', minimal.status === 'ok' && isPdf(minimal.pdf), brief(minimal));
-  check('compile: no mirror packages', minimal.mirrorPackages && minimal.mirrorPackages.length === 0, minimal.mirrorPackages);
+  check('compile: packagesRead names the packages that it read', minimal.packagesRead && ['pgf', 'standalone'].every((name) => minimal.packagesRead.includes(name)), minimal.packagesRead);
 
   const needs = await engine.compile(TIKZ_CD);
-  check('needsPackages: tikz-cd is not installed', needs.status === 'needsPackages' && needs.packages.some(({ name }) => name === 'tikz-cd'), brief(needs));
-  check('needsPackages: tikz-cd comes from the release', needs.packages && needs.packages.find(({ name }) => name === 'tikz-cd')?.releaseArchive?.file?.startsWith('archives/hosted/'), needs.packages);
+  check('needs: tikz-cd is not installed, and the log names its file', needs.status === 'needs'
+    && JSON.stringify(needs.packages) === JSON.stringify([{ name: 'tikz-cd', reason: 'log', files: ['tikz-cd.sty'] }]), brief(needs));
   const { result: tikzCd } = await compileInRounds(engine, TIKZ_CD);
-  check('needsPackages: after the install, it compiles', tikzCd.status === 'ok' && isPdf(tikzCd.pdf), brief(tikzCd));
+  check('needs: after the install, it compiles', tikzCd.status === 'ok' && isPdf(tikzCd.pdf), brief(tikzCd));
 
   const broken = await engine.compile(BROKEN);
   check('error: message and line', broken.status === 'error' && /Undefined control sequence/.test(broken.errors[0].message) && broken.errors[0].line === 4, broken.errors);
@@ -96,7 +96,7 @@ async function run() {
   check('setScope: the worker starts again in the full scope, with progress', switched && switched.scope === 'full' && progress.some(({ stage }) => stage === 'index'), switched);
   const { result: chess, rounds } = await compileInRounds(engine, chessboard);
   check('full scope: chessboard compiles after its installs', chess.status === 'ok' && isPdf(chess.pdf), { rounds, result: brief(chess) });
-  check('full scope: the mirror-package report names chessboard', chess.mirrorPackages && chess.mirrorPackages.includes('chessboard'), chess.mirrorPackages);
+  check('full scope: packagesRead names chessboard', chess.packagesRead && chess.packagesRead.includes('chessboard'), chess.packagesRead);
 
   const timings = { start: started.timings, minimalRunMs: minimal.runMs, formatRunMs: format.runMs };
   engine.stop();

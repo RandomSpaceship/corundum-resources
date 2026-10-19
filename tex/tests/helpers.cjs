@@ -34,6 +34,9 @@ console.error = (...messageParts) => {
 };
 
 const readBundle = () => library.readTarBundle(new Uint8Array(fs.readFileSync(path.join(SITE, 'bundle.tar'))));
+// The bundle's packages of each engine with the bundle (for the analysis
+// context, as the worker has it).
+const bundlePackagesOfEngine = new WeakMap();
 
 // An engine in one scope, with no installed packages. With withBundle, the
 // bundle is preloaded (it has pdflatex.fmt and texmf.cnf); without it,
@@ -54,6 +57,7 @@ async function newEngine({ scope = 'medium', withBundle = true, installed = [] }
     installedPackages: packageSource.installed(),
     bundle: withBundle ? bundle : null,
   });
+  bundlePackagesOfEngine.set(engine, withBundle ? library.bundlePackagesOf(bundle, scopeTable) : new Set());
   if (!withBundle) {
     const [, offset, size] = bundle.manifest.find(([filePath]) => filePath.endsWith('/pdflatex.fmt'));
     engine.loadFormat(bundle.bytes.slice(offset, offset + size), 'pdflatex');
@@ -66,8 +70,11 @@ function outcomeOf(engine, packageSource, result) {
   return library.analyzeCompile(
     { succeeded: result.exitCode === 0 && result.pdf !== null, log: result.log, terminal: result.stdout },
     engine.scope,
-    (name) => packageSource.installed().includes(name),
-    (fileName) => extraFileNames.has(fileName),
+    {
+      isInstalled: (name) => packageSource.installed().includes(name),
+      bundlePackages: bundlePackagesOfEngine.get(engine),
+      fullScopeHas: (fileName) => extraFileNames.has(fileName),
+    },
   );
 }
 
@@ -79,7 +86,7 @@ function compileInRounds(engine, packageSource, source, { maxRounds = 10 } = {})
   for (let round = 0; round < maxRounds; round++) {
     const result = engine.compile(source);
     const outcome = outcomeOf(engine, packageSource, result);
-    if (outcome.status !== 'needsPackages') return { result, outcome, rounds };
+    if (outcome.status !== 'needs') return { result, outcome, rounds };
     const names = outcome.packages.map(({ name }) => name);
     rounds.push(names);
     packageSource.install(names);

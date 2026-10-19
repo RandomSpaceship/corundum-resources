@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {
-  SITE, library, mediumIndex, extraFileNames, scopeTables, bundleDefinition, newEngine, outcomeOf, compileInRounds, readDocument,
+  SITE, library, mediumIndex, extraFileNames, scopeTables, bundleDefinition, newEngine, outcomeOf, compileInRounds, readBundle, readDocument,
   assertCompiled, renderFirstPage,
 } = require('./helpers.cjs');
 
@@ -23,6 +23,11 @@ test('scopes: the medium scope is a subset of the full scope', () => {
   assert.equal(medium.fileAt(DIST_MOUNT + 'tex/latex/pgf/basiclayer/pgf.sty').packageName, 'pgf');
   assert.equal(medium.fileAt('/texlive/texmf-var/fonts/map/pdftex/updmap/pdftex.map').urlPath, 'index/generated/medium/texmf-var/fonts/map/pdftex/updmap/pdftex.map');
   assert.equal(full.fileAt('/texlive/texmf-var/fonts/map/pdftex/updmap/pdftex.map').urlPath, 'index/generated/full-extra/texmf-var/fonts/map/pdftex/updmap/pdftex.map');
+});
+
+test('scopes: a file name in tex/latex and in tex/latex-dev belongs first to the package that pdfLaTeX reads', () => {
+  assert.deepEqual(scopeTables.medium.packagesWithFileName('multicol.sty'), ['tools', 'latex-tools-dev']);
+  assert.deepEqual(scopeTables.medium.packagesWithFileName('article.cls'), ['latex', 'latex-base-dev']);
 });
 
 test('scopes: the dependency closure follows depends', () => {
@@ -73,20 +78,46 @@ test('installs: without the bundle, motor-circuit and fm-plots install their pac
   packageSource.remove();
 });
 
-test('installs: a needsPackages result lists the package with its dependencies, and their archives', async () => {
+test('needs: a compile result gives the package of the missing file first, and why each other package is there', async () => {
   const { engine, packageSource } = await newEngine({ withBundle: false });
   const outcome = outcomeOf(engine, packageSource, engine.compile('\\documentclass{article}\\usepackage{pgfplots}\\begin{document}x\\end{document}'));
-  assert.equal(outcome.status, 'needsPackages');
-  const names = outcome.packages.map(({ name }) => name);
+  assert.equal(outcome.status, 'needs');
   // article.cls is in the latex package. TeX stops at the first missing file.
-  assert.ok(names.includes('latex'), names.join(' '));
-  for (const packageNeed of outcome.packages) {
-    const packageEntry = scopeTables.medium.packages.get(packageNeed.name);
-    assert.equal(packageNeed.revision, packageEntry.revision);
-    if (packageEntry.releaseArchive) assert.equal(packageNeed.bytes, packageEntry.releaseArchive.bytes);
-    else assert.equal(packageNeed.releaseArchive, null);
+  assert.deepEqual(outcome.packages[0], { name: 'latex', reason: 'log', files: ['article.cls'] });
+  for (const packageNeed of outcome.packages.slice(1)) {
+    assert.ok(['loads', 'depends'].includes(packageNeed.reason) && packageNeed.requiredBy, JSON.stringify(packageNeed));
   }
+  // No download data: the app reads it from the index.
+  for (const packageNeed of outcome.packages) assert.deepEqual(Object.keys(packageNeed).filter((key) => !['name', 'reason', 'files', 'requiredBy'].includes(key)), []);
+  assert.deepEqual(outcome.files, []);
+  assert.ok(outcome.errors.some(({ message }) => message.includes('article.cls')), JSON.stringify(outcome.errors));
   noUnexpectedRequests(packageSource);
+});
+
+test('needs: the closure uses the file record, then the package record, then depends, and leaves out the bundle packages', () => {
+  const bundlePackages = library.bundlePackagesOf(readBundle(), scopeTables.medium);
+  const analyze = (fileName, withBundle) => library.analyzeCompile(
+    { succeeded: false, log: `! LaTeX Error: File \`${fileName}' not found.\n` }, scopeTables.medium,
+    { isInstalled: () => false, bundlePackages: withBundle ? bundlePackages : new Set() });
+  const byName = (outcome) => Object.fromEntries(outcome.packages.map((packageNeed) => [packageNeed.name, packageNeed]));
+  // The package record of pgfplots: all its packages are in the bundle.
+  assert.deepEqual(analyze('pgfplots.sty', true).packages, [{ name: 'pgfplots', reason: 'log', files: ['pgfplots.sty'] }]);
+  const pgfplots = byName(analyze('pgfplots.sty', false));
+  assert.deepEqual(pgfplots.pgf, { name: 'pgf', reason: 'loads', requiredBy: 'pgfplots' });
+  assert.equal(pgfplots.hyperref, undefined);
+  // bugtracker.sty has its own record, with hyperref.
+  assert.deepEqual(byName(analyze('bugtracker.sty', true)).hyperref, { name: 'hyperref', reason: 'loads', requiredBy: 'pgfplots' });
+  // tcolorbox is not measured: its depends closure, and the record of each
+  // measured package in it (pgf), which the closure does not go through.
+  const tcolorbox = byName(analyze('tcolorbox.sty', false));
+  assert.deepEqual(tcolorbox.environ, { name: 'environ', reason: 'depends', requiredBy: 'tcolorbox' });
+  assert.deepEqual(tcolorbox.trimspaces, { name: 'trimspaces', reason: 'depends', requiredBy: 'environ' });
+  assert.deepEqual(tcolorbox.pgf, { name: 'pgf', reason: 'depends', requiredBy: 'tcolorbox' });
+  assert.deepEqual(tcolorbox.xcolor, { name: 'xcolor', reason: 'loads', requiredBy: 'pgf' });
+  const withBundle = byName(analyze('tcolorbox.sty', true));
+  assert.ok(withBundle.environ && !withBundle.pgf && !withBundle.xcolor, Object.keys(withBundle).join(' '));
+  // A package that the log names is always there, also a bundle package.
+  assert.deepEqual(analyze('multicol.sty', true).packages[0], { name: 'tools', reason: 'log', files: ['multicol.sty'] });
 });
 
 test('mirror packages: chessboard needs the full scope from the medium scope, then installs from the mirrors', async () => {
@@ -107,7 +138,7 @@ test('mirror packages: chessboard needs the full scope from the medium scope, th
   // bundle's packages are not in the bundle, so each round adds one package.
   assert.ok(rounds.length >= 2 && rounds.length <= 10, `${rounds.length} rounds: ${JSON.stringify(rounds)}`);
   console.log(`chessboard in the full scope: ${rounds.length} rounds: ${JSON.stringify(rounds)}`);
-  const mirrorPackageNames = library.mirrorPackages(result.packagesRead, engine.scope);
+  const mirrorPackageNames = result.packagesRead.filter((name) => !engine.scope.packages.get(name).releaseArchive);
   for (const name of ['chessboard', 'chessfss', 'skaknew']) assert.ok(mirrorPackageNames.includes(name), `${name} in the mirror-package report ${mirrorPackageNames}`);
   // The SkakNew Type 1 font is embedded: the full scope's pdftex.map has it.
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'chess-'));
@@ -130,8 +161,8 @@ test('mirror packages: a TikZ library outside the medium scope needs the full sc
 });
 
 test('analysis: wrapped logs, pgfplots libraries, and errors that no package can fix', () => {
-  const analyze = (log) => library.analyzeCompile({ succeeded: false, log }, scopeTables.medium, () => false,
-    (fileName) => extraFileNames.has(fileName));
+  const analyze = (log) => library.analyzeCompile({ succeeded: false, log }, scopeTables.medium,
+    { isInstalled: () => false, fullScopeHas: (fileName) => extraFileNames.has(fileName) });
   // A TikZ error as TeX writes it: broken after every 79 characters.
   const message = "! Package tikz Error: I did not find the tikz library 'wargame.chit'. I looked "
     + 'for files named tikzlibrarywargame.chit.code.tex and pgflibrarywargame.chit.code.tex.';
@@ -145,7 +176,7 @@ test('analysis: wrapped logs, pgfplots libraries, and errors that no package can
   assert.match(unfixable.errors[0].message, /no-such-package\.sty/);
   // A medium package that is not installed.
   const needs = analyze("! LaTeX Error: File `pgfplots.sty' not found.\n");
-  assert.equal(needs.status, 'needsPackages');
+  assert.equal(needs.status, 'needs');
   assert.ok(needs.packages.some(({ name }) => name === 'pgfplots') && needs.packages.some(({ name }) => name === 'pgf'));
   assert.equal(library.unwrapTexLog('a'.repeat(79) + '\nb\nc'), 'a'.repeat(79) + 'b\nc');
 });
