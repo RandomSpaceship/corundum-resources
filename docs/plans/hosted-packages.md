@@ -4,10 +4,13 @@ Status: decided (maintainer, 2026-10-19), not applied yet.
 `tex/texlive/package-sets.json` still has the old list of 4 packages.
 
 A repo split is planned: the library, the engine, the full index and the
-tools move to a generic repo, and quartz-resources keeps the
-quartz-specific bundle and formats. The details of the split are not
-decided. The list below is for the generic repo. Apply it there, or here
-before the split.
+tools move to a generic repo, `lazytex`, and quartz-resources keeps the
+quartz-specific bundle and formats
+([`dependency-closures.md`](dependency-closures.md), "Not decided here").
+The list below is for lazytex. Apply it there, or here before the split.
+lazytex also hosts the packages of its own bundle. quartz-resources hosts
+the packages of its bundle and its own list, where lazytex does not host
+them.
 
 Packages can come into the list or go out of it later. That is a small
 change, so no count of real package use is planned.

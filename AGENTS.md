@@ -159,7 +159,7 @@ quartz converts the PDF to SVG in Rust, so this repo builds no converter. `tex/r
 
 `docs/plans/` has designs that are decided in part and not built yet. Read them before work on these subjects.
 
-- **Repo split:** the library, the engine, the full index and the tools will move to a generic repo. quartz-resources keeps the quartz-specific bundle and formats. Some details are decided (below).
+- **Repo split:** the library, the engine, the full index and the tools will move to a generic repo, **`lazytex`** (under the maintainer's name). quartz-resources keeps the quartz-specific bundle and formats. Some details are decided (below).
 - **Hosted list** ([`docs/plans/hosted-packages.md`](docs/plans/hosted-packages.md), decided 2026-10-19, not applied): 38 packages for the generic repo, `lm` included. No count of real package use is planned. The list is easy to change later.
 - **Closures, the scan and the `needs` result** ([`docs/plans/dependency-closures.md`](docs/plans/dependency-closures.md), decided 2026-10-19):
   - `depends` stays as the fallback. Measure the hosted list first, and all of medium later (not now, so that development stays fast).
@@ -175,7 +175,8 @@ quartz converts the PDF to SVG in Rust, so this repo builds no converter. `tex/r
   - The plan's "Next steps" gives the order of the work. Tell the maintainer before the API changes.
 - **Repo split, scopes (decided 2026-10-19):** scopes stay in layers (`extends`). The generic repo gives a full scope (all of TeX Live). quartz-resources gives `medium` (a subset of it) and `full-extra` (the generic full index without `medium`). Generated files (`ls-R`, `pdftex.map`, `language.dat`) belong to a scope: `full-extra` uses the generic ones, and only `medium` needs its own, from the generic repo's tree builder. A check makes sure that `medium` is a subset of the generic full scope.
 - **Repo split, other decisions (2026-10-19):** do the plan's next steps 1 to 5 here first, then split. `releaseArchive` points to the parent repo's release where possible (generic first, quartz-resources only for packages that it hosts and the generic repo does not). A child repo does not host the engine or the library again: its manifest refers to the parent release.
-- **Repo split, deferred:** who hosts the bundle's packages, the name and owner of the generic repo, and the form of a `releaseArchive` that points to another repo's release. The plan has the details.
+- **Repo split, bundles and hosting (decided 2026-10-19):** two bundles in layers, which the library preloads in order (`createTexEngine()` gets a list of bundles at the split). lazytex's bundle has the shared files (parts of the LaTeX kernel, `amsmath`, `standalone`, …) and `pdflatex.fmt`. quartz-resources' bundle has PGF/TikZ, `pgfplots`, `circuitikz` and the shared format's files, and a check makes sure that it repeats no file of lazytex's bundle. `formatKey()` hashes each bundle, and the bundle rule uses all bundles. Each repo hosts repacks of its own list of common packages and of its bundle's packages, so that fewer downloads go to the CTAN mirrors.
+- **Repo split, deferred:** the form of a `releaseArchive` that points to another repo's release. The split needs it, because quartz-resources' index refers to lazytex's repacks. The maintainer has a view on it: ask before a design.
 
 ## Notes for quartz (app side)
 

@@ -452,22 +452,39 @@ Decided for the repo split (maintainer, 2026-10-19):
   manifest refers to the files of the parent release, with their SHA-512.
   The parent release attaches the GPL source archives.
 
-Not decided yet (deferred, 2026-10-19):
+Decided later (maintainer, 2026-10-19):
 
-- The hosted set now includes each package that has a file in the bundle,
-  and the bundle stays in quartz-resources. Recommendation: the generic
-  list covers each bundle package, and quartz-resources checks this. With
-  only `depends`, the list of
-  [`hosted-packages.md`](hosted-packages.md) does not cover 11 of the 32
-  bundle packages: `latex`, `cm`, `kpathsea` and `latexconfig` (TeX Live
-  adds them through collections), and `standalone`, `mylatexformat`,
-  `xkeyval`, `translations`, `epstopdf-pkg`, `grfext` and `fontname`.
-  Check again after the measurement (step 1).
-- The name and the owner of the generic repo.
-- For the split itself: `releaseArchive.file` is a path in the same
-  release now. A reference to another repo's release needs a new form
-  (for example a release name with the path, or a URL). This depends on
-  how release paths map to GitHub asset names (phase 7).
+- **The generic repo is `lazytex`**, under the maintainer's name (the name
+  is like BusyTeX's, and it tells what is new: lazy loading).
+- **Two bundles, in layers.** The library preloads a list of bundles,
+  lazytex's first, as a scope is a list of index files.
+  - **lazytex's bundle** has the files that documents of all kinds share:
+    the parts of the LaTeX kernel, `amsmath`, `standalone`, and similar.
+    It also has `pdflatex.fmt`, because lazytex builds the engine, and a
+    format must come from the engine that loads it.
+  - **quartz-resources' bundle** has the files of quartz's diagrams: PGF
+    and TikZ, `pgfplots`, `circuitikz`, and the files of the shared TikZ
+    format. A check makes sure that it has no file that lazytex's bundle
+    has.
+  - Both come from the files that representative documents read, as now.
+  - In the library: `createTexEngine()` gets a list of bundles (an API
+    change, at the split). `formatKey()` hashes each bundle. The bundle
+    rule of the closures and the scan uses the files and packages of all
+    bundles.
+- **Each repo hosts repacks of its own list of common packages,** so that
+  fewer downloads go to the CTAN mirrors. lazytex hosts the list of
+  [`hosted-packages.md`](hosted-packages.md) and the packages of its
+  bundle. quartz-resources hosts the packages of its bundle and its own
+  list (now `pgfplots`, `circuitikz`, `tikz-cd` and `siunitx`), where
+  lazytex does not host them.
+
+Deferred (maintainer, 2026-10-19: the maintainer has a view on it):
+
+- **A `releaseArchive` that points to another repo's release.** Now
+  `releaseArchive.file` is a path in the same release. With repacks in
+  both repos, a quartz-resources index refers to lazytex's repacks, so
+  the split needs this form. It also depends on how release paths map to
+  GitHub asset names (phase 7).
 
 ## Next steps (in this order)
 
