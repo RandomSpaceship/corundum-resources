@@ -1,0 +1,1691 @@
+{
+  "conditions": {
+    "date": "2026-10-21T15:55:39.271Z",
+    "node": "v24.21.0",
+    "cpu": "AMD Ryzen 7 5800X 8-Core Processor",
+    "platform": "linux 6.18.54.1-microsoft-standard-WSL2",
+    "runs": 5
+  },
+  "records": [
+    {
+      "document": "minimal",
+      "case": "A",
+      "run": 0,
+      "milliseconds": 292.44985599999995,
+      "ok": true
+    },
+    {
+      "document": "minimal",
+      "case": "B",
+      "run": 0,
+      "buildMilliseconds": 356.8752199999999,
+      "compileMilliseconds": 183.80693199999996,
+      "milliseconds": 540.6821519999999,
+      "fmtBytes": 4503637,
+      "ok": true
+    },
+    {
+      "document": "minimal",
+      "case": "C",
+      "run": 0,
+      "milliseconds": 182.97460199999978,
+      "ok": true
+    },
+    {
+      "document": "minimal",
+      "case": "D",
+      "run": 0,
+      "format": "shared-tikz",
+      "milliseconds": 185.7565800000002,
+      "ok": true
+    },
+    {
+      "document": "minimal",
+      "case": "A",
+      "run": 1,
+      "milliseconds": 289.39748999999983,
+      "ok": true
+    },
+    {
+      "document": "minimal",
+      "case": "B",
+      "run": 1,
+      "buildMilliseconds": 342.17102799999975,
+      "compileMilliseconds": 182.4961290000001,
+      "milliseconds": 524.6671569999999,
+      "fmtBytes": 4503617,
+      "ok": true
+    },
+    {
+      "document": "minimal",
+      "case": "C",
+      "run": 1,
+      "milliseconds": 184.70491200000015,
+      "ok": true
+    },
+    {
+      "document": "minimal",
+      "case": "D",
+      "run": 1,
+      "format": "shared-tikz",
+      "milliseconds": 189.93059300000004,
+      "ok": true
+    },
+    {
+      "document": "minimal",
+      "case": "A",
+      "run": 2,
+      "milliseconds": 302.3147530000001,
+      "ok": true
+    },
+    {
+      "document": "minimal",
+      "case": "B",
+      "run": 2,
+      "buildMilliseconds": 341.8859339999999,
+      "compileMilliseconds": 190.11192699999992,
+      "milliseconds": 531.9978609999998,
+      "fmtBytes": 4503631,
+      "ok": true
+    },
+    {
+      "document": "minimal",
+      "case": "C",
+      "run": 2,
+      "milliseconds": 182.6033039999993,
+      "ok": true
+    },
+    {
+      "document": "minimal",
+      "case": "D",
+      "run": 2,
+      "format": "shared-tikz",
+      "milliseconds": 186.7013339999994,
+      "ok": true
+    },
+    {
+      "document": "minimal",
+      "case": "A",
+      "run": 3,
+      "milliseconds": 293.1895590000004,
+      "ok": true
+    },
+    {
+      "document": "minimal",
+      "case": "B",
+      "run": 3,
+      "buildMilliseconds": 341.0095599999995,
+      "compileMilliseconds": 184.6290909999998,
+      "milliseconds": 525.6386509999993,
+      "fmtBytes": 4503637,
+      "ok": true
+    },
+    {
+      "document": "minimal",
+      "case": "C",
+      "run": 3,
+      "milliseconds": 192.1610609999998,
+      "ok": true
+    },
+    {
+      "document": "minimal",
+      "case": "D",
+      "run": 3,
+      "format": "shared-tikz",
+      "milliseconds": 188.87379200000032,
+      "ok": true
+    },
+    {
+      "document": "minimal",
+      "case": "A",
+      "run": 4,
+      "milliseconds": 290.84808000000066,
+      "ok": true
+    },
+    {
+      "document": "minimal",
+      "case": "B",
+      "run": 4,
+      "buildMilliseconds": 337.5254099999993,
+      "compileMilliseconds": 180.94518900000003,
+      "milliseconds": 518.4705989999993,
+      "fmtBytes": 4503634,
+      "ok": true
+    },
+    {
+      "document": "minimal",
+      "case": "C",
+      "run": 4,
+      "milliseconds": 192.89219200000025,
+      "ok": true
+    },
+    {
+      "document": "minimal",
+      "case": "D",
+      "run": 4,
+      "format": "shared-tikz",
+      "milliseconds": 190.99381200000062,
+      "ok": true
+    },
+    {
+      "document": "probe-tikz",
+      "case": "A",
+      "run": 0,
+      "milliseconds": 321.745492,
+      "ok": true
+    },
+    {
+      "document": "probe-tikz",
+      "case": "B",
+      "run": 0,
+      "buildMilliseconds": 349.1031609999991,
+      "compileMilliseconds": 209.27755199999956,
+      "milliseconds": 558.3807129999987,
+      "fmtBytes": 4503632,
+      "ok": true
+    },
+    {
+      "document": "probe-tikz",
+      "case": "C",
+      "run": 0,
+      "milliseconds": 216.9126690000012,
+      "ok": true
+    },
+    {
+      "document": "probe-tikz",
+      "case": "D",
+      "run": 0,
+      "format": "shared-tikz",
+      "milliseconds": 221.87319000000025,
+      "ok": true
+    },
+    {
+      "document": "probe-tikz",
+      "case": "A",
+      "run": 1,
+      "milliseconds": 321.48504200000025,
+      "ok": true
+    },
+    {
+      "document": "probe-tikz",
+      "case": "B",
+      "run": 1,
+      "buildMilliseconds": 352.073386,
+      "compileMilliseconds": 215.40491999999904,
+      "milliseconds": 567.4783059999991,
+      "fmtBytes": 4503635,
+      "ok": true
+    },
+    {
+      "document": "probe-tikz",
+      "case": "C",
+      "run": 1,
+      "milliseconds": 214.1844060000003,
+      "ok": true
+    },
+    {
+      "document": "probe-tikz",
+      "case": "D",
+      "run": 1,
+      "format": "shared-tikz",
+      "milliseconds": 225.54278800000066,
+      "ok": true
+    },
+    {
+      "document": "probe-tikz",
+      "case": "A",
+      "run": 2,
+      "milliseconds": 319.40371699999923,
+      "ok": true
+    },
+    {
+      "document": "probe-tikz",
+      "case": "B",
+      "run": 2,
+      "buildMilliseconds": 344.0750029999999,
+      "compileMilliseconds": 219.75890900000013,
+      "milliseconds": 563.833912,
+      "fmtBytes": 4503638,
+      "ok": true
+    },
+    {
+      "document": "probe-tikz",
+      "case": "C",
+      "run": 2,
+      "milliseconds": 209.85991400000057,
+      "ok": true
+    },
+    {
+      "document": "probe-tikz",
+      "case": "D",
+      "run": 2,
+      "format": "shared-tikz",
+      "milliseconds": 214.4175809999997,
+      "ok": true
+    },
+    {
+      "document": "probe-tikz",
+      "case": "A",
+      "run": 3,
+      "milliseconds": 323.7306840000001,
+      "ok": true
+    },
+    {
+      "document": "probe-tikz",
+      "case": "B",
+      "run": 3,
+      "buildMilliseconds": 342.67886700000054,
+      "compileMilliseconds": 220.62509299999874,
+      "milliseconds": 563.3039599999993,
+      "fmtBytes": 4503632,
+      "ok": true
+    },
+    {
+      "document": "probe-tikz",
+      "case": "C",
+      "run": 3,
+      "milliseconds": 209.65577400000075,
+      "ok": true
+    },
+    {
+      "document": "probe-tikz",
+      "case": "D",
+      "run": 3,
+      "format": "shared-tikz",
+      "milliseconds": 218.66545899999983,
+      "ok": true
+    },
+    {
+      "document": "probe-tikz",
+      "case": "A",
+      "run": 4,
+      "milliseconds": 321.09897600000113,
+      "ok": true
+    },
+    {
+      "document": "probe-tikz",
+      "case": "B",
+      "run": 4,
+      "buildMilliseconds": 344.1635839999999,
+      "compileMilliseconds": 210.05533800000012,
+      "milliseconds": 554.218922,
+      "fmtBytes": 4503634,
+      "ok": true
+    },
+    {
+      "document": "probe-tikz",
+      "case": "C",
+      "run": 4,
+      "milliseconds": 216.78503499999897,
+      "ok": true
+    },
+    {
+      "document": "probe-tikz",
+      "case": "D",
+      "run": 4,
+      "format": "shared-tikz",
+      "milliseconds": 226.16996599999948,
+      "ok": true
+    },
+    {
+      "document": "probe-math",
+      "case": "A",
+      "run": 0,
+      "milliseconds": 304.1211120000007,
+      "ok": true
+    },
+    {
+      "document": "probe-math",
+      "case": "B",
+      "run": 0,
+      "buildMilliseconds": 339.8132280000009,
+      "compileMilliseconds": 192.0803849999993,
+      "milliseconds": 531.8936130000002,
+      "fmtBytes": 4503632,
+      "ok": true
+    },
+    {
+      "document": "probe-math",
+      "case": "C",
+      "run": 0,
+      "milliseconds": 191.14380799999708,
+      "ok": true
+    },
+    {
+      "document": "probe-math",
+      "case": "D",
+      "run": 0,
+      "format": "shared-tikz",
+      "milliseconds": 199.98780899999838,
+      "ok": true
+    },
+    {
+      "document": "probe-math",
+      "case": "A",
+      "run": 1,
+      "milliseconds": 305.8880250000002,
+      "ok": true
+    },
+    {
+      "document": "probe-math",
+      "case": "B",
+      "run": 1,
+      "buildMilliseconds": 339.7231360000005,
+      "compileMilliseconds": 200.32383800000025,
+      "milliseconds": 540.0469740000008,
+      "fmtBytes": 4503635,
+      "ok": true
+    },
+    {
+      "document": "probe-math",
+      "case": "C",
+      "run": 1,
+      "milliseconds": 192.76697699999932,
+      "ok": true
+    },
+    {
+      "document": "probe-math",
+      "case": "D",
+      "run": 1,
+      "format": "shared-tikz",
+      "milliseconds": 200.05061800000112,
+      "ok": true
+    },
+    {
+      "document": "probe-math",
+      "case": "A",
+      "run": 2,
+      "milliseconds": 300.1717810000009,
+      "ok": true
+    },
+    {
+      "document": "probe-math",
+      "case": "B",
+      "run": 2,
+      "buildMilliseconds": 341.9694840000011,
+      "compileMilliseconds": 191.2675249999993,
+      "milliseconds": 533.2370090000004,
+      "fmtBytes": 4503638,
+      "ok": true
+    },
+    {
+      "document": "probe-math",
+      "case": "C",
+      "run": 2,
+      "milliseconds": 197.90856800000256,
+      "ok": true
+    },
+    {
+      "document": "probe-math",
+      "case": "D",
+      "run": 2,
+      "format": "shared-tikz",
+      "milliseconds": 201.78850699999748,
+      "ok": true
+    },
+    {
+      "document": "probe-math",
+      "case": "A",
+      "run": 3,
+      "milliseconds": 303.63966399999845,
+      "ok": true
+    },
+    {
+      "document": "probe-math",
+      "case": "B",
+      "run": 3,
+      "buildMilliseconds": 336.3513129999992,
+      "compileMilliseconds": 189.7343639999999,
+      "milliseconds": 526.0856769999991,
+      "fmtBytes": 4503632,
+      "ok": true
+    },
+    {
+      "document": "probe-math",
+      "case": "C",
+      "run": 3,
+      "milliseconds": 193.6832280000017,
+      "ok": true
+    },
+    {
+      "document": "probe-math",
+      "case": "D",
+      "run": 3,
+      "format": "shared-tikz",
+      "milliseconds": 210.0360679999976,
+      "ok": true
+    },
+    {
+      "document": "probe-math",
+      "case": "A",
+      "run": 4,
+      "milliseconds": 311.93900300000314,
+      "ok": true
+    },
+    {
+      "document": "probe-math",
+      "case": "B",
+      "run": 4,
+      "buildMilliseconds": 341.29628899999807,
+      "compileMilliseconds": 200.25132099999973,
+      "milliseconds": 541.5476099999978,
+      "fmtBytes": 4503634,
+      "ok": true
+    },
+    {
+      "document": "probe-math",
+      "case": "C",
+      "run": 4,
+      "milliseconds": 192.92035100000066,
+      "ok": true
+    },
+    {
+      "document": "probe-math",
+      "case": "D",
+      "run": 4,
+      "format": "shared-tikz",
+      "milliseconds": 198.23189400000047,
+      "ok": true
+    },
+    {
+      "document": "control-loop",
+      "case": "A",
+      "run": 0,
+      "milliseconds": 330.36513299999933,
+      "ok": true
+    },
+    {
+      "document": "control-loop",
+      "case": "B",
+      "run": 0,
+      "buildMilliseconds": 354.76607800000056,
+      "compileMilliseconds": 203.26004199999807,
+      "milliseconds": 558.0261199999986,
+      "fmtBytes": 4574711,
+      "ok": true
+    },
+    {
+      "document": "control-loop",
+      "case": "C",
+      "run": 0,
+      "milliseconds": 205.43343800000002,
+      "ok": true
+    },
+    {
+      "document": "control-loop",
+      "case": "D",
+      "run": 0,
+      "format": "shared-tikz",
+      "milliseconds": 221.26204599999983,
+      "ok": true
+    },
+    {
+      "document": "control-loop",
+      "case": "A",
+      "run": 1,
+      "milliseconds": 334.70518000000084,
+      "ok": true
+    },
+    {
+      "document": "control-loop",
+      "case": "B",
+      "run": 1,
+      "buildMilliseconds": 358.68027399999846,
+      "compileMilliseconds": 208.51369599999816,
+      "milliseconds": 567.1939699999966,
+      "fmtBytes": 4574709,
+      "ok": true
+    },
+    {
+      "document": "control-loop",
+      "case": "C",
+      "run": 1,
+      "milliseconds": 219.6890859999985,
+      "ok": true
+    },
+    {
+      "document": "control-loop",
+      "case": "D",
+      "run": 1,
+      "format": "shared-tikz",
+      "milliseconds": 231.7029020000009,
+      "ok": true
+    },
+    {
+      "document": "control-loop",
+      "case": "A",
+      "run": 2,
+      "milliseconds": 329.1178669999972,
+      "ok": true
+    },
+    {
+      "document": "control-loop",
+      "case": "B",
+      "run": 2,
+      "buildMilliseconds": 364.21775100000013,
+      "compileMilliseconds": 203.33712800000285,
+      "milliseconds": 567.554879000003,
+      "fmtBytes": 4574712,
+      "ok": true
+    },
+    {
+      "document": "control-loop",
+      "case": "C",
+      "run": 2,
+      "milliseconds": 204.52505500000188,
+      "ok": true
+    },
+    {
+      "document": "control-loop",
+      "case": "D",
+      "run": 2,
+      "format": "shared-tikz",
+      "milliseconds": 220.76281500000186,
+      "ok": true
+    },
+    {
+      "document": "control-loop",
+      "case": "A",
+      "run": 3,
+      "milliseconds": 338.8032800000001,
+      "ok": true
+    },
+    {
+      "document": "control-loop",
+      "case": "B",
+      "run": 3,
+      "buildMilliseconds": 371.4938980000006,
+      "compileMilliseconds": 202.15157499999987,
+      "milliseconds": 573.6454730000005,
+      "fmtBytes": 4574711,
+      "ok": true
+    },
+    {
+      "document": "control-loop",
+      "case": "C",
+      "run": 3,
+      "milliseconds": 202.20842500000072,
+      "ok": true
+    },
+    {
+      "document": "control-loop",
+      "case": "D",
+      "run": 3,
+      "format": "shared-tikz",
+      "milliseconds": 223.24460999999792,
+      "ok": true
+    },
+    {
+      "document": "control-loop",
+      "case": "A",
+      "run": 4,
+      "milliseconds": 325.26497500000187,
+      "ok": true
+    },
+    {
+      "document": "control-loop",
+      "case": "B",
+      "run": 4,
+      "buildMilliseconds": 358.5886090000022,
+      "compileMilliseconds": 203.98012499999822,
+      "milliseconds": 562.5687340000004,
+      "fmtBytes": 4574713,
+      "ok": true
+    },
+    {
+      "document": "control-loop",
+      "case": "C",
+      "run": 4,
+      "milliseconds": 202.42105100000117,
+      "ok": true
+    },
+    {
+      "document": "control-loop",
+      "case": "D",
+      "run": 4,
+      "format": "shared-tikz",
+      "milliseconds": 224.88889799999743,
+      "ok": true
+    },
+    {
+      "document": "probe-article",
+      "case": "A",
+      "run": 0,
+      "milliseconds": 193.42871999999988,
+      "ok": true
+    },
+    {
+      "document": "probe-article",
+      "case": "B",
+      "run": 0,
+      "buildMilliseconds": 199.44008100000065,
+      "compileMilliseconds": 196.39781500000026,
+      "milliseconds": 395.8378960000009,
+      "fmtBytes": 3653409,
+      "ok": true
+    },
+    {
+      "document": "probe-article",
+      "case": "C",
+      "run": 0,
+      "milliseconds": 185.1143809999994,
+      "ok": true
+    },
+    {
+      "document": "probe-article",
+      "case": "D",
+      "run": 0,
+      "format": "shared-article",
+      "milliseconds": 191.33829799999876,
+      "ok": true
+    },
+    {
+      "document": "probe-article",
+      "case": "A",
+      "run": 1,
+      "milliseconds": 192.18536700000186,
+      "ok": true
+    },
+    {
+      "document": "probe-article",
+      "case": "B",
+      "run": 1,
+      "buildMilliseconds": 202.25343000000066,
+      "compileMilliseconds": 186.12542299999768,
+      "milliseconds": 388.37885299999834,
+      "fmtBytes": 3653400,
+      "ok": true
+    },
+    {
+      "document": "probe-article",
+      "case": "C",
+      "run": 1,
+      "milliseconds": 184.02561400000195,
+      "ok": true
+    },
+    {
+      "document": "probe-article",
+      "case": "D",
+      "run": 1,
+      "format": "shared-article",
+      "milliseconds": 187.2796269999999,
+      "ok": true
+    },
+    {
+      "document": "probe-article",
+      "case": "A",
+      "run": 2,
+      "milliseconds": 188.6096350000007,
+      "ok": true
+    },
+    {
+      "document": "probe-article",
+      "case": "B",
+      "run": 2,
+      "buildMilliseconds": 201.44805800000177,
+      "compileMilliseconds": 191.80958699999974,
+      "milliseconds": 393.2576450000015,
+      "fmtBytes": 3653402,
+      "ok": true
+    },
+    {
+      "document": "probe-article",
+      "case": "C",
+      "run": 2,
+      "milliseconds": 182.741151000002,
+      "ok": true
+    },
+    {
+      "document": "probe-article",
+      "case": "D",
+      "run": 2,
+      "format": "shared-article",
+      "milliseconds": 184.54507500000182,
+      "ok": true
+    },
+    {
+      "document": "probe-article",
+      "case": "A",
+      "run": 3,
+      "milliseconds": 188.92702099999588,
+      "ok": true
+    },
+    {
+      "document": "probe-article",
+      "case": "B",
+      "run": 3,
+      "buildMilliseconds": 199.4554549999957,
+      "compileMilliseconds": 182.40244499999972,
+      "milliseconds": 381.8578999999954,
+      "fmtBytes": 3653405,
+      "ok": true
+    },
+    {
+      "document": "probe-article",
+      "case": "C",
+      "run": 3,
+      "milliseconds": 181.656458999998,
+      "ok": true
+    },
+    {
+      "document": "probe-article",
+      "case": "D",
+      "run": 3,
+      "format": "shared-article",
+      "milliseconds": 184.0167769999971,
+      "ok": true
+    },
+    {
+      "document": "probe-article",
+      "case": "A",
+      "run": 4,
+      "milliseconds": 187.38564900000347,
+      "ok": true
+    },
+    {
+      "document": "probe-article",
+      "case": "B",
+      "run": 4,
+      "buildMilliseconds": 199.787006999999,
+      "compileMilliseconds": 192.12197100000049,
+      "milliseconds": 391.9089779999995,
+      "fmtBytes": 3653401,
+      "ok": true
+    },
+    {
+      "document": "probe-article",
+      "case": "C",
+      "run": 4,
+      "milliseconds": 183.0327380000017,
+      "ok": true
+    },
+    {
+      "document": "probe-article",
+      "case": "D",
+      "run": 4,
+      "format": "shared-article",
+      "milliseconds": 183.31708100000105,
+      "ok": true
+    },
+    {
+      "document": "note-lecture",
+      "case": "A",
+      "run": 0,
+      "milliseconds": 206.19217899999785,
+      "ok": true
+    },
+    {
+      "document": "note-lecture",
+      "case": "B",
+      "run": 0,
+      "buildMilliseconds": 233.15069900000526,
+      "compileMilliseconds": 192.89637200000288,
+      "milliseconds": 426.04707100000815,
+      "fmtBytes": 3689302,
+      "ok": true
+    },
+    {
+      "document": "note-lecture",
+      "case": "C",
+      "run": 0,
+      "milliseconds": 181.01923399999941,
+      "ok": true
+    },
+    {
+      "document": "note-lecture",
+      "case": "D",
+      "run": 0,
+      "format": "shared-article",
+      "milliseconds": 190.85915099999693,
+      "ok": true
+    },
+    {
+      "document": "note-lecture",
+      "case": "A",
+      "run": 1,
+      "milliseconds": 205.70072900000378,
+      "ok": true
+    },
+    {
+      "document": "note-lecture",
+      "case": "B",
+      "run": 1,
+      "buildMilliseconds": 225.99417399999948,
+      "compileMilliseconds": 181.2943280000036,
+      "milliseconds": 407.28850200000306,
+      "fmtBytes": 3689304,
+      "ok": true
+    },
+    {
+      "document": "note-lecture",
+      "case": "C",
+      "run": 1,
+      "milliseconds": 180.3692419999934,
+      "ok": true
+    },
+    {
+      "document": "note-lecture",
+      "case": "D",
+      "run": 1,
+      "format": "shared-article",
+      "milliseconds": 191.21701599999506,
+      "ok": true
+    },
+    {
+      "document": "note-lecture",
+      "case": "A",
+      "run": 2,
+      "milliseconds": 207.84167700000398,
+      "ok": true
+    },
+    {
+      "document": "note-lecture",
+      "case": "B",
+      "run": 2,
+      "buildMilliseconds": 227.88126900000498,
+      "compileMilliseconds": 192.60016500000347,
+      "milliseconds": 420.48143400000845,
+      "fmtBytes": 3689304,
+      "ok": true
+    },
+    {
+      "document": "note-lecture",
+      "case": "C",
+      "run": 2,
+      "milliseconds": 183.46084500000143,
+      "ok": true
+    },
+    {
+      "document": "note-lecture",
+      "case": "D",
+      "run": 2,
+      "format": "shared-article",
+      "milliseconds": 189.90097100000276,
+      "ok": true
+    },
+    {
+      "document": "note-lecture",
+      "case": "A",
+      "run": 3,
+      "milliseconds": 205.87529299999733,
+      "ok": true
+    },
+    {
+      "document": "note-lecture",
+      "case": "B",
+      "run": 3,
+      "buildMilliseconds": 223.06897300000128,
+      "compileMilliseconds": 181.31176699999924,
+      "milliseconds": 404.3807400000005,
+      "fmtBytes": 3689303,
+      "ok": true
+    },
+    {
+      "document": "note-lecture",
+      "case": "C",
+      "run": 3,
+      "milliseconds": 180.8990879999983,
+      "ok": true
+    },
+    {
+      "document": "note-lecture",
+      "case": "D",
+      "run": 3,
+      "format": "shared-article",
+      "milliseconds": 190.1949820000009,
+      "ok": true
+    },
+    {
+      "document": "note-lecture",
+      "case": "A",
+      "run": 4,
+      "milliseconds": 202.44958000000042,
+      "ok": true
+    },
+    {
+      "document": "note-lecture",
+      "case": "B",
+      "run": 4,
+      "buildMilliseconds": 227.64745199999743,
+      "compileMilliseconds": 199.93799099999887,
+      "milliseconds": 427.5854429999963,
+      "fmtBytes": 3689304,
+      "ok": true
+    },
+    {
+      "document": "note-lecture",
+      "case": "C",
+      "run": 4,
+      "milliseconds": 184.40112199999567,
+      "ok": true
+    },
+    {
+      "document": "note-lecture",
+      "case": "D",
+      "run": 4,
+      "format": "shared-article",
+      "milliseconds": 190.97589500000322,
+      "ok": true
+    },
+    {
+      "document": "note-physics",
+      "case": "A",
+      "run": 0,
+      "milliseconds": 186.03590400000394,
+      "ok": true
+    },
+    {
+      "document": "note-physics",
+      "case": "B",
+      "run": 0,
+      "buildMilliseconds": 208.81345999999758,
+      "compileMilliseconds": 188.7648479999989,
+      "milliseconds": 397.57830799999647,
+      "fmtBytes": 3660244,
+      "ok": true
+    },
+    {
+      "document": "note-physics",
+      "case": "C",
+      "run": 0,
+      "milliseconds": 180.4094449999975,
+      "ok": true
+    },
+    {
+      "document": "note-physics",
+      "case": "D",
+      "run": 0,
+      "format": "shared-article",
+      "milliseconds": 180.97743600000103,
+      "ok": true
+    },
+    {
+      "document": "note-physics",
+      "case": "A",
+      "run": 1,
+      "milliseconds": 185.00266099999862,
+      "ok": true
+    },
+    {
+      "document": "note-physics",
+      "case": "B",
+      "run": 1,
+      "buildMilliseconds": 207.7769999999946,
+      "compileMilliseconds": 174.05277499999647,
+      "milliseconds": 381.82977499999106,
+      "fmtBytes": 3660248,
+      "ok": true
+    },
+    {
+      "document": "note-physics",
+      "case": "C",
+      "run": 1,
+      "milliseconds": 180.16998700000113,
+      "ok": true
+    },
+    {
+      "document": "note-physics",
+      "case": "D",
+      "run": 1,
+      "format": "shared-article",
+      "milliseconds": 181.17610699999932,
+      "ok": true
+    },
+    {
+      "document": "note-physics",
+      "case": "A",
+      "run": 2,
+      "milliseconds": 183.4579370000065,
+      "ok": true
+    },
+    {
+      "document": "note-physics",
+      "case": "B",
+      "run": 2,
+      "buildMilliseconds": 209.95575500000268,
+      "compileMilliseconds": 186.01970399999846,
+      "milliseconds": 395.97545900000114,
+      "fmtBytes": 3660247,
+      "ok": true
+    },
+    {
+      "document": "note-physics",
+      "case": "C",
+      "run": 2,
+      "milliseconds": 175.52158100000088,
+      "ok": true
+    },
+    {
+      "document": "note-physics",
+      "case": "D",
+      "run": 2,
+      "format": "shared-article",
+      "milliseconds": 183.80501099999674,
+      "ok": true
+    },
+    {
+      "document": "note-physics",
+      "case": "A",
+      "run": 3,
+      "milliseconds": 185.4081240000014,
+      "ok": true
+    },
+    {
+      "document": "note-physics",
+      "case": "B",
+      "run": 3,
+      "buildMilliseconds": 205.57481199999893,
+      "compileMilliseconds": 175.38772800000152,
+      "milliseconds": 380.96254000000044,
+      "fmtBytes": 3660247,
+      "ok": true
+    },
+    {
+      "document": "note-physics",
+      "case": "C",
+      "run": 3,
+      "milliseconds": 178.75907800000277,
+      "ok": true
+    },
+    {
+      "document": "note-physics",
+      "case": "D",
+      "run": 3,
+      "format": "shared-article",
+      "milliseconds": 183.20528499999637,
+      "ok": true
+    },
+    {
+      "document": "note-physics",
+      "case": "A",
+      "run": 4,
+      "milliseconds": 183.73179199999868,
+      "ok": true
+    },
+    {
+      "document": "note-physics",
+      "case": "B",
+      "run": 4,
+      "buildMilliseconds": 205.474549999999,
+      "compileMilliseconds": 185.79289900000003,
+      "milliseconds": 391.26744899999903,
+      "fmtBytes": 3660249,
+      "ok": true
+    },
+    {
+      "document": "note-physics",
+      "case": "C",
+      "run": 4,
+      "milliseconds": 175.80142799999885,
+      "ok": true
+    },
+    {
+      "document": "note-physics",
+      "case": "D",
+      "run": 4,
+      "format": "shared-article",
+      "milliseconds": 179.20659400000295,
+      "ok": true
+    },
+    {
+      "document": "note-option-clash",
+      "case": "A",
+      "run": 0,
+      "milliseconds": 188.46620699999767,
+      "ok": true
+    },
+    {
+      "document": "note-option-clash",
+      "case": "B",
+      "run": 0,
+      "buildMilliseconds": 215.0417310000048,
+      "compileMilliseconds": 183.34472400000232,
+      "milliseconds": 398.3864550000071,
+      "fmtBytes": 3669813,
+      "ok": true
+    },
+    {
+      "document": "note-option-clash",
+      "case": "C",
+      "run": 0,
+      "milliseconds": 173.50702300000557,
+      "ok": true
+    },
+    {
+      "document": "note-option-clash",
+      "case": "D",
+      "run": 0,
+      "format": "shared-article",
+      "milliseconds": 74.72563800000353,
+      "ok": false
+    },
+    {
+      "document": "note-option-clash",
+      "case": "A",
+      "run": 1,
+      "milliseconds": 188.86417100000108,
+      "ok": true
+    },
+    {
+      "document": "note-option-clash",
+      "case": "B",
+      "run": 1,
+      "buildMilliseconds": 214.21383400000195,
+      "compileMilliseconds": 172.0348709999962,
+      "milliseconds": 386.24870499999815,
+      "fmtBytes": 3669819,
+      "ok": true
+    },
+    {
+      "document": "note-option-clash",
+      "case": "C",
+      "run": 1,
+      "milliseconds": 170.8139119999978,
+      "ok": true
+    },
+    {
+      "document": "note-option-clash",
+      "case": "D",
+      "run": 1,
+      "format": "shared-article",
+      "milliseconds": 78.20334799999546,
+      "ok": false
+    },
+    {
+      "document": "note-option-clash",
+      "case": "A",
+      "run": 2,
+      "milliseconds": 190.2122539999982,
+      "ok": true
+    },
+    {
+      "document": "note-option-clash",
+      "case": "B",
+      "run": 2,
+      "buildMilliseconds": 212.24613800000225,
+      "compileMilliseconds": 182.59695400000055,
+      "milliseconds": 394.8430920000028,
+      "fmtBytes": 3669820,
+      "ok": true
+    },
+    {
+      "document": "note-option-clash",
+      "case": "C",
+      "run": 2,
+      "milliseconds": 170.50838800000201,
+      "ok": true
+    },
+    {
+      "document": "note-option-clash",
+      "case": "D",
+      "run": 2,
+      "format": "shared-article",
+      "milliseconds": 74.00075500000094,
+      "ok": false
+    },
+    {
+      "document": "note-option-clash",
+      "case": "A",
+      "run": 3,
+      "milliseconds": 188.63814699999784,
+      "ok": true
+    },
+    {
+      "document": "note-option-clash",
+      "case": "B",
+      "run": 3,
+      "buildMilliseconds": 214.05619399999705,
+      "compileMilliseconds": 171.17106400000193,
+      "milliseconds": 385.227257999999,
+      "fmtBytes": 3669819,
+      "ok": true
+    },
+    {
+      "document": "note-option-clash",
+      "case": "C",
+      "run": 3,
+      "milliseconds": 170.69732799999474,
+      "ok": true
+    },
+    {
+      "document": "note-option-clash",
+      "case": "D",
+      "run": 3,
+      "format": "shared-article",
+      "milliseconds": 74.7364000000016,
+      "ok": false
+    },
+    {
+      "document": "note-option-clash",
+      "case": "A",
+      "run": 4,
+      "milliseconds": 189.8520639999988,
+      "ok": true
+    },
+    {
+      "document": "note-option-clash",
+      "case": "B",
+      "run": 4,
+      "buildMilliseconds": 213.79994499999884,
+      "compileMilliseconds": 185.2436979999984,
+      "milliseconds": 399.04364299999725,
+      "fmtBytes": 3669820,
+      "ok": true
+    },
+    {
+      "document": "note-option-clash",
+      "case": "C",
+      "run": 4,
+      "milliseconds": 171.50483099999838,
+      "ok": true
+    },
+    {
+      "document": "note-option-clash",
+      "case": "D",
+      "run": 4,
+      "format": "shared-article",
+      "milliseconds": 74.2709990000003,
+      "ok": false
+    },
+    {
+      "document": "motor-circuit",
+      "case": "A",
+      "run": 0,
+      "milliseconds": 772.5118159999984,
+      "ok": true
+    },
+    {
+      "document": "motor-circuit",
+      "case": "B",
+      "run": 0,
+      "buildMilliseconds": 762.8334560000003,
+      "compileMilliseconds": 393.37264599999617,
+      "milliseconds": 1156.2061019999965,
+      "fmtBytes": 8383618,
+      "ok": true
+    },
+    {
+      "document": "motor-circuit",
+      "case": "C",
+      "run": 0,
+      "milliseconds": 395.1418429999976,
+      "ok": true
+    },
+    {
+      "document": "motor-circuit",
+      "case": "D",
+      "run": 0,
+      "format": "shared-tikz",
+      "milliseconds": 630.4789780000065,
+      "ok": true
+    },
+    {
+      "document": "motor-circuit",
+      "case": "A",
+      "run": 1,
+      "milliseconds": 764.2240709999969,
+      "ok": true
+    },
+    {
+      "document": "motor-circuit",
+      "case": "B",
+      "run": 1,
+      "buildMilliseconds": 753.2470889999968,
+      "compileMilliseconds": 409.03651399999944,
+      "milliseconds": 1162.2836029999962,
+      "fmtBytes": 8383615,
+      "ok": true
+    },
+    {
+      "document": "motor-circuit",
+      "case": "C",
+      "run": 1,
+      "milliseconds": 400.7172550000032,
+      "ok": true
+    },
+    {
+      "document": "motor-circuit",
+      "case": "D",
+      "run": 1,
+      "format": "shared-tikz",
+      "milliseconds": 630.1212959999975,
+      "ok": true
+    },
+    {
+      "document": "motor-circuit",
+      "case": "A",
+      "run": 2,
+      "milliseconds": 772.3039250000002,
+      "ok": true
+    },
+    {
+      "document": "motor-circuit",
+      "case": "B",
+      "run": 2,
+      "buildMilliseconds": 751.412989000004,
+      "compileMilliseconds": 391.20881499999814,
+      "milliseconds": 1142.6218040000022,
+      "fmtBytes": 8383617,
+      "ok": true
+    },
+    {
+      "document": "motor-circuit",
+      "case": "C",
+      "run": 2,
+      "milliseconds": 390.4187580000071,
+      "ok": true
+    },
+    {
+      "document": "motor-circuit",
+      "case": "D",
+      "run": 2,
+      "format": "shared-tikz",
+      "milliseconds": 629.4309850000063,
+      "ok": true
+    },
+    {
+      "document": "motor-circuit",
+      "case": "A",
+      "run": 3,
+      "milliseconds": 765.4034859999956,
+      "ok": true
+    },
+    {
+      "document": "motor-circuit",
+      "case": "B",
+      "run": 3,
+      "buildMilliseconds": 754.1492419999995,
+      "compileMilliseconds": 393.0806930000035,
+      "milliseconds": 1147.229935000003,
+      "fmtBytes": 8383634,
+      "ok": true
+    },
+    {
+      "document": "motor-circuit",
+      "case": "C",
+      "run": 3,
+      "milliseconds": 390.8091770000028,
+      "ok": true
+    },
+    {
+      "document": "motor-circuit",
+      "case": "D",
+      "run": 3,
+      "format": "shared-tikz",
+      "milliseconds": 643.169166000007,
+      "ok": true
+    },
+    {
+      "document": "motor-circuit",
+      "case": "A",
+      "run": 4,
+      "milliseconds": 766.4452719999972,
+      "ok": true
+    },
+    {
+      "document": "motor-circuit",
+      "case": "B",
+      "run": 4,
+      "buildMilliseconds": 754.2030459999951,
+      "compileMilliseconds": 395.1479679999902,
+      "milliseconds": 1149.3510139999853,
+      "fmtBytes": 8383634,
+      "ok": true
+    },
+    {
+      "document": "motor-circuit",
+      "case": "C",
+      "run": 4,
+      "milliseconds": 389.43690600000264,
+      "ok": true
+    },
+    {
+      "document": "motor-circuit",
+      "case": "D",
+      "run": 4,
+      "format": "shared-tikz",
+      "milliseconds": 636.1952590000001,
+      "ok": true
+    },
+    {
+      "document": "fm-plots",
+      "case": "A",
+      "run": 0,
+      "milliseconds": 1422.0720930000098,
+      "ok": true
+    },
+    {
+      "document": "fm-plots",
+      "case": "B",
+      "run": 0,
+      "buildMilliseconds": 617.7531690000033,
+      "compileMilliseconds": 1129.6037730000098,
+      "milliseconds": 1747.356942000013,
+      "fmtBytes": 6946696,
+      "ok": true
+    },
+    {
+      "document": "fm-plots",
+      "case": "C",
+      "run": 0,
+      "milliseconds": 1142.849636999992,
+      "ok": true
+    },
+    {
+      "document": "fm-plots",
+      "case": "D",
+      "run": 0,
+      "format": "shared-tikz",
+      "milliseconds": 1288.699901,
+      "ok": true
+    },
+    {
+      "document": "fm-plots",
+      "case": "A",
+      "run": 1,
+      "milliseconds": 1400.8932270000078,
+      "ok": true
+    },
+    {
+      "document": "fm-plots",
+      "case": "B",
+      "run": 1,
+      "buildMilliseconds": 608.7625909999915,
+      "compileMilliseconds": 1126.0627789999999,
+      "milliseconds": 1734.8253699999914,
+      "fmtBytes": 6946696,
+      "ok": true
+    },
+    {
+      "document": "fm-plots",
+      "case": "C",
+      "run": 1,
+      "milliseconds": 1142.0918190000084,
+      "ok": true
+    },
+    {
+      "document": "fm-plots",
+      "case": "D",
+      "run": 1,
+      "format": "shared-tikz",
+      "milliseconds": 1306.1112679999933,
+      "ok": true
+    },
+    {
+      "document": "fm-plots",
+      "case": "A",
+      "run": 2,
+      "milliseconds": 1430.3180209999991,
+      "ok": true
+    },
+    {
+      "document": "fm-plots",
+      "case": "B",
+      "run": 2,
+      "buildMilliseconds": 609.767651999995,
+      "compileMilliseconds": 1148.8610419999895,
+      "milliseconds": 1758.6286939999845,
+      "fmtBytes": 6946700,
+      "ok": true
+    },
+    {
+      "document": "fm-plots",
+      "case": "C",
+      "run": 2,
+      "milliseconds": 1123.0915260000038,
+      "ok": true
+    },
+    {
+      "document": "fm-plots",
+      "case": "D",
+      "run": 2,
+      "format": "shared-tikz",
+      "milliseconds": 1304.6857280000113,
+      "ok": true
+    },
+    {
+      "document": "fm-plots",
+      "case": "A",
+      "run": 3,
+      "milliseconds": 1465.2009770000004,
+      "ok": true
+    },
+    {
+      "document": "fm-plots",
+      "case": "B",
+      "run": 3,
+      "buildMilliseconds": 621.295947999999,
+      "compileMilliseconds": 1145.328039,
+      "milliseconds": 1766.623986999999,
+      "fmtBytes": 6946697,
+      "ok": true
+    },
+    {
+      "document": "fm-plots",
+      "case": "C",
+      "run": 3,
+      "milliseconds": 1129.1900210000022,
+      "ok": true
+    },
+    {
+      "document": "fm-plots",
+      "case": "D",
+      "run": 3,
+      "format": "shared-tikz",
+      "milliseconds": 1301.4013879999984,
+      "ok": true
+    },
+    {
+      "document": "fm-plots",
+      "case": "A",
+      "run": 4,
+      "milliseconds": 1392.7874459999875,
+      "ok": true
+    },
+    {
+      "document": "fm-plots",
+      "case": "B",
+      "run": 4,
+      "buildMilliseconds": 598.7335969999986,
+      "compileMilliseconds": 1110.7489159999968,
+      "milliseconds": 1709.4825129999954,
+      "fmtBytes": 6946699,
+      "ok": true
+    },
+    {
+      "document": "fm-plots",
+      "case": "C",
+      "run": 4,
+      "milliseconds": 1117.5533580000047,
+      "ok": true
+    },
+    {
+      "document": "fm-plots",
+      "case": "D",
+      "run": 4,
+      "format": "shared-tikz",
+      "milliseconds": 1298.3762169999973,
+      "ok": true
+    },
+    {
+      "document": "shared-tikz",
+      "case": "E",
+      "run": 0,
+      "milliseconds": 483.8655460000009,
+      "fmtBytes": 4831120,
+      "ok": true
+    },
+    {
+      "document": "shared-tikz",
+      "case": "E",
+      "run": 1,
+      "milliseconds": 415.2200190000003,
+      "fmtBytes": 4831120,
+      "ok": true
+    },
+    {
+      "document": "shared-tikz",
+      "case": "E",
+      "run": 2,
+      "milliseconds": 412.67353600000206,
+      "fmtBytes": 4831119,
+      "ok": true
+    },
+    {
+      "document": "shared-tikz",
+      "case": "E",
+      "run": 3,
+      "milliseconds": 414.510374999998,
+      "fmtBytes": 4831120,
+      "ok": true
+    },
+    {
+      "document": "shared-tikz",
+      "case": "E",
+      "run": 4,
+      "milliseconds": 410.66043100001116,
+      "fmtBytes": 4831116,
+      "ok": true
+    },
+    {
+      "document": "shared-article",
+      "case": "E",
+      "run": 0,
+      "milliseconds": 229.78568300000916,
+      "fmtBytes": 3684325,
+      "ok": true
+    },
+    {
+      "document": "shared-article",
+      "case": "E",
+      "run": 1,
+      "milliseconds": 225.7995629999932,
+      "fmtBytes": 3684328,
+      "ok": true
+    },
+    {
+      "document": "shared-article",
+      "case": "E",
+      "run": 2,
+      "milliseconds": 232.4373770000093,
+      "fmtBytes": 3684321,
+      "ok": true
+    },
+    {
+      "document": "shared-article",
+      "case": "E",
+      "run": 3,
+      "milliseconds": 224.6983190000028,
+      "fmtBytes": 3684329,
+      "ok": true
+    },
+    {
+      "document": "shared-article",
+      "case": "E",
+      "run": 4,
+      "milliseconds": 231.06142899999395,
+      "fmtBytes": 3684323,
+      "ok": true
+    }
+  ]
+}
