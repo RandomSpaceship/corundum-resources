@@ -13,19 +13,22 @@
   resvg,
   chromium,
   fontconfig,
-  texliveInputs,
+  texliveFull,
   js,
   site,
+  # lazytex's tests/: helpers.cjs and package-source.cjs.
+  tests,
   documents,
+  bundleDefinition,
 }:
 let
   pdfs = runCommand "tex-reference-pdfs" { nativeBuildInputs = [ nodejs ]; } ''
     export HOME=$TMPDIR TEX_SITE=${site} TEX_DOCUMENTS=${documents} TEX_JS=${js}/core.cjs \
-      BUNDLE_DOCUMENTS=${../bundle/bundle-documents.json}
+      BUNDLE_DOCUMENTS=${bundleDefinition}
     # helpers.cjs finds package-source.cjs next to it.
     mkdir -p tests reference
-    cp ${../tests/helpers.cjs} tests/helpers.cjs
-    cp ${../tests/package-source.cjs} tests/package-source.cjs
+    cp ${tests}/helpers.cjs tests/helpers.cjs
+    cp ${tests}/package-source.cjs tests/package-source.cjs
     cp ${./make_pdfs.cjs} reference/make_pdfs.cjs
     node reference/make_pdfs.cjs $out
   '';
@@ -37,7 +40,7 @@ let
           (python3.withPackages (packages: [ packages.pillow ]))
           poppler-utils
           mupdf
-          texliveInputs.full
+          texliveFull
         ];
         # Chromium needs a font configuration and a home directory.
         FONTCONFIG_FILE = "${fontconfig.out}/etc/fonts/fonts.conf";

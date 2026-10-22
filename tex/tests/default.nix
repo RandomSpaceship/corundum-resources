@@ -1,37 +1,22 @@
-# Phase 3: the site that the tests and the browser page use, and the checks
-# of the TeX resources.
-#
-#   site          the release (tex/release), and the full tree at
-#                 texlive/texmf-dist as a stand-in for package downloads
-#   tests         node --test on tex/tests/*.test.cjs (the wrapper library
-#                 with the resources)
-#   release-check check_release.py (formats, hashes, archive contents)
+# The Node tests of quartz's resources, with lazytex's library and test
+# helpers (lazytex's tests/): quartz.test.cjs (the bundle documents) and
+# lazytex's formats.test.cjs (each bundle document with a format of its own
+# preamble, as quartz builds on the device).
 {
-  linkFarm,
   runCommand,
   nodejs,
   poppler-utils,
   gnutar,
   xz,
-  python3,
-  release,
   js,
-  texliveInputs,
+  site,
+  lazytexTests,
   documents,
+  bundleDefinition,
 }:
-let
-  site = linkFarm "tex-site" {
-    "manifest.json" = "${release}/manifest.json";
-    "busytex" = "${release}/busytex";
-    "bundle.tar" = "${release}/bundle.tar";
-    "index" = "${release}/index";
-    "archives" = "${release}/archives";
-    "js" = "${release}/js";
-    "texlive/texmf-dist" = "${texliveInputs.full}/share/texmf";
-  };
-
+{
   tests =
-    runCommand "tex-resources-tests"
+    runCommand "quartz-tex-tests"
       {
         nativeBuildInputs = [
           nodejs
@@ -42,21 +27,10 @@ let
       }
       ''
         export HOME=$TMPDIR TEX_SITE=${site} TEX_DOCUMENTS=${documents} TEX_JS=${js}/core.cjs \
-          BUNDLE_DOCUMENTS=${../bundle/bundle-documents.json}
-        node --test ${./.}/*.test.cjs
+          BUNDLE_DOCUMENTS=${bundleDefinition}
+        mkdir tests
+        cp ${lazytexTests}/helpers.cjs ${lazytexTests}/package-source.cjs ${lazytexTests}/formats.test.cjs ${./quartz.test.cjs} tests/
+        node --test tests/*.test.cjs
         touch $out
       '';
-
-  release-check =
-    runCommand "tex-release-check"
-      {
-        nativeBuildInputs = [ (python3.withPackages (packages: [ packages.jsonschema ])) ];
-      }
-      ''
-        python3 ${./check_release.py} --release ${release} --schemas ${../../docs}
-        touch $out
-      '';
-in
-{
-  inherit site tests release-check;
 }

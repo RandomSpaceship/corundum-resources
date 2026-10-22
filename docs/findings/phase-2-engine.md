@@ -1,6 +1,6 @@
 # Phase 2: custom engine build (2026-10-17)
 
-Code: [`tex/engine/default.nix`](../../tex/engine/default.nix). The spike now
+Code: [`engine/default.nix`](https://github.com/RandomSpaceship/lazytex/blob/main/engine/default.nix) (lazytex). The spike now
 also builds with this engine: the `-custom` flake outputs and
 `nix run .#browser-lazyfs-test-custom`.
 

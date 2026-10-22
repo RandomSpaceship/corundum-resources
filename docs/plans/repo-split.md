@@ -1,7 +1,14 @@
 # Plan: the repo split
 
-Status: decided (maintainer, 2026-10-19), not started. The URL form of
-`releaseArchive` is built.
+Status: done (2026-10-20). lazytex is at
+<https://github.com/RandomSpaceship/lazytex>, and this repo builds its
+release with lazytex's functions ([`tex/default.nix`](../../tex/default.nix)).
+Still open: lazytex publishes no release yet, so this repo's flake builds
+lazytex's release from the flake input. When lazytex publishes one, fetch it
+instead, pinned by its tag and the SHA-512 of its index (see "How a child
+repo gets the parent's entries"). This file keeps the decisions and their
+reasons. lazytex's [`docs/child-repos.md`](https://github.com/RandomSpaceship/lazytex/blob/main/docs/child-repos.md)
+describes the result.
 
 The library, the engine, the full index and the tools move to a generic
 repo, **`lazytex`**, under the maintainer's name. The name is like
@@ -52,9 +59,11 @@ first, as a scope is a list of index files.
   must come from the engine that loads it.
 - **quartz-resources' bundle** has the files of quartz's diagrams: PGF and
   TikZ, `pgfplots`, `circuitikz`, and the files of the shared TikZ format.
+  (2026-10-22: lazytex removed shared formats. The bundle now has the files
+  of a format of each bundle document's own preamble.)
 
 How each bundle gets its files is the method of now
-([`tex/bundle/`](../../tex/bundle/)):
+(lazytex's `bundle/`):
 
 1. A list of representative documents and format builds
    (`bundle-documents.json`).

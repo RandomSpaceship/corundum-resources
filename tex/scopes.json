@@ -1,0 +1,13 @@
+{
+  "_comment": "quartz's scopes and hosted packages. tex/default.nix reads this file. medium: the default scope, a TeX tree of these collections (texlive.treeOf of lazytex, without lazytex's excluded collections). full-extra: all other packages of lazytex's full index. hosted: packages that quartz hosts itself; lazytex hosts quartz's common packages (pgfplots, circuitikz, tikz-cd, siunitx), so the list is empty. The packages of quartz's bundle that lazytex does not host are hosted here too.",
+  "medium": {
+    "scheme": "scheme-medium",
+    "addCollections": [
+      "collection-latexextra",
+      "collection-pictures",
+      "collection-bibtexextra"
+    ]
+  },
+  "rest": "full-extra",
+  "hosted": []
+}

@@ -2,7 +2,7 @@
 
 Date: 2026-10-19. Step 1 of
 [`plans/dependency-closures.md`](../plans/dependency-closures.md). The
-format is in [`index-format.md`](../index-format.md) ("Measured loads").
+format is in [`docs/formats.md`](https://github.com/RandomSpaceship/lazytex/blob/main/docs/formats.md) (lazytex) ("Measured loads").
 
 ## Summary
 

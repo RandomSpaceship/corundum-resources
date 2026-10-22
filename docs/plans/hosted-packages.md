@@ -1,16 +1,10 @@
 # Plan: the hosted package list
 
-Status: decided (maintainer, 2026-10-19), not applied yet.
-`tex/texlive/package-sets.json` still has the old list of 4 packages.
-
-A repo split is planned: the library, the engine, the full index and the
-tools move to a generic repo, `lazytex`, and quartz-resources keeps the
-quartz-specific bundle and formats
-([`repo-split.md`](repo-split.md)).
-The list below is for lazytex. Apply it there, or here before the split.
-lazytex also hosts the packages of its own bundle. quartz-resources hosts
-the packages of its bundle and its own list, where lazytex does not host
-them.
+Status: applied in lazytex (2026-10-19). lazytex's
+[`texlive/package-sets.json`](https://github.com/RandomSpaceship/lazytex/blob/main/texlive/package-sets.json)
+has the list. This file keeps the decisions and their reasons.
+quartz-resources hosts only the packages of its bundle that lazytex does
+not host ([`tex/scopes.json`](../../tex/scopes.json)).
 
 Packages can come into the list or go out of it later. That is a small
 change, so no count of real package use is planned.

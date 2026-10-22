@@ -6,8 +6,9 @@ after the measured closures (steps 1 to 3) and the scan (step 5).
 
 ## Conditions
 
-- Tool: `tex/tools/measure_rounds.cjs`. Raw results:
-  `tex/tools/results/20261019-rounds.json`.
+- Tool: `tex/tools/measure_rounds.cjs` (deleted 2026-10-20; git history
+  has it). Raw results:
+  [`results/rounds/20261019-rounds.json`](results/rounds/20261019-rounds.json).
 - The release engine and library in Node 24 (V8), on the desktop (NixOS WSL,
   16 cores). The stand-in for quartz's downloads
   (`tex/tests/package-source.cjs`) installs the packages from the release

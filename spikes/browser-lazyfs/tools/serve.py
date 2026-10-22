@@ -33,6 +33,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+SPIKE_TESTDOCS = str(Path(__file__).resolve().parent.parent / "testdocs")
 SITE_PREFIXES = ("busytex/", "index/", "bundles/", "bundle.tar", "archives/", "texlive/", "manifest.json")
 SUITES = ("quick", "all", "formats", "hybrid", "reset", "scopes")
 # Browser names go into result file names, so allow only these characters.
@@ -61,6 +62,9 @@ def make_handler(args, stats, done):
             relative_path = urlparse(path).path.lstrip("/")
             if relative_path.startswith(SITE_PREFIXES):
                 root = args.site
+            elif relative_path.startswith("testdocs/") and os.path.isfile(os.path.join(SPIKE_TESTDOCS, relative_path[len("testdocs/"):])):
+                # The spike's own documents (testdocs/), not in tex/testdocs.
+                root, relative_path = SPIKE_TESTDOCS, relative_path[len("testdocs/"):]
             elif relative_path.startswith("testdocs/"):
                 root, relative_path = args.testdocs, relative_path[len("testdocs/"):]
             else:

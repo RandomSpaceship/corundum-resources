@@ -1,9 +1,9 @@
 # Plan: dependency closures, the scan, and the `needs` result
 
-Status: built (steps 1 to 7, 2026-10-19). This file keeps the decisions
+Status: built (steps 1 to 7, 2026-10-19), and now in lazytex. This file keeps the decisions
 and their reasons. The behaviour as built is in
-[`js/README.md`](../../js/README.md) (the API, the scan, the normalizer,
-the `needs` result) and [`docs/index-format.md`](../index-format.md) (the
+[`library/README.md`](https://github.com/RandomSpaceship/lazytex/blob/main/library/README.md) (lazytex) (the API, the scan, the normalizer,
+the `needs` result) and [`docs/formats.md`](https://github.com/RandomSpaceship/lazytex/blob/main/docs/formats.md) (lazytex) (the
 `loads` records). The measurements are in
 [`findings/loads-measurement.md`](../findings/loads-measurement.md) and
 [`findings/rounds-measurement.md`](../findings/rounds-measurement.md). The

@@ -1,7 +1,7 @@
 # Phase 6: the wrapper library (2026-10-18)
 
-`js/` is the library that quartz imports. [`js/README.md`](../../js/README.md)
-has its API, and [`docs/overview.md`](../overview.md) explains how a compile
+`js/` is the library that quartz imports. [`library/README.md`](https://github.com/RandomSpaceship/lazytex/blob/main/library/README.md) (lazytex)
+has its API, and [`docs/design.md`](https://github.com/RandomSpaceship/lazytex/blob/main/docs/design.md) (lazytex) explains how a compile
 works.
 
 The names in this file are those of 2026-10-18. On 2026-10-19, `needs`
@@ -30,7 +30,7 @@ The measurements stay valid.
 Conditions: NixOS WSL, Chromium 155.0.8059.39 (nixpkgs), headless, the
 release site served from a local Python server with keep-alive and
 `TCP_NODELAY`, no HTTP cache, medium scope. The library: median of 5 runs
-(`js/tests/results/20261018-chromium-library-*.json`). The spike: median of 3
+(`results/library/20261018-chromium-library-*.json`). The spike: median of 3
 workers, `medium+lazydirs` (`spikes/browser-lazyfs/results/20261018-021034-chromium.json`).
 The raw results are from before the rename of 2026-10-19, so they use the old
 field name `longTailPackages` (now `mirrorPackages`).
@@ -108,7 +108,7 @@ The worker now downloads the index files, the bundle and `busytex.wasm` at
 the same time. It compiles the WebAssembly during the download
 (`WebAssembly.compileStreaming`), and gives the compiled module to
 `busytex.js`. Conditions as above, median of 5 runs each, the same session
-(`js/tests/results/20261018-chromium-start-{before,after}-*.json`):
+(`results/library/20261018-chromium-start-{before,after}-*.json`):
 
 | Step | Before | Parallel |
 |---|---|---|
@@ -135,7 +135,7 @@ the same time. It compiles the WebAssembly during the download
 worker makes a new engine from the compiled engine, the bundle and the
 indexes that it has. Chromium (headless, the pinned nixpkgs version), the
 browser test, desktop, after `findScope()` loaded `index-full-extra.json`.
-Raw results: [`js/tests/results/20261019-chromium-scope-change.json`](../../js/tests/results/20261019-chromium-scope-change.json).
+Raw results: [`results/library/20261019-chromium-scope-change.json`](results/library/20261019-chromium-scope-change.json).
 
 | Step | Start (medium) | Change to full |
 |---|---|---|

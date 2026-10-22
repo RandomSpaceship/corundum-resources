@@ -59,7 +59,8 @@ shape of `web/engine.js`.
 | `tests/formats.test.cjs` | Node tests for TikZ formats: pages rendered with `pdftoppm` must match compiles without a format. |
 | `tests/hybrid.test.cjs` | Node tests for the hybrid mode: with a bundle, a document loads only the files outside it. |
 | `tests/helpers.cjs` | Shared test setup: engine creation, test documents, page rendering. |
-| `../../tex/testdocs/` | Test documents and the TikZ format sources (shared with `tex/`). See its [README](../../tex/testdocs/README.md). |
+| `../../tex/testdocs/` | Test documents (shared with `tex/`). See its [README](../../tex/testdocs/README.md). |
+| `testdocs/` | The spike's own test documents: the probe pages (`probe-tikz`, `probe-math`) and `format-contents.json`, the packages and TikZ libraries of the spike's TikZ format. It was quartz's shared TikZ format until lazytex removed shared formats (2026-10-22). |
 | `results/` | Raw results JSON from the runs quoted in `docs/findings.md`. |
 
 ## Key mechanisms (in `web/engine.js`)
@@ -94,9 +95,11 @@ shape of `web/engine.js`.
   through `mylatexformat.ltx`. A format only works with the engine that made
   it. `toPreambleForm()` makes the form of a document that a `mylatexformat`
   format with a full preamble needs.
-- **Phase 3 additions.** These serve the TeX resources of `tex/`:
+- **Phase 3 additions.** These served the TeX resources of phase 3. The
+  flake outputs that used them (`tex-serve`, `tex-browser-test`) went at the
+  repo split (2026-10-20). Git history before that date has them.
   - `scopeFiles()` makes the file list of one scope (medium or full) from the
-    index files of the TeX resources (`docs/index-format.md`).
+    index files (lazytex's `docs/formats.md`).
   - `readTarBundle()` reads the bundle (`bundle.tar`) without copying files.
   - `lazyDirectories: true` registers the index as lazy directory nodes
     (`registerLazyDirectories()`). A directory gets its entries only when
@@ -114,14 +117,14 @@ nix run .#browser-lazyfs                          # page on http://127.0.0.1:804
 nix run .#browser-lazyfs-test -- --configs all    # headless Chromium, full matrix
 ```
 
-The screening tool for TikZ libraries is now in `tex/formats/`
-(`nix run .#tex-screen-libraries`).
+The screening tool for TikZ libraries was removed with shared formats
+(lazytex, 2026-10-22).
 
 The `run_browser.py` options:
 
 | Option | What |
 |---|---|
-| `--configs quick` / `all` / `formats` / `hybrid` / `reset` / `scopes` | Run B with `ls-R` only, the full matrix (A/B, with and without `ls-R`, full reset), the TikZ format comparison, the hybrid preload (turns on `--cache`), the two heap-reset modes, or the phase 3 scopes (only with `nix run .#tex-browser-test`). |
+| `--configs quick` / `all` / `formats` / `hybrid` / `reset` / `scopes` | Run B with `ls-R` only, the full matrix (A/B, with and without `ls-R`, full reset), the TikZ format comparison, the hybrid preload (turns on `--cache`), the two heap-reset modes, or the phase 3 scopes (only with the phase 3 site, which the flake no longer builds). |
 | `--pss` | Sample the resident memory (PSS) of the browser's processes every 50 ms. Linux only. |
 | `--memory` | Measure memory with `measureUserAgentSpecificMemory`. |
 | `--cache` | Allow HTTP caching. |
@@ -137,10 +140,6 @@ nix run .#browser-lazyfs -- --host 0.0.0.0 --cache
 # on the phone: http://<address>:8040/run/<phone-name>         (hybrid suite)
 #               http://<address>:8040/run/<phone-name>/formats (another suite)
 ```
-
-For the phase 3 scopes suite, serve the TeX resources' site instead:
-`nix run .#tex-serve -- --host 0.0.0.0`, then open
-`http://<address>:8040/run/<phone-name>/scopes`.
 
 The phone must reach port 8040 of the WSL instance. The easiest way is USB:
 on Windows, run `adb reverse tcp:8040 tcp:8040`, and use `localhost` as the

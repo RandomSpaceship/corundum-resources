@@ -16,14 +16,14 @@
 # See README.md in this directory for how the pieces fit together.
 {
   # The engine to test: null for the published BusyTeX release, or a
-  # derivation with busytex.js and busytex.wasm (tex/engine).
+  # derivation with busytex.js and busytex.wasm (lazytex's engine).
   engine ? null,
   # A suffix for derivation names, to tell the engine variants apart.
   variant ? "",
   # A site to compare the engine with (tests/compare-engines.test.cjs), or null.
   referenceSite ? null,
   # A complete site to serve instead of this spike's own, or null. Phase 3
-  # serves the TeX resources' site (tex/tests) with it.
+  # served its TeX resources' site with it (until the repo split).
   siteOverride ? null,
   fetchurl,
   linkFarm,
@@ -37,8 +37,12 @@
   texliveMedium,
 }:
 let
-  # The test documents (shared with the TeX resources of tex/).
-  testdocs = ../../tex/testdocs;
+  # The test documents of tex/, and the spike's own (testdocs/: the probe
+  # pages and the TikZ format list).
+  testdocs = runCommand "browser-lazyfs-testdocs" { } ''
+    mkdir $out
+    cp ${../../tex/testdocs}/* ${./testdocs}/* $out/
+  '';
 
   # Latest published BusyTeX WebAssembly release (TeX Live 2023, Emscripten 3.1.43).
   # Its texmf.cnf is not used: the engine reads TeX Live 2025's own from the tree.
