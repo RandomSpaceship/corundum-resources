@@ -35,8 +35,8 @@ repos.
 
 - Phases 1 to 3, 5 and 6 are complete. lazytex has the engine (phase 2) and the
   library (phase 6).
-- The repo split is done. Until lazytex publishes a release, this flake builds
-  lazytex's release from its flake input.
+- The repo split is done. The parent is lazytex's published release
+  (`tex/lazytex-release/`), pinned by its tag and SHA-512.
 - Next: corundum's integration, the release workflow (phase 7) and the mobile
   measurements (phase 8). `AGENTS.md` has the list.
 - lazytex removed shared formats (2026-10-22). corundum builds a format of each

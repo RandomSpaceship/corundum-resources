@@ -12,7 +12,7 @@ It is a child repo of [lazytex](https://github.com/RandomSpaceship/lazytex) (the
 - lazytex's docs link to this repo's [`docs/findings/`](docs/findings/) for the measurements behind its design. Keep the findings here.
 - lazytex's [`docs/design.md`](https://github.com/RandomSpaceship/lazytex/blob/main/docs/design.md) has the general decisions and their reasons: why BusyTeX, the engine, the library, where the TeX files come from, the hosted packages, scopes, bundles, the platform needs and the licences. This file has only the decisions that are specific to corundum.
 
-Status (2026-10-22): the repo split is done ([`docs/plans/repo-split.md`](docs/plans/repo-split.md)). Phases 1 to 3, 5 and 6 are complete. lazytex removed shared formats on 2026-10-22, and this repo follows. Next: corundum's integration, the release workflow and the mobile measurements (see "Phases").
+Status (2026-10-22): the repo split is done ([`docs/plans/repo-split.md`](docs/plans/repo-split.md)). Phases 1 to 3, 5 and 6 are complete. lazytex removed shared formats on 2026-10-22, and this repo follows. Next: corundum's integration, the release workflow and the mobile measurements (see "Phases"). On 2026-12-22, lazytex published `v0.0.1-rc.0`, and this repo published its first release by hand (phase 7).
 
 ## Environment
 
@@ -23,7 +23,7 @@ Status (2026-10-22): the repo split is done ([`docs/plans/repo-split.md`](docs/p
   - Other tools are permitted when they suit the task better, for example `uv` to run Python scripts. Do not depend on tools that are only on one machine.
 - The corundum app is developed on Windows. Do not expect access to it from here, except through published files.
 - `flake.lock` pins lazytex, and nixpkgs follows lazytex's nixpkgs, so the TeX trees come from the same TeX Live as lazytex's index. To use a newer lazytex, run `nix flake update lazytex`.
-- lazytex publishes no release yet, so the flake builds lazytex's release from the flake input (`parent` in `flake.nix`). When lazytex publishes one, fetch it instead, pinned by its tag and the SHA-512 of its index.
+- The parent is lazytex's published release ([`tex/lazytex-release/`](tex/lazytex-release/default.nix)): its tag, the SHA-512 of `release-files.tar.xz`, and a copy of its `manifest.json`. The `lazytex` flake input names the same tag. To use a newer lazytex release, change all three together.
 - Browser tests use the pinned nixpkgs Chromium. Firefox is the dev machine's own install (not pinned). The maintainer accepted that.
 - Put scratch work (downloads, experiments, throwaway scripts) in the git-ignored `.scratch/`. Stage new files with `git add`, so that the flake can see them.
 - Commit at the end of each stage of work, with one commit for each stage where possible.
@@ -107,7 +107,7 @@ Coordinate these points with the maintainer.
 | 4. Format file | `pdflatex.fmt` is in lazytex's bundle. lazytex removed shared formats, and corundum builds a format of each preamble on the device. lazytex's `formats.test.cjs` tests each bundle document with a format of its own preamble. Still to do: a test that a format built on the device is the same as one built in Node. |
 | 5. SVG output | Complete (2026-10-18). This repo has the reference set (`tex/reference/`). |
 | 6. Wrapper library | Complete (2026-10-19). Now in lazytex. |
-| 7. Release pipeline | Not started. GitHub Actions builds the release and publishes it. `nix run .#tex-release-assemble -- TAG OUT` writes the files with a real tag. Upload only the files that the manifest does not mark `"parent": true`. Turn on GitHub's immutable releases. lazytex must publish its release first. |
+| 7. Release pipeline | In progress. `v0.0.1-rc.0` was published by hand (2026-12-22). Still to do: a GitHub Actions workflow that builds the release and publishes it, like lazytex's `release.yml`. `nix run .#tex-release-assemble -- TAG OUT` writes the files with a real tag. Upload only the files that the manifest does not mark `"parent": true`. Turn on GitHub's immutable releases. lazytex must publish its release first. |
 | 8. Mobile measurements | Not started. Memory and compile time in a real Android WebView (Pixel 9). iOS is not planned. Also measure the cold compile of a worker with installed packages (`many-packages` makes 84 requests, 3.6 MB), and whether parallel `fetch()` requests overlap over Tauri's Android bridge. If they do, a prefetch can help: corundum keeps the files that a compile read for each note, and the worker fetches them in parallel before the next cold compile. A longer worker timeout on Android is the other choice (maintainer, 2026-10-19: measure first, do not build yet). |
 
 Each phase has a findings file. [`docs/findings.md`](docs/findings.md) lists them, and maps the old paths in them to lazytex.

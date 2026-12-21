@@ -1,0 +1,550 @@
+{
+  "format": "lazytex-release",
+  "version": 1,
+  "release": "v0.0.1-rc.0",
+  "repository": "RandomSpaceship/lazytex",
+  "texlive": {
+    "year": 2025,
+    "revision": 78234,
+    "frozen": true
+  },
+  "sources": [
+    {
+      "asset": "texlive-source-2026.1.tar.gz",
+      "name": "texlive-source",
+      "url": "https://github.com/TeX-Live/texlive-source/archive/refs/heads/tags/texlive-2026.1.tar.gz",
+      "version": "2026.1",
+      "bytes": 149426664,
+      "sha512": "e49019facd77e60db61d19466e6d984551a895f5ebe83b74e12dfed9865ca43f578d12e84f9d705747ef55613f4159ce01d1430ef2569fa4f3df057662ef8533"
+    },
+    {
+      "asset": "busytex-eb36aae169f7.tar.gz",
+      "commit": "eb36aae169f7d71e70760a84ef80156b33c0f820",
+      "name": "busytex",
+      "url": "https://github.com/busytex/busytex/tree/eb36aae169f7d71e70760a84ef80156b33c0f820",
+      "bytes": 64366,
+      "sha512": "ab5c64020b3669e3e7cbe62d3f0befa4bee2c95a13cb59026ccc2c70c823071fb4cc6e6b9f280084a2f77214a00213e7db0216e8b6c296a4c147c001638d529f"
+    },
+    {
+      "asset": "expat-2.5.0.tar.gz",
+      "name": "expat",
+      "url": "https://github.com/libexpat/libexpat/releases/download/R_2_5_0/expat-2.5.0.tar.gz",
+      "version": "2.5.0",
+      "bytes": 719235,
+      "sha512": "f1ff7da5fafb47dcd6e0f0d892826aba6de76509c8497bc00382f1109ab8e2a93d396943dbb52216457044993a39d73728048adf650d8e83e28189edc7b78402"
+    },
+    {
+      "asset": "fontconfig-2.13.96.tar.gz",
+      "name": "fontconfig",
+      "url": "https://github.com/fontconfig/fontconfig/archive/refs/tags/2.13.96.tar.gz",
+      "version": "2.13.96",
+      "bytes": 550958,
+      "sha512": "4cb2e115bd4b29046177fc76a9a47894a002bbc966c9e5628536bc4108855a9b8345f702f1ca990eb8a04c224bb7c0ef0abbae475fc5ba5c182bbfef1936104e"
+    },
+    {
+      "name": "emscripten",
+      "url": "https://github.com/emscripten-core/emscripten/tree/5.0.6",
+      "version": "5.0.6"
+    },
+    {
+      "commit": "8ce73368d1efd4d657e9064d29b144a52046b4e8",
+      "name": "nixpkgs",
+      "url": "https://github.com/NixOS/nixpkgs/tree/8ce73368d1efd4d657e9064d29b144a52046b4e8"
+    },
+    {
+      "name": "RandomSpaceship/lazytex",
+      "commit": "909025963664ddbb04460c56e1f6be58b1407e3e",
+      "url": "https://github.com/RandomSpaceship/lazytex/tree/909025963664ddbb04460c56e1f6be58b1407e3e"
+    }
+  ],
+  "files": {
+    "NOTICE.html": {
+      "bytes": 3197,
+      "sha512": "98a7e58e63b464fe684443ad90f2504b2cd8ff6b1ed51a1525bdd3925cd92da328d74f792b11b0faa5ada5c78b4bcb7169ba46be93240df066e7bc55cc191325"
+    },
+    "archives/hosted/algorithm2e.r77677.tar.xz": {
+      "bytes": 32516,
+      "sha512": "15419cbc3ad8f9144ca22d6c8ddef0a6685148796be2dbfbe38a812fa20043d2fe83e0ff4ee96588e7cf3ec1226613c26756e8feefd0743a32bb20d837f10bdb"
+    },
+    "archives/hosted/algorithmicx.r78116.tar.xz": {
+      "bytes": 7324,
+      "sha512": "13018b2f936575de34c1253a443ba9514cc0f720254e458e555d3a755b30865be1afefe745aa67b9a94caecbed5e1947c66512f9dd7d2de6f5ead1137a62d4fb"
+    },
+    "archives/hosted/algorithms.r78116.tar.xz": {
+      "bytes": 3124,
+      "sha512": "832ac3ff6741f93d361df643ce832288dd904935bd1764a206c336e67ae805789271751caff52e7f53535f6c1105a9054f5974e5828932878dd8d2f553ab4278"
+    },
+    "archives/hosted/amscls.r77677.tar.xz": {
+      "bytes": 31792,
+      "sha512": "28e73ed4b9516405ee4f3d076d9ec67c6b52af31bd3f109d9e0473e1d4d34bc3bc470813b8b652903245862dcf21d774aac4df2ea8acca4c5c82cde69c291b5c"
+    },
+    "archives/hosted/amsfonts.r77677.tar.xz": {
+      "bytes": 3623916,
+      "sha512": "d2c51e123a401ad139584fed6b5a18bd4220b34565f94557c64da739bec23decdf2b9cdebd30c094ae6ca299f8393ddda7031b10989b5166c47e3cc4a59d0c09"
+    },
+    "archives/hosted/amsmath.r78116.tar.xz": {
+      "bytes": 31072,
+      "sha512": "a39f057c251243d4ccf40620da6387ff256b5744255f4876be376d381db21972308b7ea87f059ecd491f280e83161a8bdd44c6b18e5dee34cad05d20f0aee558"
+    },
+    "archives/hosted/atbegshi.r77677.tar.xz": {
+      "bytes": 4380,
+      "sha512": "a83702b5f7f5817d4105e8874e079af4fc59dded5bb2752902975644038fde857071919183de5f2a06d307bdf0d69c998fa92e785159db89ada03e667a432760"
+    },
+    "archives/hosted/atveryend.r77677.tar.xz": {
+      "bytes": 924,
+      "sha512": "3500bf0fa41d35555845390eb29680bb7fdf41aeb6a16dd357ea26e3237f9923fa661138c4c75eb131af1150fd4de993af6ba185b8de5b0c07e2b5036c013ff0"
+    },
+    "archives/hosted/auxhook.r77677.tar.xz": {
+      "bytes": 1432,
+      "sha512": "5308945bf0f79a09f790b9ed722c1f534479b51d36aead3d61e1059dd3219941f09e97d03b42d4e87ba027bce18661136a584ed063f557a202b5e33e334b05da"
+    },
+    "archives/hosted/babel-english.r77677.tar.xz": {
+      "bytes": 2692,
+      "sha512": "447144015a4cb900611da6e251f934cd54c471301ac5a90d8ddffa7b6ee8857dfea4e44430065c143e9cdc1e3519c8dbcdd79855b92a7968acf93c1f9b094ed3"
+    },
+    "archives/hosted/babel.r77821.tar.xz": {
+      "bytes": 238580,
+      "sha512": "50a343b71f89bf2423666936b1c3f6c7555ddd1916f5993df55d1ba3ea784fc5e0774336419c3f072c14018cd20c8476e3e7c3c3bd56ff608c2fdde30df16d4e"
+    },
+    "archives/hosted/bigintcalc.r77677.tar.xz": {
+      "bytes": 6232,
+      "sha512": "edd3d14a5e24fa05ad04fa12de55cc0daec1bcac4bb324d899469ac757d296658beea65f5532a39ec58b88885732b322c7c582e29c438a9c4b7423c74eacafb9"
+    },
+    "archives/hosted/bitset.r77677.tar.xz": {
+      "bytes": 5412,
+      "sha512": "dd9c83ba2d4b1af2081a764b5256e3c24fcf43468750ffdac3eac69a91088fa8864e4c8f37b2c5f826b79e93a3e0f2866c705d8dced4192db428f3f592f045c9"
+    },
+    "archives/hosted/booktabs.r77677.tar.xz": {
+      "bytes": 1888,
+      "sha512": "049fee5a9a3f9c9eb9753c0d132219d53148b8fe9f707e72c5dccbcdb564d2948208b168ca4a6106b2cb0d3896e84531383c4f0f98f849d48dd106eca000b67d"
+    },
+    "archives/hosted/braket.r77677.tar.xz": {
+      "bytes": 1660,
+      "sha512": "12301614aff1330417d9466fcbba2f4bb7003cc17fb7545c34a6e9d52a62a22dc75efdf0b1025b0ef50e00d1e4fa4c7a08d2739803ef9b2acd7c1f8b8236dc46"
+    },
+    "archives/hosted/cancel.r77677.tar.xz": {
+      "bytes": 2656,
+      "sha512": "d7293aff285688cecab3641cfd91ed7d80ec2097f0d0c3000dfa8df0adf399cb0dc6a64e93b0ecfd1d9e9f475d3d6de9ec8bbefd76863143386a1166f588dc1d"
+    },
+    "archives/hosted/caption.r77677.tar.xz": {
+      "bytes": 61032,
+      "sha512": "f07dc6b2a96fc83e8d5a0cfee13808a3ad9d6d5a477d859dbe13e9628a085b28bde17950b62c20681884f6946da8928ebb18e5d2c36c26bf0346e465fa1f31a4"
+    },
+    "archives/hosted/chemfig.r77677.tar.xz": {
+      "bytes": 24812,
+      "sha512": "836f537b903cfbbf1900759526459a7b145215ba8903256666c9ff4c61f07286681c87d34d9c0f1cda4168451bfa91b9906f57dd2bc01af1927ae577248f72eb"
+    },
+    "archives/hosted/chemgreek.r77677.tar.xz": {
+      "bytes": 6884,
+      "sha512": "0d1464d234a06c37433768e91ec2f1a95c7a1f40101240e536f281c79c0d42b8915a348180ae1428341f9ac40205f87121111dd1a41b34a285bcc5d637cc86db"
+    },
+    "archives/hosted/circuitikz.r77600.tar.xz": {
+      "bytes": 195172,
+      "sha512": "27c85a02915f1dbe73e8382cdcaf2da555612fe6e2a7a28e87bfb76fe71855af401791c9cfdd875a59deb57357811393dfdbf4da0ca0e7945b9e2ace93c12bfb"
+    },
+    "archives/hosted/cm.r57963.tar.xz": {
+      "bytes": 236832,
+      "sha512": "d2ed3850f2835ca9990e70f40a40300dd0df2daf64ba42de0331d8d873988d189436b17fdf8331b522d8bcd91f04c7348bebe4cda82c4f4d6057de9a00ae1bbf"
+    },
+    "archives/hosted/elocalloc.r42712.tar.xz": {
+      "bytes": 824,
+      "sha512": "c25a7214d03362a072753a3663b10727f4d90cf757d1f44604aeed311bb44791f3b6d5a049f6115debe6756379774620fd5ae2c4ad2f12ee20ff2099ddb2e278"
+    },
+    "archives/hosted/enumitem.r77677.tar.xz": {
+      "bytes": 13448,
+      "sha512": "e54369b9dd3267c0541db60d2e51bf8ff1ea7f3e3aaa3a8e271708ae3cb2cc43d15ed89cddd3eb82a9091119a63f1d727c278354648744f3a17cfe2b0d0c047e"
+    },
+    "archives/hosted/environ.r77677.tar.xz": {
+      "bytes": 1516,
+      "sha512": "ccee70e2cdc2241ddd7cd7242c3ff978d78ebdc79ef5ebb69f4515565a049fdd6df1a47a203ea42964a69cd8b6ae6fc1134914b168c526afa77bf997492c591e"
+    },
+    "archives/hosted/epstopdf-pkg.r77677.tar.xz": {
+      "bytes": 3832,
+      "sha512": "136b256af1647c8fa03a37fbcc5bbb99a7a8dc1d074ac25e7d965032a55c6707d4c6dffaccbfa161ff8687d2ba0f9e5a93f7a518b9aa63bfa4b00c0fb6876f16"
+    },
+    "archives/hosted/etexcmds.r78116.tar.xz": {
+      "bytes": 2116,
+      "sha512": "71607ef6ef4ae76d6f51c4992e858b403bb2e146e99d401059ddb074a53b4c390cccfc4f60bab29f590d6bfbfe5f0fb4ac6a10e1196fc3553c654e194e229ccf"
+    },
+    "archives/hosted/etoolbox.r77677.tar.xz": {
+      "bytes": 8252,
+      "sha512": "812564cacaf4b16b507adc0bed65943d9eb920121a9b2c70e34100f8c7bde21c405a2212972b30539db7a716e996f5e64308e977c4b5daaaff0d3afbea3e7362"
+    },
+    "archives/hosted/fancyhdr.r78116.tar.xz": {
+      "bytes": 8060,
+      "sha512": "eaa56e433a9e47045051e6db80df2badfb88da2d606c39335b5d50b796235a5cf900104f077eb3a4e2de196e30cd464a0b359a5d0240569470225ce8346cfc98"
+    },
+    "archives/hosted/float.r77677.tar.xz": {
+      "bytes": 2328,
+      "sha512": "e295298a954faf3b194c1cd44361d526f53240e16ed77e6f58176038a02b2578cc20ccc12d581abcb648729eae239262b471c98173d11c7edd6a46f49cb064e7"
+    },
+    "archives/hosted/fontname.r75544.tar.xz": {
+      "bytes": 17292,
+      "sha512": "80a5aab3c5a8bf5e6420aa5e13da874589c022002c34d72efa809f3f7bba3e7ee7bf08f5243bfc99d848fb10ffa08d822736552a5e9d78c74a1e595a13214c71"
+    },
+    "archives/hosted/forest.r77677.tar.xz": {
+      "bytes": 55568,
+      "sha512": "15951081cf5ddcebbfb1763f4f585a081bdb2d2993dc603cc4eef1f4b5b2c848e67576babbc5b1bba44c1f7f308d9e2cb6071388a81647acfbb58807e46c4a56"
+    },
+    "archives/hosted/fp.r77677.tar.xz": {
+      "bytes": 18948,
+      "sha512": "4b4398c17bf3e59d0814a495592642ac06630f3f5a721bfb0e332a10006767ef993e836be48ec719776c8ac6050aebcb1043db15e412069ba2bbfa6cd602fa30"
+    },
+    "archives/hosted/geometry.r77677.tar.xz": {
+      "bytes": 8072,
+      "sha512": "2964a0548d58ec3634383908089943823f4d87a822f96a0c5733579e960586bd97bd03342ffd6d15078c2439391498c6df677fe87bd1435dbccf6fcf5d3e7767"
+    },
+    "archives/hosted/gettitlestring.r77677.tar.xz": {
+      "bytes": 2488,
+      "sha512": "b88aa65272c51c8defb0ab0fcd29b8f27b8ed5ac92ba474d9f3763951a74f877a875e372d59fe915f71ab426dc798c664cb5e1f29b0730bc8c153fc34d48ddd0"
+    },
+    "archives/hosted/graphics-cfg.r41448.tar.xz": {
+      "bytes": 732,
+      "sha512": "184c18e302d5d40f3cdceeb65a362e3e516cc6bac38634de7fa7bda14cc28600aeeb2e7c464ff40bb385fa59d81f848b754611ac4948e7520edf00fcb67fd43c"
+    },
+    "archives/hosted/graphics-def.r76719.tar.xz": {
+      "bytes": 10624,
+      "sha512": "b6d58b4ddecb3290015025f6dd8fdba38f75d17731592cd72dd86f916c95193abebeea4028aa213b6fbf08d72a6bfe0d6e722782f657345cbbf563f211779cd7"
+    },
+    "archives/hosted/graphics.r75374.tar.xz": {
+      "bytes": 15552,
+      "sha512": "82d6e8166d8018824f1844ac1ff977f9ba458332416ccfd4e14ca7a3cc30f8fe5d710ff204bfaf8cd2f4355ae96ee496966375c60b68eeeb04b3df6db3c7bbb2"
+    },
+    "archives/hosted/hycolor.r77677.tar.xz": {
+      "bytes": 3768,
+      "sha512": "75ff79e18d33cd847d7282c501e02ef65fc99589e582fd69e69b8b11895c058d0878230aaa4bbce27d565fa370be697c6580e0863d6656681408e438356f225b"
+    },
+    "archives/hosted/hyperref.r77677.tar.xz": {
+      "bytes": 88332,
+      "sha512": "121b6c3a04de62d37e2bfcc6d38dc2f192b16d73194ea6ae04ddc9d738c26697600aaf297d94ba7412668b268621d64d59c31f483204d83ee62fbffbb47f00e8"
+    },
+    "archives/hosted/hyph-utf8.r74823.tar.xz": {
+      "bytes": 15440,
+      "sha512": "764903458c08f3af26489ae7ee061617a32042fc84ef4f1494a712cc812042bb5f0b04709200f6bc6c79bccfbd166cd5d0a7f18622ec8ecaec432927b4fa74e9"
+    },
+    "archives/hosted/hyphen-base.r74125.tar.xz": {
+      "bytes": 22384,
+      "sha512": "fc33a8f40d42258ebee88cec2c727623e62e7142349961228cef009706fba04ffb116acb252d45eabdc6e1426d341539bb9090aab5f24ac7d4fce1c7269b00d2"
+    },
+    "archives/hosted/hyphen-english.r73410.tar.xz": {
+      "bytes": 40936,
+      "sha512": "379d22f15c6e3a2749cd523b95b988d028b67b58ee86683468aa1c5041414a5f3753e9497b38061bbca33a2323c4fdb3507ef6cb9d6019558a2df9bc906aa6a5"
+    },
+    "archives/hosted/iftex.r77677.tar.xz": {
+      "bytes": 2840,
+      "sha512": "44f44f52b5aced599f668046ac18d3f60894cfd1f72e1874eac93998c41a7f45bc8cdc0f2a1fee1be73e04a22bbdddae99c42d2e934da8afb76659ca8ca089be"
+    },
+    "archives/hosted/infwarerr.r77677.tar.xz": {
+      "bytes": 2300,
+      "sha512": "cdae8a87f93279da6c94401dac6131db9b224e6ad290cdc1300bb96bf4ee24b14944c6b732eacfbb8438925d23e8a26d4871ee39c66179e21bbd9b9da5e0165d"
+    },
+    "archives/hosted/inlinedef.r15878.tar.xz": {
+      "bytes": 3244,
+      "sha512": "3a617836a9bbd14f66fd3c71c536d9c664617b60286da0bf5a0510fcfaa33dccf566b85fde84239276b397a15619b489d5dfaaeee12f64460a9a42f18ca2e570"
+    },
+    "archives/hosted/intcalc.r77677.tar.xz": {
+      "bytes": 5172,
+      "sha512": "f0e5fc9054b5ef9b5e2bd1e7ee36dcbb8a479f046aff63aa8d6580bcca53f044b6cc0650baaec0bfeabb7067d16bbc74b88aaa6366f91df85b1bdfa3d4daf6a4"
+    },
+    "archives/hosted/kpathsea.r75425.tar.xz": {
+      "bytes": 32564,
+      "sha512": "9373fd4dba6653c5b3ac8968278c288c5a4d345513a89a30c66b36efff9bea276ea1d2d68f4c16aa20cf3f9ff3d0647ac71fb93795d453cd0fc9aa5429279922"
+    },
+    "archives/hosted/kvdefinekeys.r77677.tar.xz": {
+      "bytes": 1840,
+      "sha512": "2ac7f1b8d7fd9583e4fed55bc1ed524c34687aafb2ba37f07071171a844c8a9cee39afc01251ca73f4026c68df4b1dbe1fd22905c844b7f58ea68c2e23794340"
+    },
+    "archives/hosted/kvoptions.r77677.tar.xz": {
+      "bytes": 6912,
+      "sha512": "e2cd497ea392d7a7741b27030db28f1a5a96f2d6092523a5273cd32588456186cdb2e9bea9827c4d180b3b5165c5d5804f425154cb4d85b78cf17909cef66dbc"
+    },
+    "archives/hosted/kvsetkeys.r77677.tar.xz": {
+      "bytes": 3220,
+      "sha512": "d48b9f7e4bb96cbdc72bc237541120c4959014b1d635bd5cf87e19afdb5206efbcee2287d56544bd33ce266a6f70b5e804eee863e2837285dac6fed7ae543840"
+    },
+    "archives/hosted/l3backend.r76924.tar.xz": {
+      "bytes": 16100,
+      "sha512": "73e1ef548bfdefe8aab5e76cce80f92a296c15535d678c28f1b7d05bfc0c3d74da69b83eed531120e594b68d18646a18ee76211d6c27b4e1cbb63bc2c09f7cb1"
+    },
+    "archives/hosted/l3kernel.r77438.tar.xz": {
+      "bytes": 188300,
+      "sha512": "7b2d03521c16867f5f9c427c4b9986a4ef643834fd8b88419d3f7d4c3d4eb9f80264ec0a66818d126444ece1d90fbaa8f80e4703b541abc85dbc03b84965e9b1"
+    },
+    "archives/hosted/l3packages.r76637.tar.xz": {
+      "bytes": 19964,
+      "sha512": "6e943533dd68685c0b38b941e71550c97adfa2971c341519ec373e28772fc06080425ffbdd8cbf13178da5e4fb5c3ddd9997b5438a449b8bf03f52ceaf9dbcc9"
+    },
+    "archives/hosted/latex.r76924.tar.xz": {
+      "bytes": 259048,
+      "sha512": "f74b049d0a77da370800def50b6cb397dbe971781d04bba689440776e0dfe063682afbc9dffae95ef603b62640bfbbc5e0c21365f37d7e840867a590479a0c65"
+    },
+    "archives/hosted/latexconfig.r68923.tar.xz": {
+      "bytes": 2096,
+      "sha512": "a9f274e7968e8e1afad99b057d9ea767f55ac80d08028bf73f516e5f1e5f2b7dea5b9dc8ddc16647c300bbae6c9b5a5e268549439243476a108b4318dc319e9a"
+    },
+    "archives/hosted/letltxmacro.r77677.tar.xz": {
+      "bytes": 1772,
+      "sha512": "c6d47f3e3017d6ec891bfd937dfb2000945fb3860411b5c6ccf9b1e15c385c89d4c360563de9362cef01e8bb65f87dcd7dc692c0288089c7fb1d65c983eeee80"
+    },
+    "archives/hosted/listings.r77677.tar.xz": {
+      "bytes": 151140,
+      "sha512": "fe38479748ef1c1c19a91850fc7a8664c5f6247c4b488ec0a73f8d54e2994907823360e72c4a96939e1c1a7fce1f23f8111cd88acb01de03de2577d50b6f65a2"
+    },
+    "archives/hosted/lm.r77677.tar.xz": {
+      "bytes": 12016552,
+      "sha512": "cd4bdcd54de0945c56eae316ed843f4363080297826ed1d5668a8f283099cb72f33535d6e160837897214fa585a623a29d11cb973627b04389ab6f30943b78f8"
+    },
+    "archives/hosted/ltxcmds.r77677.tar.xz": {
+      "bytes": 3800,
+      "sha512": "fc57d23f861368cde401b5e01e50a46ff2ca4bff1c318b26ab6c9c03922140dec4ef561228ec59f93ad8acca9d00ca20b45b8a3785d44ba129b24f22d2ffe8f9"
+    },
+    "archives/hosted/mathtools.r77677.tar.xz": {
+      "bytes": 19900,
+      "sha512": "19deaba2194bb11d623e04098a8cee114718b62d91b9be9d16fdc56025e74263ffa21f44b6eeb06c0ab99e05f74dc6375cb1d58419be5f879c5d54c4ffc70827"
+    },
+    "archives/hosted/mhchem.r69639.tar.xz": {
+      "bytes": 184616,
+      "sha512": "82d3c8a4dcfc28b39540952ea81dcbb0401491378480b50bcb4485ca82bce0dbdf99af922dfa15523cb201c00d8e470b027470b1475ad6b9210246c5cc9892c0"
+    },
+    "archives/hosted/microtype.r78231.tar.xz": {
+      "bytes": 58404,
+      "sha512": "608d7ab70189a5945cf87ff508109fdbf376073e08729f4eb31268f7da99817a878af41704016e9261174c713d50975b5052fd90e00d71d6192eab6d43b92dc4"
+    },
+    "archives/hosted/multirow.r77677.tar.xz": {
+      "bytes": 2464,
+      "sha512": "c521f7713acd67664a8e180b59b4876f23fb6726a6d27bec7230fdbe40fcb3a9202fcda0f9f581ffaab6edde0687de346efb6d4a9a79779ecdfc8f9a8ef8fe5d"
+    },
+    "archives/hosted/mylatexformat.r21392.tar.xz": {
+      "bytes": 4316,
+      "sha512": "6cab939d4e41da770f495f96373d4370e9e6cc556080385eb9ab921d8b65fe00bda4c211c125406687625c6482ad4d2395c5c5cbe18e9816db55af43607ec1bf"
+    },
+    "archives/hosted/parskip.r77677.tar.xz": {
+      "bytes": 2516,
+      "sha512": "985ef4298d37d011b3129da26d22ebcbc1ea212b75cec72db27d6b23c3dca476460902c46afafd83c15df0726fdad25e6e8c0a2ec30aa57fe38aa5d14b771b6e"
+    },
+    "archives/hosted/pdfescape.r77677.tar.xz": {
+      "bytes": 3988,
+      "sha512": "99ab5ebad401d05391821049f770b9b6e5bfedb98b012d79e00f016b7ded65068cb2630ff2ccf6431a1df02f768dedc9e46f737c93728b0667397239b1ba7f7d"
+    },
+    "archives/hosted/pdftexcmds.r77677.tar.xz": {
+      "bytes": 6016,
+      "sha512": "b202e265b48079011247dcfa79399882496237cd51c2ffa240ed6b2c67e47aacec696c931373ad549e91c9ee0c43b72d7562d7908da6942b5c25b25317d21510"
+    },
+    "archives/hosted/pgf.r78116.tar.xz": {
+      "bytes": 715288,
+      "sha512": "62f7aff543fd9809b2679babe77770ef8a6156c5cbfaedc0c892653551ccc7ba23b85833c19d51b4a4f3b1b563ec2abc0f79b7e4a5f4cef9cbca074e895f239d"
+    },
+    "archives/hosted/pgfopts.r77677.tar.xz": {
+      "bytes": 1572,
+      "sha512": "c53b555b589a8a430e047620779e33c6d467e193947a6d81293311e9137ee3848a3bc84805c56f87040ab75bd82d796a37c65cb1699797d8a7ea8c2f510b5743"
+    },
+    "archives/hosted/pgfplots.r77677.tar.xz": {
+      "bytes": 529940,
+      "sha512": "996d52bf0140cf7c8870b1a10fb9ea0f9036ef022c5bd8cb246357735bc0263f13f81a31e2552ffeb43c61be9f1211e1fc10fa3d441b5c16f058d982e1961a86"
+    },
+    "archives/hosted/physics.r74247.tar.xz": {
+      "bytes": 5616,
+      "sha512": "a5b781b32abdd92d7303f86fc9dda818ed199d16435a7bfcf7b6815915120dbfeb5f9b337366b63a79cf78205c3227c379ed8e89267c873d0133cc25daaa1bca"
+    },
+    "archives/hosted/refcount.r77677.tar.xz": {
+      "bytes": 2660,
+      "sha512": "674be25d013fe369337854717ec2e8d566946c62b3b8a2dea2979aa5a2384a820f80fc748f513667382b845b8e36e526181fdf74d470d8a77ebd9bda11b06588"
+    },
+    "archives/hosted/rerunfilecheck.r77677.tar.xz": {
+      "bytes": 2844,
+      "sha512": "5ba74f6d5fa34ff51a73f423dbcd93d8990fef43a0b477f928bdb50863a9fbe677b3bf8dc530d1a0bf209d0275602c49d6dfab58d943699819cbbfd4d64a2921"
+    },
+    "archives/hosted/siunitx.r77677.tar.xz": {
+      "bytes": 68560,
+      "sha512": "8aae7fc439b3f29776026fce6336010ce15eeeb31011f64a96fd7daa89a795f24f22695729db8e5d685cfc7901bb63e598e0fe29b86bd18afeeea56a474ae9fd"
+    },
+    "archives/hosted/standalone.r77677.tar.xz": {
+      "bytes": 11908,
+      "sha512": "98845e9db5a2595a885fe6a0357f0c4f1f5610fc29211bef0b40c9dc3f21ca28b2d06198dd430923c2cd085a6954460516281bdf264deb511a6b505d77f7f8e1"
+    },
+    "archives/hosted/stringenc.r77677.tar.xz": {
+      "bytes": 22988,
+      "sha512": "74b6125341a7b9eec5c550a9924ebebc65dd9ad92de66999b0d73e9bfad8d34521905708cbdd5132d2b80bc280dd2057170287ac4e324769552702acc410d0a4"
+    },
+    "archives/hosted/tcolorbox.r77677.tar.xz": {
+      "bytes": 234804,
+      "sha512": "c533dc008ed2c20f3d9ac9a436897fa9eb6a0c20fa6b138694519c75fd22b5e553a70c1b35ca2cb597f3ed0b5fa07923a364c24f645159aa083e77d0540e3d44"
+    },
+    "archives/hosted/tikz-3dplot.r25087.tar.xz": {
+      "bytes": 7396,
+      "sha512": "2a71398833fc911095ea55b6db79bbe37b8a8cd7686510031bb540756aebb5a1e96f8fb2691263f12af10ad048bf14e4db06233329b05b3d9a669ab2d6b21616"
+    },
+    "archives/hosted/tikz-cd.r77677.tar.xz": {
+      "bytes": 5944,
+      "sha512": "445aba951b7255e1fe1bd3cdcedaab54db3c3e5cc59420b88585efc270b4c11039cb35db346bbec5ae3b58a4be9638cf39bcc067bae4caa2c5b6601872d8d95e"
+    },
+    "archives/hosted/titlesec.r77677.tar.xz": {
+      "bytes": 19508,
+      "sha512": "3bece56e40489142fb0e36a2eec1ae601fc9ddfd16a473929072b3508a566dda9109cb41f391eb1d77a52c2d8b53d8769dec51eb076aceedd4ae1bcc5c9beaf1"
+    },
+    "archives/hosted/tools.r76708.tar.xz": {
+      "bytes": 47012,
+      "sha512": "1da7e59e3ff70f78cfc3426ffc349862d4cd95dcb99e3de8e7abd5571a510e3a9fb5b3aba6b97a3b865130d57dfb67db61f1e74fbdf06b1f9a36662b953fa3b8"
+    },
+    "archives/hosted/trimspaces.r77677.tar.xz": {
+      "bytes": 604,
+      "sha512": "20c6b51cebe8deda2e5c854ff0239dd2841b3a5794514f3699e010ad8a76aa3c2c65907fb27485febcda94840fdd29072f1fa74eb537419deb263166dfd6e5f0"
+    },
+    "archives/hosted/uniquecounter.r77677.tar.xz": {
+      "bytes": 2004,
+      "sha512": "d572a9b9405b480117c3180e186a1a1fa095386b8f0eda342e7f04b4fc8daa6e00d67fc2423695fcc7bf29e1aeaf2f2b2ce8edd7dc95155c6cb97a0c9c917c7f"
+    },
+    "archives/hosted/url.r77677.tar.xz": {
+      "bytes": 5148,
+      "sha512": "61b88d7719b75a2a607f02487618524d68545bf249ccb6f372b305549a64b877c44722cb75031dc6b6dd93f6ee5a3dc6ff3285d79f7ff3327b2fbf1d6c528f61"
+    },
+    "archives/hosted/xcolor.r77677.tar.xz": {
+      "bytes": 17748,
+      "sha512": "0b111e33d1416a1f18394b8f6d2ab4cef2b20f2d1e0df4ce2071b8cdccfd4fe03310b2ee2c877c59d8d46eb4e7b5c5a8d94b64c45629c01659f5f8d32d8bf0e9"
+    },
+    "archives/hosted/xkeyval.r77677.tar.xz": {
+      "bytes": 8644,
+      "sha512": "6d51483427a880cecd0c2d5b824bcdd813e40c2da95e1298f30d0db273236aebc698e8d17500053b0d82902c994ddf144d24273178d2a3821820062e0fcea025"
+    },
+    "archives/hosted/zapfding.r77161.tar.xz": {
+      "bytes": 46376,
+      "sha512": "4fcf16034e3406df2a1230365b7e402e3f1b79de48f40163e45f566cd49fcc58392689b1e07083977bbf2e72b82fe215ad726d3779cd05ed68eb2b5291d59e4f"
+    },
+    "bundle.tar": {
+      "bytes": 4945920,
+      "sha512": "1654a597b5e7bce06a1068f0bdeb6c67d115da1c1610a567566385edaa921d8989cecb8a2c3c712243446c309a3563188e1bdb186ae418edf02be5ed16c70607"
+    },
+    "busytex/NOTICE.html": {
+      "bytes": 3592,
+      "sha512": "470cddecec6d6a66d7e247c1eb59e3ede477539f503d0859c3a41cca97104659d541fe4f3bea182913ec679bf598c85effd8680fdc8f788d6e7566ac81f11764"
+    },
+    "busytex/busytex.js": {
+      "bytes": 186296,
+      "sha512": "3aecaa61222b5501018977d8f0dfbf26bd414e8771abe65bb316155ebce1f474131887a1c3d5d14619d23c5c1cb2845715c572e0f34547a4753b695a49fd3d1d"
+    },
+    "busytex/busytex.wasm": {
+      "bytes": 1414166,
+      "sha512": "b18997e9c8661e6b81ec4de4da86cb7ec8e2f4977505448cbd361afd4deed2b24fd1c788d5c663eac975dd7b3dbb23b075442a6974618af2fa1457b59cc225b1"
+    },
+    "busytex/licenses/GPL-2.0.txt": {
+      "bytes": 18092,
+      "sha512": "aee80b1f9f7f4a8a00dcf6e6ce6c41988dcaedc4de19d9d04460cbfb05d99829ffe8f9d038468eabbfba4d65b38e8dbef5ecf5eb8a1b891d9839cda6c48ee957"
+    },
+    "busytex/licenses/GPL-3.0.txt": {
+      "bytes": 35147,
+      "sha512": "7633623b66b5e686bb94dd96a7cdb5a7e5ee00e87004fab416a5610d59c62badaf512a2e26e34e2455b7ed6b76690d2cd47464836d7d85d78b51d50f7e933d5c"
+    },
+    "busytex/licenses/LGPL-2.1.txt": {
+      "bytes": 26530,
+      "sha512": "1bca76c9f2f559a7851c278650125cd4f44a7ae4a96ceee6a6ba81d34d28fe7d6125c5ee459fef729b6a2a0eba3075c0841c8a156b3a26f66194f77f7d49151c"
+    },
+    "busytex/licenses/compiler-rt.txt": {
+      "bytes": 16708,
+      "sha512": "4c442a83c3a0739274511d8aabaaa2c34411eb9b9f64eeeaa862b488f30e7c18199ed9057ebae54b5a13b5f17e52ced18f315398accdf87d3b7bb552f9087f93"
+    },
+    "busytex/licenses/emscripten.txt": {
+      "bytes": 5093,
+      "sha512": "73db8442451d8c8b7a442d99ee95d8f6c6ee3bc934fbb312426aecbf06156741f46ac239bc1ad9ecc6d0372a2e13f5ff2b835e0bc9db4106174d49ed04e879a4"
+    },
+    "busytex/licenses/libcxx.txt": {
+      "bytes": 16703,
+      "sha512": "7e341482191cb13f310e78ef7999f6d5fbf0788b6df7e66a1ba0a37defec1af28da711e757b5f288c519c54e6e82cc8181fce3fe57eb09c6fb7007412ebaa21d"
+    },
+    "busytex/licenses/libcxxabi.txt": {
+      "bytes": 16706,
+      "sha512": "5e09a35da63125dda3f70889068fe9692bee153b94aa4c3cccf1d9ccb1b893e9571b9727a6d07f5acabafb22f2d86cc10410a0144b115aa84bd88bd51166e8c9"
+    },
+    "busytex/licenses/libpng.txt": {
+      "bytes": 5345,
+      "sha512": "6ad87a12db6a012ec2874a960604d85c42fa6210737318d771fc73543bea17de4dcf98212aa41e3d309387341e416418f8e4376fbd7aa658b7d2887de641f943"
+    },
+    "busytex/licenses/musl.txt": {
+      "bytes": 6204,
+      "sha512": "f6a988247121af66c704dda3432e7dfe4fdf23332c635b280255f038483ec4fb9ab8814d163686cb7b518749c0b8b5eae967cd8c51cbb6e2a8dda75a95435f2f"
+    },
+    "busytex/licenses/synctex.txt": {
+      "bytes": 1485,
+      "sha512": "b702d29e726e14168d154f4d2cb809ea1f1eeb894c9337f5250e2e1901b9c8b0d26faaa81a13f8b98e92c73720a390fd7330afd18ce29950a090b5e741d0e000"
+    },
+    "busytex/licenses/zlib.txt": {
+      "bytes": 1002,
+      "sha512": "98fdcd0e962849a7d132c964745a8ff3b902ffc50d80c7af72378e848bc94228ad7a569f9d8a5b7c5484478709932a2c0988dba613e19a35cb208ad56a987f5f"
+    },
+    "index/generated/full/texmf-dist/ls-R": {
+      "bytes": 3996424,
+      "sha512": "284e7c179085d430f9c5acfa9698983ffaeb0eb3b103b1e852a7f449744d84b3246db7f7968d86a8220a2fbba1f5d1c718076cea201aa543155e0396351608c3"
+    },
+    "index/generated/full/texmf-var/fonts/map/pdftex/updmap/pdftex.map": {
+      "bytes": 5541221,
+      "sha512": "1bfd3cfcbf6ec2098e5d68786874b324a28cf161a3d68de82e3653bd52759259229f24da3fa440462650c94591e24e6d49eaca98d9eda5261b31635657034b14"
+    },
+    "index/generated/full/texmf-var/ls-R": {
+      "bytes": 259,
+      "sha512": "8b1f6209c8ba96529b42ebf82dee72ea3383fbb7513522395d776372c2adf595c7a6a44db4b9f1ba03c3a4bc36b446aefb4013c00766f4a86241be8ad14e16ab"
+    },
+    "index/generated/full/texmf-var/tex/generic/config/language.dat": {
+      "bytes": 6767,
+      "sha512": "03981bac72d94d766be5e0e35479140b0b7445e68f370119b82927d304584fa1289bb0eea32abb672d387a1b88becc81bad09fad65e6abb1a8b19f6283442a78"
+    },
+    "index/index-full.json": {
+      "bytes": 10351618,
+      "sha512": "ff1036a53158b8039b6c2eda3fe7027bd66f089e237acff951ee9d54e6651ffca3e89813686dd1995eb1c6abd35a73b75478c0411d92910b3499695332c24c79"
+    },
+    "js/LICENSE.txt": {
+      "bytes": 1057,
+      "sha512": "7d709e9a47f8f22a39ca7c96745a4c594c61b9905b5c5431dbab3a4f466159c42496fdae71c60024efb97c3e396652be19bd4bad08029c97046992bd8eb1b420"
+    },
+    "js/client.js": {
+      "bytes": 14829,
+      "sha512": "5e49c4b538e1b3ce4f7e7d18ed187958ec6985424273f73b550c1f98c17ddbe71a992c5e1e2c2dc3412e4514523490b180a5a2dda94798fad13febe0fb53d461"
+    },
+    "js/types/analysis.d.ts": {
+      "bytes": 1241,
+      "sha512": "d0f7ee64029bf2ede0a831f4f578f8449c68795546068601ad27c6bc6f67679ea21b90adec5c38aa23514b2450c8fb1e138bb6437f8196d6556e2824f008c4af"
+    },
+    "js/types/client.d.ts": {
+      "bytes": 2640,
+      "sha512": "3851c77a992e3a14cb0c9140ee21a96cef75c881ddaede3a31c1e1d2245b2e9f47622d2a549cbbb88be1cd1bec96a307e9f5ba319c6f118333c874382603690b"
+    },
+    "js/types/core.d.ts": {
+      "bytes": 185,
+      "sha512": "12ad7b1e5f953966f2b798cb0c6a5c05c19b9d4f9d5b8beece7bf151aa3f3c08210cecb36f395515808c734bd40c9ec17b909718f3aa35031e43b54c73a9b67d"
+    },
+    "js/types/engine.d.ts": {
+      "bytes": 1787,
+      "sha512": "ba1b9bb1eea381ddb3bc063f5a9670d9a31ea5a78bbadfc9fcdcf6d7bade5411955af2767fd7f12ba90f29266a28b34ac1366305784d00ec1c1204deadd42ab0"
+    },
+    "js/types/filesystem.d.ts": {
+      "bytes": 1228,
+      "sha512": "812e471c74edd3286e2f56a5cc55a9ebbedf66eb8e95b8a901a810e5fb2a7f7eb186b16244c247de928928fd18c847c51001a046ef3e9ecbeedaf2a29f970f60"
+    },
+    "js/types/log.d.ts": {
+      "bytes": 415,
+      "sha512": "3657ea6dcc27efe3d9ff1ec6b5a2ecdf73308e80128af6f910822873bd3afb9c5a7cdef049956588a0be9a480b5cfcad7c0d92a6509e151232219dbe794032d9"
+    },
+    "js/types/normalize.d.ts": {
+      "bytes": 65,
+      "sha512": "41301e3618678e5bf154ffcecbd7f64ece98b7730294a6f548007713a5bf69956422fee292b3cc94c1ba4cd102b7a813d472d485e75e5491134200850ffe8ece"
+    },
+    "js/types/protocol.d.ts": {
+      "bytes": 2812,
+      "sha512": "91e5e3ff1ac3859d43d159df5eda2bdd845c8b20eb0c9d997321a13eed0e682bba8d5e08a654b7bb3770e9d5f1a3d101b67d6dabd59053382cf001e7e4f3b445"
+    },
+    "js/types/scan.d.ts": {
+      "bytes": 316,
+      "sha512": "75ae7349c258f505e03318a366e7bdaae263d28fa88bacb876e3cb75dcfc1569d1f6569fa036a033ea766630bd2b36654c1cb8cf4159d61cc757be325071d2e7"
+    },
+    "js/types/scope.d.ts": {
+      "bytes": 2115,
+      "sha512": "8c7c82dfc05dfe1e3bcb6590c47e75e6b8ac3293be7d3e5df34c4258d22c9624670c123fe6b3df90baa682f93fecd9e32f6e302f12eedb1b564c675aa390729a"
+    },
+    "js/types/worker.d.ts": {
+      "bytes": 11,
+      "sha512": "4ee1c88f8c3f4e4cd34cb6c00339bf9d6d036ff4ade3af49e871cc8966b84c729d8b75492acc6413c9a664ac00a57958223ac13c4229da8c62ebe6a53e4f783f"
+    },
+    "js/worker.js": {
+      "bytes": 44094,
+      "sha512": "f85686955987ce4657a4d7b062787b3260138bbdb233618b1d8285f1301564dfa0e8b0418d2e7e2badf7e3a3a64906ef09be7327c485c575af1285130f21610d"
+    }
+  }
+}

@@ -3,10 +3,9 @@
 Status: done (2026-10-20). lazytex is at
 <https://github.com/RandomSpaceship/lazytex>, and this repo builds its
 release with lazytex's functions ([`tex/default.nix`](../../tex/default.nix)).
-Still open: lazytex publishes no release yet, so this repo's flake builds
-lazytex's release from the flake input. When lazytex publishes one, fetch it
-instead, pinned by its tag and the SHA-512 of its index (see "How a child
-repo gets the parent's entries"). This file keeps the decisions and their
+Since 2026-12-22, this repo fetches lazytex's published release, pinned by its
+tag and SHA-512 (`tex/lazytex-release/`; see "How a child repo gets the
+parent's entries"). This file keeps the decisions and their
 reasons. lazytex's [`docs/child-repos.md`](https://github.com/RandomSpaceship/lazytex/blob/main/docs/child-repos.md)
 describes the result.
 

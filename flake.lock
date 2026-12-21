@@ -23,15 +23,16 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1792667907,
-        "narHash": "sha256-ZeYEAsH6GPX06ZKSLnW6vDvOkrlNH76h62ZMWs/dzGA=",
+        "lastModified": 1792741682,
+        "narHash": "sha256-Vih8WyrfqWi2NZQEWHCVWxXSLlm2VsExLkd1U305HX0=",
         "owner": "RandomSpaceship",
         "repo": "lazytex",
-        "rev": "2f06d5d321e23b32658cec5b4fb3744e30d1fd39",
+        "rev": "909025963664ddbb04460c56e1f6be58b1407e3e",
         "type": "github"
       },
       "original": {
         "owner": "RandomSpaceship",
+        "ref": "v0.0.1-rc.0",
         "repo": "lazytex",
         "type": "github"
       }

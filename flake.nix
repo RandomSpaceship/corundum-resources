@@ -3,8 +3,9 @@
 
   inputs = {
     # lazytex: the engine, the library, the full index, the hosted packages
-    # and the build tools. Its flake.lock pins the commit.
-    lazytex.url = "github:RandomSpaceship/lazytex";
+    # and the build tools. The tag of the parent release
+    # (tex/lazytex-release/default.nix): change both together.
+    lazytex.url = "github:RandomSpaceship/lazytex/v0.0.1-rc.0";
     # lazytex's nixpkgs, so that our TeX trees come from the same TeX Live as
     # lazytex's index.
     nixpkgs.follows = "lazytex/nixpkgs";
@@ -20,10 +21,8 @@
       pkgs = nixpkgs.legacyPackages.${system};
       inherit (pkgs) lib;
       lt = lazytex.lib.${system};
-      # lazytex's release. Until lazytex publishes one, it is built from the
-      # flake input. Then: fetch the published release, pinned by its tag and
-      # the SHA-512 of its index (docs/plans/repo-split.md).
-      parent = lazytex.packages.${system}.release;
+      # lazytex's published release, pinned by its tag and SHA-512.
+      parent = pkgs.callPackage ./tex/lazytex-release { };
 
       corundum = import ./tex {
         inherit lib lt parent;
