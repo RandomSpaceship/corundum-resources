@@ -12,8 +12,8 @@ describes the result.
 
 The library, the engine, the full index and the tools move to a generic
 repo, **`lazytex`**, under the maintainer's name. The name is like
-BusyTeX's, and it tells what is new: lazy loading. quartz-resources keeps
-what is specific to quartz: its bundle, its formats and its scopes.
+BusyTeX's, and it tells what is new: lazy loading. corundum-resources keeps
+what is specific to corundum: its bundle, its formats and its scopes.
 
 ## Order
 
@@ -27,9 +27,9 @@ this repo first (done, 2026-10-19). Then split.
   is one file with all its packages has no clear advantage.
   - lazytex gives a full scope: one index of all of TeX Live (without the
     excluded collections), with its generated files.
-  - quartz-resources gives `medium`: a subset of lazytex's full scope,
-    with the packages that quartz uses often.
-  - quartz-resources also gives `full-extra`: lazytex's full index without
+  - corundum-resources gives `medium`: a subset of lazytex's full scope,
+    with the packages that corundum uses often.
+  - corundum-resources also gives `full-extra`: lazytex's full index without
     the packages of `medium`, with `"extends": "medium"`.
 - **Generated files belong to a scope, not to a layer.** `ls-R`,
   `pdftex.map` and `language.dat` change with the set of packages.
@@ -44,7 +44,7 @@ this repo first (done, 2026-10-19). Then split.
     scope; `pdftex.map` is 5.5 MB, not 0.39 MB, and pdfTeX reads it at
     each compile; `language.dat` names hyphenation patterns that
     `pdflatex.fmt` cannot find in `medium`.
-- **Check:** `nix flake check` in quartz-resources makes sure that
+- **Check:** `nix flake check` in corundum-resources makes sure that
   `medium` is a subset of lazytex's full scope, from the same TeX Live
   revision.
 
@@ -57,7 +57,7 @@ first, as a scope is a list of index files.
   the parts of the LaTeX kernel, `amsmath`, `standalone`, and similar. It
   also has `pdflatex.fmt`, because lazytex builds the engine, and a format
   must come from the engine that loads it.
-- **quartz-resources' bundle** has the files of quartz's diagrams: PGF and
+- **corundum-resources' bundle** has the files of corundum's diagrams: PGF and
   TikZ, `pgfplots`, `circuitikz`, and the files of the shared TikZ format.
   (2026-10-22: lazytex removed shared formats. The bundle now has the files
   of a format of each bundle document's own preamble.)
@@ -76,7 +76,7 @@ How each bundle gets its files is the method of now
    and no generated files (they belong to the scope).
 
 After the split, lazytex's list has general documents (for example
-`article` and `standalone` with `amsmath`). quartz-resources' bundle is its
+`article` and `standalone` with `amsmath`). corundum-resources' bundle is its
 own trace without the files of lazytex's bundle. So it has no file that
 lazytex's bundle has, and a check makes sure of this.
 
@@ -90,13 +90,13 @@ closures and the scan uses the files and packages of all bundles.
   bundle's packages**, so that fewer downloads go to the CTAN mirrors.
   - lazytex hosts the list of [`hosted-packages.md`](hosted-packages.md)
     and the packages of its bundle.
-  - quartz-resources hosts the packages of its bundle and its own list
+  - corundum-resources hosts the packages of its bundle and its own list
     (now `pgfplots`, `circuitikz`, `tikz-cd` and `siunitx`), where lazytex
     does not host them.
 - **`releaseArchive` points to the parent repo where possible.** A package
   that lazytex hosts points to lazytex's release. Only a package that
-  quartz-resources hosts and lazytex does not points to the
-  quartz-resources release.
+  corundum-resources hosts and lazytex does not points to the
+  corundum-resources release.
 - **A child repo does not host the engine or the library again.** Its
   manifest refers to the files of the parent release, with their SHA-512.
   The parent release attaches the GPL source archives.
@@ -104,7 +104,7 @@ closures and the scan uses the files and packages of all bundles.
 ### The URL of a release archive (built 2026-10-19)
 
 - **`releaseArchive.url` is an absolute URL**, for the repo's own packages
-  too, in place of `releaseArchive.file`. So quartz has one rule: download
+  too, in place of `releaseArchive.file`. So corundum has one rule: download
   the URL and verify the SHA-512.
 - **The URL is known before the upload.** A GitHub release asset is at
   `https://github.com/<owner>/<repo>/releases/download/<tag>/<asset name>`.
@@ -137,5 +137,5 @@ closures and the scan uses the files and packages of all bundles.
   same TeX Live revision as the child's tree, the copied entries are the same
   as the parent's, and the child's own asset names are all different.
 - **Immutable releases.** A tag can move, and an asset can be deleted or
-  uploaded again. The SHA-512 check finds this, but quartz then fails. So
+  uploaded again. The SHA-512 check finds this, but corundum then fails. So
   turn on GitHub's immutable releases in both repos.

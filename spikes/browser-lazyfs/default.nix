@@ -60,7 +60,7 @@ let
   };
   busytex = if engine == null then published else engine;
 
-  # The standard bundle quartz would ship preloaded (see AGENTS.md).
+  # The standard bundle corundum would ship preloaded (see AGENTS.md).
   # mylatexformat is only needed to dump the TikZ format. fontname holds
   # texfonts.map, which kpathsea reads on font lookups.
   texmf-standard = texliveBasic.withPackages (

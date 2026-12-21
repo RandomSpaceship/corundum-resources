@@ -2,7 +2,7 @@
 
 Phase 3 builds the TeX resources in `tex/` from the frozen TeX Live 2025:
 two scopes, the file index, the preloaded bundle and the release archives.
-`docs/index-format.md` describes the files for quartz (a proposal).
+`docs/index-format.md` describes the files for corundum (a proposal).
 
 ## Scopes and index
 
@@ -38,12 +38,12 @@ read. The bundle has those files and `pdflatex.fmt`:
 - 233 files from 32 packages: 10.2 MB (4.9 MB gzipped). `pdflatex.fmt` is
   3.4 MB of this. Phase 1's "read" bundle was 10 MB (8.4 MB gzipped), with the
   TikZ format in it.
-- The shared TikZ format is not in the bundle. quartz owns its contents and
+- The shared TikZ format is not in the bundle. corundum owns its contents and
   builds it on the device. The bundle has the files that its two forms read.
 - The inputs of the `pdflatex.fmt` build are not in the bundle. They are
   7.7 MB, mostly hyphenation patterns, and the device does not need them.
 - With the bundle, the test documents read only generated files lazily:
-  `ls-R` and `pdftex.map`, about 0.96 MB. quartz has these files locally.
+  `ls-R` and `pdftex.map`, about 0.96 MB. corundum has these files locally.
 
 ## Release archives
 
@@ -77,7 +77,7 @@ output for the index, the bundle trace, the bundle and the archives.
 
 ## Package-based lazy loading (Node tests)
 
-`tex/tests/package-source.cjs` acts as quartz's Rust side. On the first read
+`tex/tests/package-source.cjs` acts as corundum's Rust side. On the first read
 of a file, it installs the file's package: from the hosted archive (unpacked
 with `tar`), or from the tree as a stand-in for a mirror download. The tests
 (`nix flake check`, `tex-resources`) show:
@@ -157,17 +157,17 @@ Tauri), against the server on the development machine
 - Lazy directories save 0.3 s (medium) and 2.6 s (full) at each start.
 - The full index costs about 530 ms to fetch and parse on the phone (65 ms on
   the desktop). This is a reason to keep `index-medium.json` as the default,
-  and to make the full index smaller if quartz needs it often.
+  and to make the full index smaller if corundum needs it often.
 - The requests went over the network to the development machine (about
   45 ms each for `chessboard`), not over Tauri's custom scheme (9–15 ms
-  each). So the request times here are not the times in quartz.
-- Bundle fetch (10.2 MB): about 300 ms. In quartz the bundle comes from the
+  each). So the request times here are not the times in corundum.
+- Bundle fetch (10.2 MB): about 300 ms. In corundum the bundle comes from the
   app's own files.
 
 ## Download from a TeX Live mirror (2026-10-17)
 
 `tex/tools/check_mirror_download.py` downloads packages from the frozen
-release on a historic mirror, as quartz will do for mirror packages. It checks
+release on a historic mirror, as corundum will do for mirror packages. It checks
 the SHA-512 against the index, unpacks the archive, and compares the files
 with the index and with our tree. The test used `chessboard`, `chessfss` and
 `skaknew` from `ftp.math.utah.edu` (194 KB in total):
@@ -215,7 +215,7 @@ table directly from the package objects.
    default. Load `index-full-extra.json` only at the switch to the full scope.
 2. **Index size:** the full index (14 MB) costs 65–125 ms to fetch and parse
    and makes the memory peak. A more compact format (for example paths
-   grouped by directory) is possible. Do it only if quartz needs the full scope
+   grouped by directory) is possible. Do it only if corundum needs the full scope
    often.
 3. **Full scope:** keep it for the device after a switch, but expect about
    100 ms more for each compile.

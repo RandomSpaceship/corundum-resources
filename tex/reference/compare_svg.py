@@ -3,7 +3,7 @@
 # dependencies = ["pillow"]
 # ///
 """Compare a folder of SVG files with the phase 5 reference set
-(nix build .#tex-reference). quartz runs it on the output of its PDF to SVG
+(nix build .#tex-reference). corundum runs it on the output of its PDF to SVG
 converter.
 
 For each reference document, it reports:

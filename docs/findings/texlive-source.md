@@ -3,7 +3,7 @@
 The maintainer's proposed design for phase 3 takes all TeX files from one
 frozen TeX Live year. The engine can be newer, because pdfTeX stays backward
 compatible. There are three layers: the preloaded bundle, a `medium` tree that
-quartz-resources hosts file by file, and the rest of TeX Live, which quartz
+corundum-resources hosts file by file, and the rest of TeX Live, which corundum
 downloads package by package from the TeX Live historic mirrors. This check
 makes sure that the pinned nixpkgs tree is the frozen release.
 
@@ -32,10 +32,10 @@ release (`tlnet-final`), not a snapshot taken during the year:
 
 1. The `medium` layer can come from nixpkgs, and the downloaded layer from the
    2025 `tlnet-final` mirrors. Both have the same package versions.
-2. quartz can verify each downloaded package with the SHA-512 values in
+2. corundum can verify each downloaded package with the SHA-512 values in
    `texlive.tlpdb`. The index must give the package of each file that is
    outside our layers.
 3. The `texmf.cnf` and `ls-R` files are ours (generated for the tree), not
    from TeX Live.
 4. There are 7 historic mirrors in nixpkgs' list (`mirrors.nix`,
-   `texhistoric`). quartz-resources can host a copy as a fallback.
+   `texhistoric`). corundum-resources can host a copy as a fallback.

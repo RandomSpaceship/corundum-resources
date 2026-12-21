@@ -1,5 +1,5 @@
 {
-  description = "quartz-resources: the TeX resources of the quartz app, on top of lazytex";
+  description = "corundum-resources: the TeX resources of the corundum app, on top of lazytex";
 
   inputs = {
     # lazytex: the engine, the library, the full index, the hosted packages
@@ -10,7 +10,7 @@
     nixpkgs.follows = "lazytex/nixpkgs";
   };
 
-  # quartz's scopes, bundle and release (tex/), built with lazytex's
+  # corundum's scopes, bundle and release (tex/), built with lazytex's
   # functions. Also the SVG reference set (phase 5), and the phase 1 spike.
   # See README.md and AGENTS.md.
   outputs =
@@ -25,20 +25,20 @@
       # the SHA-512 of its index (docs/plans/repo-split.md).
       parent = lazytex.packages.${system}.release;
 
-      quartz = import ./tex {
+      corundum = import ./tex {
         inherit lib lt parent;
       };
       tex-reference = pkgs.callPackage ./tex/reference {
         texliveFull = lt.texlive.full;
         js = lt.library;
-        site = quartz.site;
+        site = corundum.site;
         tests = "${lazytex}/tests";
         documents = ./tex/testdocs;
         bundleDefinition = ./tex/bundle/bundle-documents.json;
       };
       tex-tests = pkgs.callPackage ./tex/tests {
         js = lt.library;
-        site = quartz.site;
+        site = corundum.site;
         lazytexTests = "${lazytex}/tests";
         documents = ./tex/testdocs;
         bundleDefinition = ./tex/bundle/bundle-documents.json;
@@ -53,19 +53,19 @@
     in
     {
       packages.${system} = {
-        # quartz's resources (tex/default.nix).
-        tex-index = quartz.index;
-        tex-bundle-trace = quartz.trace;
-        tex-bundle = quartz.bundle;
-        tex-archives = quartz.archives;
-        tex-loads = quartz.loads;
-        tex-release = quartz.release;
-        tex-site = quartz.site;
-        texlive-medium = quartz.mediumTree;
+        # corundum's resources (tex/default.nix).
+        tex-index = corundum.index;
+        tex-bundle-trace = corundum.trace;
+        tex-bundle = corundum.bundle;
+        tex-archives = corundum.archives;
+        tex-loads = corundum.loads;
+        tex-release = corundum.release;
+        tex-site = corundum.site;
+        texlive-medium = corundum.mediumTree;
         # The parent release (built from the flake input), so that CI keeps
         # it in its cache.
         lazytex-release = parent;
-        # Phase 5: the reference set for quartz's PDF to SVG converter.
+        # Phase 5: the reference set for corundum's PDF to SVG converter.
         tex-reference = tex-reference.reference;
         # Phase 1: the spike's build inputs, exposed for inspection.
         inherit (browser-lazyfs)
@@ -81,11 +81,11 @@
       };
 
       apps.${system} = {
-        # The release workflow: quartz's release files for a tag, checked.
+        # The release workflow: corundum's release files for a tag, checked.
         tex-release-assemble = {
           type = "app";
-          program = "${quartz.release.assemble}/bin/quartz-tex-release-assemble";
-          meta.description = "Assemble and check quartz's release files for a tag (TAG OUT [OWNER/REPO])";
+          program = "${corundum.release.assemble}/bin/corundum-tex-release-assemble";
+          meta.description = "Assemble and check corundum's release files for a tag (TAG OUT [OWNER/REPO])";
         };
         # Phase 1: the spike page, with the published engine or lazytex's.
         browser-lazyfs = {
@@ -110,11 +110,11 @@
         };
       };
 
-      # `nix flake check`: quartz's release (with its parent), the Node tests
-      # of quartz's bundle and formats, the SVG reference check, and lazytex's engine against the published BusyTeX
+      # `nix flake check`: corundum's release (with its parent), the Node tests
+      # of corundum's bundle and formats, the SVG reference check, and lazytex's engine against the published BusyTeX
       # build (the spike's tests with both engines).
       checks.${system} = {
-        tex-release = quartz.check;
+        tex-release = corundum.check;
         tex-resources = tex-tests.tests;
         tex-reference = tex-reference.check;
         browser-lazyfs-engine-custom = browser-lazyfs-custom.engine-tests;

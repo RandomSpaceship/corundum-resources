@@ -2,7 +2,7 @@
 
 ## Conclusions
 
-- **quartz converts the PDF to SVG in Rust** (maintainer's decision,
+- **corundum converts the PDF to SVG in Rust** (maintainer's decision,
   2026-10-18). This repo builds no converter. It supplies a reference set
   and a comparison tool (`tex/reference/`).
 - **hayro-svg is the recommended converter.** It is pure Rust, MIT or
@@ -10,17 +10,17 @@
   0.14.2), 6 of 7 documents match the PDF with 0.0 % different pixels in
   Chromium. One hatching pattern has gaps (1.9 % on `motor-circuit`).
 - All good converters except hayro have a GPL-family licence (poppler,
-  dvisvgm) or the AGPL (MuPDF). quartz is MIT. The GPL tools are only test
-  references here, and quartz does not ship them.
+  dvisvgm) or the AGPL (MuPDF). corundum is MIT. The GPL tools are only test
+  references here, and corundum does not ship them.
 - **Glyphs become paths** with hayro. The text in a diagram SVG is not
   selectable. The maintainer accepts this for diagrams.
 - **The theme can change the colours at display time.** hayro writes black as
-  `#000000` in each `fill` and `stroke`, and it uses no default fill. quartz
+  `#000000` in each `fill` and `stroke`, and it uses no default fill. corundum
   can change this to `currentColor` in inline SVG.
-- **quartz must give each inline SVG its own id prefix.** All converters use
+- **corundum must give each inline SVG its own id prefix.** All converters use
   short ids (`g0`, `c0`, `glyph-0-0`), so SVGs on one page use the same ids.
 - **Copied text in the PDF:** `pdflatex.fmt` already maps glyphs to Unicode.
-  Only the large math symbols need `\input{glyphtounicode-cmex}` (a quartz
+  Only the large math symbols need `\input{glyphtounicode-cmex}` (a corundum
   preamble decision, see below).
 
 ## The reference set and the comparison tool
@@ -34,7 +34,7 @@
 - the comparison results of these SVGs (`baseline/`);
 - `compare_svg.py`, the comparison tool.
 
-quartz runs `compare_svg.py` on its own SVGs, with uv on Windows. The tool:
+corundum runs `compare_svg.py` on its own SVGs, with uv on Windows. The tool:
 
 1. draws each SVG at the width of the page image, with resvg or Chromium;
 2. reduces both images from 600 dpi to 150 dpi, so that each pixel shows the
@@ -95,18 +95,18 @@ Notes:
 - Time on the desktop: dvisvgm took 60 to 110 ms for each page. Typst with
   hayro took 11 to 13 ms for each complete run. pdftocairo was not timed.
 
-## Survey of PDF to SVG converters for quartz
+## Survey of PDF to SVG converters for corundum
 
 | Converter | Licence | Language | Glyphs | Result |
 |---|---|---|---|---|
 | [hayro-svg](https://github.com/LaurenzV/hayro) 0.8.0 | MIT or Apache-2.0 | Rust, no unsafe code | paths | **Recommended.** Typst 0.14 uses it to convert PDF images in its SVG export. Limitations (from its docs): no encrypted PDFs, no blending and isolation, no knockout groups. pdfTeX's TikZ output does not use these. Performance is not yet a focus of the project. |
 | poppler (`pdftocairo`, `poppler-rs`) | GPL-2.0 or GPL-3.0 | C++ with cairo | paths | Copyleft, as for MuPDF. C libraries make the Android build hard. A test reference only. |
 | dvisvgm | GPL-3.0 | C++ | paths or fonts | Copyleft. It needs DVI from the engine, or mutool for PDF input. A test reference only. |
-| MuPDF | AGPL-3.0 | C | paths or text | Rejected while quartz is MIT. |
+| MuPDF | AGPL-3.0 | C | paths or text | Rejected while corundum is MIT. |
 | pdfium-render (PDFium) | MIT or Apache-2.0, PDFium BSD | Rust and C++ | none | Bitmaps only, so not for diagrams. |
 | pdf.js | Apache-2.0 | JavaScript | none | It no longer has an SVG output. It is the viewer for embedded PDFs. |
 
-Things that quartz must test with its converter:
+Things that corundum must test with its converter:
 
 1. The reference set, with `compare_svg.py --renderer chromium`.
 2. The build for Android (hayro is pure Rust, so this is expected to work).
@@ -114,7 +114,7 @@ Things that quartz must test with its converter:
 
 ## Copied text in the PDF
 
-Copied text matters for PDFs that quartz shows or exports, and for
+Copied text matters for PDFs that corundum shows or exports, and for
 converters that write text. `tex/testdocs/copied-text.tex` has ligatures,
 quotes, a dash, Greek letters, and large math symbols. The engine compiled it
 in four forms (warm engine, medium scope, Node 24):
@@ -136,13 +136,13 @@ in four forms (warm engine, medium scope, Node 24):
   has an invisible character after the symbol.
 - It does not change the page (the test compares the page images).
 
-**Recommendation for quartz:** put `\input{glyphtounicode-cmex}` in the
+**Recommendation for corundum:** put `\input{glyphtounicode-cmex}` in the
 `tikz` block's preamble, so that it is also in the shared format and in the
 personal formats. Do not change `pdflatex.fmt`: it stays LaTeX's standard
 format.
 
 ## Not done
 
-- No test of hayro-svg 0.8.0 itself, because Rust work is in quartz. The
+- No test of hayro-svg 0.8.0 itself, because Rust work is in corundum. The
   results above come from the older hayro in Typst 0.14.2.
-- Embedded PDFs (pdf.js, annotations, page changes) are quartz's work.
+- Embedded PDFs (pdf.js, annotations, page changes) are corundum's work.

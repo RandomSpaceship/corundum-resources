@@ -60,7 +60,7 @@ shape of `web/engine.js`.
 | `tests/hybrid.test.cjs` | Node tests for the hybrid mode: with a bundle, a document loads only the files outside it. |
 | `tests/helpers.cjs` | Shared test setup: engine creation, test documents, page rendering. |
 | `../../tex/testdocs/` | Test documents (shared with `tex/`). See its [README](../../tex/testdocs/README.md). |
-| `testdocs/` | The spike's own test documents: the probe pages (`probe-tikz`, `probe-math`) and `format-contents.json`, the packages and TikZ libraries of the spike's TikZ format. It was quartz's shared TikZ format until lazytex removed shared formats (2026-10-22). |
+| `testdocs/` | The spike's own test documents: the probe pages (`probe-tikz`, `probe-math`) and `format-contents.json`, the packages and TikZ libraries of the spike's TikZ format. It was corundum's shared TikZ format until lazytex removed shared formats (2026-10-22). |
 | `results/` | Raw results JSON from the runs quoted in `docs/findings.md`. |
 
 ## Key mechanisms (in `web/engine.js`)

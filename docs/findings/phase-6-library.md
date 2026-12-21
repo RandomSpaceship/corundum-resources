@@ -1,6 +1,6 @@
 # Phase 6: the wrapper library (2026-10-18)
 
-`js/` is the library that quartz imports. [`library/README.md`](https://github.com/RandomSpaceship/lazytex/blob/main/library/README.md) (lazytex)
+`js/` is the library that corundum imports. [`library/README.md`](https://github.com/RandomSpaceship/lazytex/blob/main/library/README.md) (lazytex)
 has its API, and [`docs/design.md`](https://github.com/RandomSpaceship/lazytex/blob/main/docs/design.md) (lazytex) explains how a compile
 works.
 
@@ -15,7 +15,7 @@ The measurements stay valid.
   also in the Nix sandbox. The browser checks cover the start with progress,
   installs, formats, a timeout with a restart, and the scope change.
 - **The engine never waits for the network.** A compile that needs a
-  package returns `needsPackages`. Then quartz installs it, and compiles
+  package returns `needsPackages`. Then corundum installs it, and compiles
   again.
 - **It is as fast as the spike.** On the desktop, the worker is ready after
   87 ms, and the first compile of `minimal.tex` takes 254 ms. The spike gave
@@ -55,8 +55,8 @@ We changed three things on the way:
   15.0 ms for the medium scope and 56.8 ms for the full scope. The first
   version took 19.6 ms and 97.3 ms.
 - **The worker's downloads.** The first version read each file as a stream,
-  to report the bytes. The worker reads only local files (quartz serves
-  them), and quartz's Rust side reports real downloads. So the worker now
+  to report the bytes. The worker reads only local files (corundum serves
+  them), and corundum's Rust side reports real downloads. So the worker now
   reports only the start and the end of each stage.
 - **The test server.** The first runs gave 133 ms to a ready worker. The
   cause was the test server: HTTP/1.0, with a new connection for each
@@ -76,7 +76,7 @@ some packages, so most rounds install one package.
 | `chessboard` | full scope, nothing installed | 8 (`chessboard`, `chessfss`, `latex`, `xifthen`, `ifmtarg`, `iftex`, `skaknew`, `amsfonts`) |
 
 Each round is one more compile, about 0.3 s on the desktop, plus the
-download. The bundle makes rounds rare in practice. quartz must show one
+download. The bundle makes rounds rare in practice. corundum must show one
 progress view for all rounds of a compile.
 
 ## Found on the way
@@ -151,7 +151,7 @@ old engine waits for the garbage collector, is not measured (phase 8).
 
 ## Not done
 
-- Measurements on the Pixel 9 with the library (phase 8), and in quartz's
+- Measurements on the Pixel 9 with the library (phase 8), and in corundum's
   WebView over the custom scheme.
-- The integration in quartz: the package cache, the downloads, the scheme
+- The integration in corundum: the package cache, the downloads, the scheme
   handler, and `createWorker` with Vite.

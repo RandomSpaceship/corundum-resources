@@ -1,5 +1,5 @@
 {
-  "_comment": "The documents that define quartz's bundle (bundle-quartz.tar): the bundle holds every package file that these documents read in the medium scope, also with a format of their own preamble (the trace builds one for each document), without the files of lazytex's bundle. Add a document here to add the files it reads. tikz-block has quartz's default tikz preamble, so that quartz can build its format on the device without package installs. Documents are in tex/testdocs.",
+  "_comment": "The documents that define corundum's bundle (bundle-corundum.tar): the bundle holds every package file that these documents read in the medium scope, also with a format of their own preamble (the trace builds one for each document), without the files of lazytex's bundle. Add a document here to add the files it reads. tikz-block has corundum's default tikz preamble, so that corundum can build its format on the device without package installs. Documents are in tex/testdocs.",
   "documents": [
     "minimal",
     "tikz-block",

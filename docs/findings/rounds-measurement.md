@@ -10,17 +10,17 @@ after the measured closures (steps 1 to 3) and the scan (step 5).
   has it). Raw results:
   [`results/rounds/20261019-rounds.json`](results/rounds/20261019-rounds.json).
 - The release engine and library in Node 24 (V8), on the desktop (NixOS WSL,
-  16 cores). The stand-in for quartz's downloads
+  16 cores). The stand-in for corundum's downloads
   (`tex/tests/package-source.cjs`) installs the packages from the release
   archives, or from the full tree for mirror packages.
 - Each case starts with a new engine in the medium scope, with no
-  installed packages. Each round does what quartz does with a `needs`
+  installed packages. Each round does what corundum does with a `needs`
   result: install the packages and compile again, or change to the full
   scope. Each value is the median of 3 runs. The counts are the same in
   each run.
 - **The time to the first PDF** is the engine start, the scans, the
   compiles and the scope changes. It does not include the downloads and the
-  installs, because these are quartz's work. The table gives the number of
+  installs, because these are corundum's work. The table gives the number of
   packages and their archive bytes.
 - Configurations:
   - **before:** closures from `depends` only (the index without the
@@ -36,7 +36,7 @@ after the measured closures (steps 1 to 3) and the scan (step 5).
   - `chessboard`: mirror packages, and a file that only the full scope has.
     With the bundle.
   - `motor-circuit` and `fm-plots` without the bundle: all their packages
-    must install. This shows the closures, but quartz always has the
+    must install. This shows the closures, but corundum always has the
     bundle.
 
 ## Results
@@ -102,7 +102,7 @@ from `cm-super`. The `cm-super` archive is 64.6 MB, so this one symbol
 costs 91 % of the document's downloads. The glyph was not identified. The
 document has no TS1 command, so it probably comes from one of the packages.
 
-quartz's warning before a download must give the size. A user can then
+corundum's warning before a download must give the size. A user can then
 refuse the download, or change the document.
 
 ## A fault that the measurement found
@@ -136,13 +136,13 @@ are after each item, and in the plan (decisions 18 to 23).
    acceptable.**
 4. **Large font packages.** `cm-super` (64.6 MB) for one glyph is a lot. A
    download of single files for large font packages would need a change to
-   quartz's download model. **Decided: no. quartz's warning gives the
+   corundum's download model. **Decided: no. corundum's warning gives the
    size.**
 5. **A prefetch of installed files** (not part of the rounds). With all
    packages installed, a new engine makes 84 requests (3.6 MB) for
    `many-packages`, and 21 (9.9 MB) for `chessboard`. On the desktop, this
    costs 50 to 80 ms. On Android, at 9 to 15 ms for each request, it can
    cost about 1 s. **Decided: measure on the Pixel 9 first (phase 8).** If
-   parallel requests overlap there, quartz can keep the files that a
+   parallel requests overlap there, corundum can keep the files that a
    compile read for each note, and the worker can fetch them before the
    next cold compile. A longer worker timeout is the other choice.

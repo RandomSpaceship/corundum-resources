@@ -1,20 +1,20 @@
-# quartz's TeX resources, built with lazytex's functions (lazytex's
+# corundum's TeX resources, built with lazytex's functions (lazytex's
 # docs/child-repos.md). lazytex's release is the parent: it has the engine,
 # the library, the general bundle, the full index and most hosted packages.
 #
 #   index     index-medium.json and index-full-extra.json, narrowed from the
 #             full index of lazytex's release (scopes.json)
-#   trace     the files that quartz's bundle documents read, also with a
+#   trace     the files that corundum's bundle documents read, also with a
 #             format of their own preamble (bundle/bundle-documents.json)
-#   bundle    bundle-quartz.tar: those files, without the files of lazytex's
+#   bundle    bundle-corundum.tar: those files, without the files of lazytex's
 #             bundle
-#   archives  the packages of quartz's bundle that lazytex does not host, and
+#   archives  the packages of corundum's bundle that lazytex does not host, and
 #             medium.tar.xz (the medium layer, for offline use)
 #   loads     the measured loads records of those packages
-#   release   quartz's release (tag "development"); its manifest also lists
-#             the files that quartz uses from lazytex's release
+#   release   corundum's release (tag "development"); its manifest also lists
+#             the files that corundum uses from lazytex's release
 #   check     lazytex's release check, with the parent
-#   site      what quartz serves: both releases in one directory, and the
+#   site      what corundum serves: both releases in one directory, and the
 #             full tree as a stand-in for installed packages (for the tests)
 {
   lib,
@@ -30,7 +30,7 @@ let
   ];
 
   index = lt.narrowIndex {
-    name = "quartz-tex-index";
+    name = "corundum-tex-index";
     full = "${parent}/index";
     layers = [
       {
@@ -41,21 +41,21 @@ let
     inherit (scopes) rest;
   };
 
-  # The trace runs in the medium scope, the scope that quartz starts in.
+  # The trace runs in the medium scope, the scope that corundum starts in.
   mediumSite = lt.site {
-    name = "quartz-tex-site-medium";
+    name = "corundum-tex-site-medium";
     inherit index;
     tree = mediumTree;
   };
   trace = lt.traceBundle {
-    name = "quartz-tex-bundle-trace";
+    name = "corundum-tex-bundle-trace";
     site = mediumSite;
     scope = [ "index/index-medium.json" ];
     definition = ./bundle/bundle-documents.json;
     documents = ./testdocs;
   };
   bundle = lt.packBundle {
-    name = "quartz-tex-bundle";
+    name = "corundum-tex-bundle";
     site = mediumSite;
     scope = [ "index/index-medium.json" ];
     inherit trace;
@@ -64,16 +64,16 @@ let
   };
 
   archives = lt.makeArchives {
-    name = "quartz-tex-archives";
+    name = "corundum-tex-archives";
     inherit index scope;
     inherit (scopes) hosted;
     bundles = [ bundle ];
     offline = [ "medium" ];
   };
   loads = lt.measureLoads {
-    name = "quartz-tex-loads";
+    name = "corundum-tex-loads";
     site = lt.site {
-      name = "quartz-tex-site-full";
+      name = "corundum-tex-site-full";
       inherit index;
       tree = lt.texlive.full;
     };
@@ -82,11 +82,11 @@ let
   };
 
   release = lt.makeRelease {
-    name = "quartz-tex-release";
-    repository = "RandomSpaceship/quartz-resources";
+    name = "corundum-tex-release";
+    repository = "RandomSpaceship/corundum-resources";
     inherit index archives parent;
     bundles = {
-      "bundle-quartz.tar" = bundle;
+      "bundle-corundum.tar" = bundle;
     };
     loads = [ loads ];
   };
@@ -102,11 +102,11 @@ in
     release
     ;
   check = lt.checkRelease {
-    name = "quartz-tex-release-check";
+    name = "corundum-tex-release-check";
     inherit release parent;
   };
   site = lt.appSite {
-    name = "quartz-tex-site";
+    name = "corundum-tex-site";
     inherit release parent;
     tree = lt.texlive.full;
   };

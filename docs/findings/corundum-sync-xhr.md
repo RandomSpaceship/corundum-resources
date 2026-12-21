@@ -1,9 +1,9 @@
-# quartz: synchronous XHR over a Tauri custom scheme (2026-10-17)
+# corundum: synchronous XHR over a Tauri custom scheme (2026-10-17)
 
-The maintainer and an agent did this test in the quartz repo, from quartz's
+The maintainer and an agent did this test in the corundum repo, from corundum's
 task `docs/tasks/latex-sync-xhr-test.md`. The test code is temporary and is
-not committed in quartz yet. Raw results:
-[`quartz-sync-xhr/`](../quartz-sync-xhr/) (one JSON file for each run).
+not committed in corundum yet. Raw results:
+[`corundum-sync-xhr/`](../corundum-sync-xhr/) (one JSON file for each run).
 
 ## Result
 
@@ -125,8 +125,8 @@ Windows, except where the table says otherwise.
    Measure the real engine over the scheme on the phone before choosing.
 2. **Phase 3:** the custom scheme can serve one whole file for each request,
    with sizes from the index. It does not need `HEAD`, `Range` or compression.
-3. **Phase 6 (JS wrapper):** the wrapper gets the scheme's base URL from quartz
-   (`convertFileSrc('', '<scheme>')` in quartz). The URL differs by platform:
+3. **Phase 6 (JS wrapper):** the wrapper gets the scheme's base URL from corundum
+   (`convertFileSrc('', '<scheme>')` in corundum). The URL differs by platform:
    `http://<scheme>.localhost/` on Windows and Android, and
    `<scheme>://localhost/` on macOS, iOS and Linux.
 4. **Not measured yet:** the real engine and file node over the scheme, and

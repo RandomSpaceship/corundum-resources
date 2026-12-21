@@ -19,7 +19,7 @@ the cost at that first compile, to decide if lazytex keeps shared formats.
   of a typical article note in desktop Chromium. The build plus the first
   compile take 420 to 450 ms, against 190 to 210 ms without a format.
 - **For a TikZ document, the cost is about 280 ms** (600 ms against 330 ms).
-  In quartz, all TikZ documents have the same preamble, so this cost occurs
+  In corundum, all TikZ documents have the same preamble, so this cost occurs
   one time, not one time for each document.
 - **A heavy preamble costs about 380 to 460 ms at the first compile**
   (`motor-circuit`: 1,276 ms against 816 ms). After that, its format makes
@@ -62,7 +62,7 @@ options. A per-preamble format has none of these problems.
 
 The measurement supports the first row of the plan's decision rules: remove
 shared formats, and keep only per-preamble formats. Use the default preamble
-of the app (for example, quartz's TikZ preamble) as an ordinary per-preamble
+of the app (for example, corundum's TikZ preamble) as an ordinary per-preamble
 format. Limit the number of `.fmt` files in the cache (for example, remove the
 least recently used), because each is 3.6 to 8 MB.
 

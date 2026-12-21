@@ -1,4 +1,4 @@
-// Tests of quartz's resources with lazytex's library: quartz's bundle
+// Tests of corundum's resources with lazytex's library: corundum's bundle
 // documents compile in the medium scope with no installed packages, read only
 // generated files through requests, and need nothing in the scan. lazytex's
 // own tests (formats.test.cjs runs here too) cover the library itself.
@@ -8,8 +8,8 @@ const { mediumIndex, bundleDefinition, BUNDLE_FILES, newEngine, outcomeOf, scanO
 
 const DIST_MOUNT = mediumIndex.trees['texmf-dist'] + '/';
 
-test('bundles: lazytex\'s bundle, then quartz\'s', () => {
-  assert.deepEqual(BUNDLE_FILES, ['bundle.tar', 'bundle-quartz.tar']);
+test('bundles: lazytex\'s bundle, then corundum\'s', () => {
+  assert.deepEqual(BUNDLE_FILES, ['bundle.tar', 'bundle-corundum.tar']);
 });
 
 for (const documentName of bundleDefinition.documents) {

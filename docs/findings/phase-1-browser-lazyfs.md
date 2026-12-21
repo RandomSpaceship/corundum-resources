@@ -37,11 +37,11 @@ over localhost. The details follow in the sections below.
 
 1. Use the indexed lazy file node (variant B), not `createLazyFile`. It makes half the requests, it does not depend on `HEAD`, `Content-Length` or compression on the server, and it reads 190–380 ms faster per compile.
 2. Reuse one engine instance for many compiles: reset the heap (dirty blocks, or the exact used range after phase 2), restore the stack pointer, and close the files that TeX leaves open. Restart the worker if the engine aborts.
-3. Check quartz's file handler for per-request stalls. Python's server stalled 43 ms on each request until `TCP_NODELAY`.
+3. Check corundum's file handler for per-request stalls. Python's server stalled 43 ms on each request until `TCP_NODELAY`.
 
 **Not measured in phase 1:**
 
-- The cost of lazy requests over quartz's Tauri custom URL scheme (WebView2, and the mobile webviews).
+- The cost of lazy requests over corundum's Tauri custom URL scheme (WebView2, and the mobile webviews).
 - iOS and WebKit. Desktop WebKitGTK says little about iOS memory limits, so this waits for real devices (phase 8).
 - Phone browsers: runs on a Pixel 9 (Firefox Nightly and Chrome) are in `results/`, not analyzed yet.
 - SVG output (phase 5).
@@ -74,7 +74,7 @@ from it and compiles all test documents; no fallback to a 2023 tree was needed.
 - kpathsea derives its paths from the program location, so `/bin/busytex` must exist in the virtual filesystem.
 - `pdflatex.fmt` is built in the worker as `pdflatex -ini -etex -translate-file=cp227.tcx *pdflatex.ini` (TeX Live's `fmtutil.cnf` line).
 - `SOURCE_DATE_EPOCH` + `FORCE_SOURCE_DATE=1` make the PDFs reproducible, so repeated compiles can be compared byte for byte.
-- **Test-server pitfall:** Python's `http.server` writes headers and body separately; with Nagle's algorithm and delayed ACKs every keep-alive response stalled ~43 ms (median), making cold compiles 10× slower. `TCP_NODELAY` fixed it (median ~1.9 ms per sync request). Whatever serves files to the engine in quartz should be checked for the same effect.
+- **Test-server pitfall:** Python's `http.server` writes headers and body separately; with Nagle's algorithm and delayed ACKs every keep-alive response stalled ~43 ms (median), making cold compiles 10× slower. `TCP_NODELAY` fixed it (median ~1.9 ms per sync request). Whatever serves files to the engine in corundum should be checked for the same effect.
 
 ## Lazy files: stock `createLazyFile` (A) vs. a custom indexed node (B)
 
@@ -241,9 +241,9 @@ Correctness, from the Node tests ([`tests/formats.test.cjs`](../../spikes/browse
 
 - All three of the maintainer's diagrams give pixel-identical pages with all four format kinds. The PDF bytes differ, but the pages do not.
 - **A library in a shared format can change documents that do not load it.** `arrows.meta` changes the default `->` arrow tip. `minimal.tex` does not load `arrows.meta`, so its page changes with both shared formats. The maintainer's diagrams load `arrows.meta` themselves, so they do not change. A document's own format never has this problem.
-- **The preamble format skips the document's preamble.** Without `\endofdump`, TeX skips everything up to `\begin{document}`. Definitions there are lost: `control-loop` then fails on its own `\hborder` macro. This kind is only safe when quartz writes the document, as for a `tikz` block.
+- **The preamble format skips the document's preamble.** Without `\endofdump`, TeX skips everything up to `\begin{document}`. Definitions there are lost: `control-loop` then fails on its own `\hborder` macro. This kind is only safe when corundum writes the document, as for a `tikz` block.
 
-What this means for quartz:
+What this means for corundum:
 
 1. Ship `pdflatex.fmt`, built at release time. Its build takes about 8 s and reads all the hyphenation patterns.
 2. A shared TikZ format is a good default. Keep its library list to libraries that do not change the output of other documents, or accept the change. `arrows.meta` is an example that does change output.
@@ -307,7 +307,7 @@ Results in Chromium. "To PDF" is from worker start to the first PDF. It includes
 Firefox 157 gives the same requests. Its times are within about 15%, except the full bundle fetch (326–366 ms).
 
 - **The hybrid design works.** Packages in the bundle need no requests. `pgfplots` and `circuitikz` load lazily on their first use: 17 requests and 1.6 MB for `motor-circuit`, and 34 requests and 1.8 MB for `fm-plots`.
-- **The first use of circuitikz or pgfplots is acceptable here.** The first compile of `motor-circuit` is about 140 ms slower than a warm one (696 ms against 561 ms), mostly for its lazy requests, on localhost. Over quartz's Tauri file handler, each request can cost more. Measure that in quartz.
+- **The first use of circuitikz or pgfplots is acceptable here.** The first compile of `motor-circuit` is about 140 ms slower than a warm one (696 ms against 561 ms), mostly for its lazy requests, on localhost. Over corundum's Tauri file handler, each request can cost more. Measure that in corundum.
 - **The full bundle costs time and memory, and saves no requests** for these documents. It adds about 300 ms to every worker start (fetch and preload of 93 MB) and about 90 MB of memory. The test documents read only 154 of its 6,069 files.
 - **Engine start is now the largest fixed cost:** about 700 ms of the 870–920 ms to the first PDF with the "read" bundle. Most of it is the registration of about 33,000 lazy files (290–410 ms), the heap check (about 165 ms) and the wasm start (about 100 ms). Phase 2 and 3 can cut both: a custom build needs no heap check, and a smaller lazy index registers faster.
 - **The HTTP cache saves little on localhost** (0–200 ms), because a localhost fetch is already fast. It matters more where requests are slow.
@@ -340,5 +340,5 @@ With this format (Chromium, `results/20261017-023946-chromium-hybrid-decided-for
 ## Open items
 
 - WebKit runs (Epiphany is not installed).
-- The cost of lazy requests over quartz's Tauri custom URL scheme (WebView2 on Windows, and the mobile webviews).
+- The cost of lazy requests over corundum's Tauri custom URL scheme (WebView2 on Windows, and the mobile webviews).
 - A larger set of representative documents, to build the standard bundle's file list from and to check the shared format against.

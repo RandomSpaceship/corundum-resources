@@ -23,7 +23,7 @@ fixed scope names, `mirrorPackages` in `ok`, and no normalizer.
 
 ## Who owns what at run time
 
-| Data | Engine | Library | App (quartz) |
+| Data | Engine | Library | App (corundum) |
 |---|---|---|---|
 | Index files | Does not see them. It sees only file nodes and `ls-R`. | Reads them in the worker. It finds missing files, closures and needed packages. | Stores and serves them. Reads package entries to download, verify and unpack. |
 | Bundle | Sees the preloaded files. | Reads the tar header as the list of preloaded files. | Ships and serves it. |
@@ -71,7 +71,7 @@ it comes from** and **whether to get it**.
    round, never a wrong page or key.
 9. **The client gets `scan(source)`.** It runs the scan of `compile()`
    without a compile. Its result also has `operations`, the list of the
-   preamble's loads, for display. So quartz can download the packages of a
+   preamble's loads, for display. So corundum can download the packages of a
    note before the first compile, for example when the note opens, or after
    a sync for offline use. Nothing depends on `operations`.
 
@@ -89,7 +89,7 @@ it comes from** and **whether to get it**.
     the app gives. The library has no fixed scope names. `findScope()`
     finds the smallest candidate scope that has a list of files.
 14. **A refused download is the app's decision.** The compile cannot
-    continue, and quartz shows its "compilation cancelled" state.
+    continue, and corundum shows its "compilation cancelled" state.
 
 ### The normalizer
 
@@ -113,7 +113,7 @@ it comes from** and **whether to get it**.
 
 19. **Names (can change later):** `needs`, `packagesRead`, `findScope()`,
     `normalizeSource()`, `scan()` and `operations`. `packageInfo()` is not
-    built: quartz reads the index itself.
+    built: corundum reads the index itself.
 20. **`requiredBy` is one string**, the first package that the library
     found. It can become a list later if an app needs more.
 
@@ -125,7 +125,7 @@ From [`findings/rounds-measurement.md`](../findings/rounds-measurement.md):
 22. **The closures continue to leave out all bundle packages.** No closure
     by file. The rounds for `pgf`, `latex` and `amsfonts` are acceptable.
 23. **One round for each font package is acceptable.**
-24. **Large font packages stay whole packages.** quartz's warning before a
+24. **Large font packages stay whole packages.** corundum's warning before a
     download gives the size (for example `cm-super`, 64.6 MB).
 25. **The reference set leaves out `many-packages.tex`.**
 26. **A prefetch of installed files waits for the Pixel 9 measurements**
@@ -145,7 +145,7 @@ From [`findings/rounds-measurement.md`](../findings/rounds-measurement.md):
 - **Overrides in `files`:** the data of a file stays in one place, and the
   reader finds it with a lookup that it does already. The index can stay
   at `"version": 1`, because readers that do not know `loads` ignore it.
-  Each reader (also quartz's Rust reader) must accept both forms of a file
+  Each reader (also corundum's Rust reader) must accept both forms of a file
   entry.
 - **A record is a lower bound.** Package options and later commands can
   load more (for example `tcolorbox` with `most`). The scan and the log
@@ -187,8 +187,8 @@ because the bundle has only some of its files.
 ### The scan: risks
 
 - **False positives cause installs that are not necessary**, for example a
-  load in an `\iffalse` block. If the user refuses such a download, quartz
-  can compile with `scan: false` (quartz's decision).
+  load in an `\iffalse` block. If the user refuses such a download, corundum
+  can compile with `scan: false` (corundum's decision).
 - **Two paths that find packages.** The scan and the log parsing must both
   stay correct, so the tests cover both (`tex/tests/scan.test.cjs`).
 - **It sees only what the preamble names.** Loads in macros, conditionals,

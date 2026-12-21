@@ -3,7 +3,7 @@
 Status: applied in lazytex (2026-10-19). lazytex's
 [`texlive/package-sets.json`](https://github.com/RandomSpaceship/lazytex/blob/main/texlive/package-sets.json)
 has the list. This file keeps the decisions and their reasons.
-quartz-resources hosts only the packages of its bundle that lazytex does
+corundum-resources hosts only the packages of its bundle that lazytex does
 not host ([`tex/scopes.json`](../../tex/scopes.json)).
 
 Packages can come into the list or go out of it later. That is a small

@@ -1,6 +1,6 @@
 # Where the time to the first PDF goes (2026-10-18)
 
-The maintainer asked whether the engine would be faster in quartz's Rust
+The maintainer asked whether the engine would be faster in corundum's Rust
 side (for example in wasmtime) than in a Web Worker. This file splits the
 time to the first PDF into its steps, and compares the engine with native
 pdfTeX.
@@ -30,8 +30,8 @@ Each value is the median of 3 new workers. No HTTP cache.
 - **TeX itself takes less than half of the time** on the phone. A second
   compile takes 236 ms.
 - **The bundle download is the largest step** on the phone (312 ms, about
-  33 MB/s). In quartz, the bundle comes over the custom scheme, which gave
-  22 to 34 MB/s on the Pixel 9 (`quartz-sync-xhr.md`). So it is likely the
+  33 MB/s). In corundum, the bundle comes over the custom scheme, which gave
+  22 to 34 MB/s on the Pixel 9 (`corundum-sync-xhr.md`). So it is likely the
   same there.
 - The first compile is 190 ms slower than the second compile. The 3 file
   requests take 56 ms of this. The remainder is probably V8's tiers: V8
@@ -98,5 +98,5 @@ Most of this gain is also possible in the worker:
   hidden.
 - Keep the worker alive. Later compiles do not start it again.
 
-Not measured: the same steps in quartz's WebView with the custom scheme, and
+Not measured: the same steps in corundum's WebView with the custom scheme, and
 the code cache of V8 for WebAssembly from a custom scheme.
