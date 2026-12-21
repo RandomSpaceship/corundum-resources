@@ -20,6 +20,7 @@
   lib,
   lt,
   parent,
+  commit ? null,
 }:
 let
   scopes = lib.importJSON ./scopes.json;
@@ -84,7 +85,7 @@ let
   release = lt.makeRelease {
     name = "corundum-tex-release";
     repository = "RandomSpaceship/corundum-resources";
-    inherit index archives parent;
+    inherit index archives parent commit;
     bundles = {
       "bundle-corundum.tar" = bundle;
     };

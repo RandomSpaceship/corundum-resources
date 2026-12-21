@@ -15,7 +15,12 @@
   # functions. Also the SVG reference set (phase 5), and the phase 1 spike.
   # See README.md and AGENTS.md.
   outputs =
-    { nixpkgs, lazytex, ... }:
+    {
+      self,
+      nixpkgs,
+      lazytex,
+      ...
+    }:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
@@ -26,6 +31,8 @@
 
       corundum = import ./tex {
         inherit lib lt parent;
+        # Only the release workflow's assemble uses it (lazytex's makeRelease).
+        commit = self.rev or self.dirtyRev or null;
       };
       tex-reference = pkgs.callPackage ./tex/reference {
         texliveFull = lt.texlive.full;
