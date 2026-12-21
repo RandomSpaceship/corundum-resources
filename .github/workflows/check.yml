@@ -18,6 +18,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # The runner has about 14 GB free. The TeX trees, the lazytex parent
+      # release and our outputs need more. Remove the large toolchains that
+      # this job does not use (about 30 GB).
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo docker image prune --all --force > /dev/null || true
+          df -h /
+
       - uses: cachix/install-nix-action@v31
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
