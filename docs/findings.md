@@ -24,6 +24,7 @@ them.
 | [The `loads` records of all packages](findings/loads-full-measurement.md) | The measurement of all 3,996 packages: the records, the runs that do not count, the time and memory, and a package whose runs do not stop. |
 | [Rounds and the time to the first PDF](findings/rounds-measurement.md) | The install rounds before and after the measured closures and the scan, the rounds that stay, and a 65 MB font for one symbol. |
 | [The cost of formats at the first compile](findings/format-cost-measurement.md) | Per-preamble formats against shared formats, in Node and desktop Chromium, and bogus notes that a shared format changes. |
+| [Format built in the app against Node](findings/format-equality.md) | The format of the default `tikz` preamble that the app builds is the same, byte for byte, as the Node format. The test and how to make its pin again. |
 
 ## Paths in older findings
 

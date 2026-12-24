@@ -93,6 +93,12 @@
           program = "${corundum.release.assemble}/bin/corundum-tex-release-assemble";
           meta.description = "Assemble and check corundum's release files for a tag (TAG OUT [OWNER/REPO])";
         };
+        # Makes tex/tests/format-pin.json again (the format equality test).
+        format-pin = {
+          type = "app";
+          program = "${tex-tests.pin}/bin/format-pin";
+          meta.description = "Make the pin of the format equality test again (FOLDER of .fmt files from a self-test run)";
+        };
         # Phase 1: the spike page, with the published engine or lazytex's.
         browser-lazyfs = {
           type = "app";
@@ -122,6 +128,7 @@
       checks.${system} = {
         tex-release = corundum.check;
         tex-resources = tex-tests.tests;
+        tex-format-equality = tex-tests.formatEquality;
         tex-reference = tex-reference.check;
         browser-lazyfs-engine-custom = browser-lazyfs-custom.engine-tests;
       };

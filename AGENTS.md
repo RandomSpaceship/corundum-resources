@@ -104,7 +104,7 @@ Coordinate these points with the maintainer.
 | 1. Browser test of lazy file loading | Complete (2026-10-17). Code: `spikes/browser-lazyfs/`. |
 | 2. Custom engine build | Complete (2026-10-17). Now in lazytex. |
 | 3. TeX resources | Complete (2026-10-17). The tools are in lazytex. This repo has corundum's scopes and bundle. |
-| 4. Format file | `pdflatex.fmt` is in lazytex's bundle. lazytex removed shared formats, and corundum builds a format of each preamble on the device. lazytex's `formats.test.cjs` tests each bundle document with a format of its own preamble. Still to do: a test that a format built on the device is the same as one built in Node. |
+| 4. Format file | `pdflatex.fmt` is in lazytex's bundle. lazytex removed shared formats, and corundum builds a format of each preamble on the device. lazytex's `formats.test.cjs` tests each bundle document with a format of its own preamble. The check `tex-format-equality` tests that a format built on the device is the same, byte for byte, as one built in Node (2026-12-24, [findings](docs/findings/format-equality.md)). |
 | 5. SVG output | Complete (2026-10-18). This repo has the reference set (`tex/reference/`). |
 | 6. Wrapper library | Complete (2026-10-19). Now in lazytex. |
 | 7. Release pipeline | `v0.0.1-rc.0` was published by hand (2026-12-22). [`.github/workflows/release.yml`](.github/workflows/release.yml) now makes a draft release for a tag (see "How to make a release"). Not done yet: one real run of the workflow, and the setting for immutable releases. |

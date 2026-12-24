@@ -1,0 +1,6 @@
+{
+  "comment": "The format that corundum built on the device for its default tikz preamble (selftest/run.sh release tikz), made by the app on 2026-12-24 at corundum commit 8ed4bc6, with the TeX release v0.0.1-rc.0. formatName is the key that the app gave it (formatKey() of the library). The format has the jobname in it, so the Node build uses the same name. To make this pin again, run: nix run .#format-pin -- <the formats folder of a self-test run>",
+  "formatName": "094ac9a67f1bc9480bb69d22c0b08f68aedb84ecb81be44c3bb90b9126069ba35b497114ee2ccc3b251a1930dfb5894eedd32968f2ef5019bfdb83df787f3513",
+  "size": 4829573,
+  "sha256": "896f978fdfc961f7c2e130a6f7a2cd915d0d940f787d93374d51014b792fc3bb"
+}
