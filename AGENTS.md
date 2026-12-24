@@ -107,10 +107,24 @@ Coordinate these points with the maintainer.
 | 4. Format file | `pdflatex.fmt` is in lazytex's bundle. lazytex removed shared formats, and corundum builds a format of each preamble on the device. lazytex's `formats.test.cjs` tests each bundle document with a format of its own preamble. Still to do: a test that a format built on the device is the same as one built in Node. |
 | 5. SVG output | Complete (2026-10-18). This repo has the reference set (`tex/reference/`). |
 | 6. Wrapper library | Complete (2026-10-19). Now in lazytex. |
-| 7. Release pipeline | In progress. `v0.0.1-rc.0` was published by hand (2026-12-22). Still to do: a GitHub Actions workflow that builds the release and publishes it, like lazytex's `release.yml`. `nix run .#tex-release-assemble -- TAG OUT` writes the files with a real tag. Upload only the files that the manifest does not mark `"parent": true`. Turn on GitHub's immutable releases. lazytex must publish its release first. |
+| 7. Release pipeline | `v0.0.1-rc.0` was published by hand (2026-12-22). [`.github/workflows/release.yml`](.github/workflows/release.yml) now makes a draft release for a tag (see "How to make a release"). Not done yet: one real run of the workflow, and the setting for immutable releases. |
 | 8. Mobile measurements | Not started. Memory and compile time in a real Android WebView (Pixel 9). iOS is not planned. Also measure the cold compile of a worker with installed packages (`many-packages` makes 84 requests, 3.6 MB), and whether parallel `fetch()` requests overlap over Tauri's Android bridge. If they do, a prefetch can help: corundum keeps the files that a compile read for each note, and the worker fetches them in parallel before the next cold compile. A longer worker timeout on Android is the other choice (maintainer, 2026-10-19: measure first, do not build yet). |
 
 Each phase has a findings file. [`docs/findings.md`](docs/findings.md) lists them, and maps the old paths in them to lazytex.
+
+## How to make a release
+
+The maintainer does steps 1, 2, 4, 5, 6 and 7. The workflow does step 3. Agents do not push, make tags or change releases.
+
+1. Publish lazytex's release first. It is the parent. The workflow stops if the parent release is a draft or has no asset that this release needs.
+2. Make sure this repo pins that release: the tag in [`tex/lazytex-release/`](tex/lazytex-release/default.nix), its SHA-512, its `manifest.json` copy, and the `lazytex` input in `flake.lock` must all name the same tag. Commit and push, then make the tag `vX.Y.Z` here and push it. (A run by hand, with the tag as input, also starts the workflow.)
+3. The workflow runs `nix flake check` and `tex-release-assemble`, and makes a **draft** release of the tag. It uploads only the files that `manifest.json` does not mark `"parent": true`.
+4. Check the draft: the assets, `manifest.json` and the release notes.
+5. Publish the draft. A published immutable release cannot change.
+6. Once, before the first immutable release: turn on immutable releases in the repo settings.
+7. In corundum, change `PINNED` in `src-tauri/src/tex_release.rs` to the new tag.
+
+To check a release before the tag, run `nix run .#tex-release-assemble -- TAG OUT`. For the same tag, the files are the same as the published ones, but `manifest.json` has the git commit of the working tree. A dirty tree has a dirty commit name.
 
 ## Plans
 

@@ -41,7 +41,7 @@ repos.
   measurements (phase 8). `AGENTS.md` has the list.
 - lazytex removed shared formats (2026-10-22). corundum builds a format of each
   preamble on the device, its default `tikz` preamble too.
-- Nothing is released yet.
+- `v0.0.1-rc.0` is released. The workflow `release.yml` makes the draft of the next release ([`AGENTS.md`](AGENTS.md), "How to make a release").
 
 ## Layout
 

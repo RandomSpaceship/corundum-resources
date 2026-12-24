@@ -1,0 +1,121 @@
+# Makes a DRAFT release of corundum's TeX resources for a tag.
+#
+# Start it with a push of a tag `v*`, or by hand with the tag as input (the
+# tag must exist). The release is a draft: the maintainer checks it and
+# publishes it. A published immutable release cannot change.
+#
+# The parent release of lazytex must be published first. The workflow stops
+# if it is not. The parent files are not uploaded here: the manifest marks
+# them with `"parent": true`.
+#
+# The steps to free disk space, to install Nix and to restore the cache are
+# copied from check.yml. Keep both files in step.
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The tag to release (it must exist)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      # The tag of a tag push, or the input of a manual run.
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.TAG }}
+
+      # Copied from check.yml.
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo docker image prune --all --force > /dev/null || true
+          df -h /
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+
+      # Copied from check.yml (see its comments).
+      - uses: nix-community/cache-nix-action@v7
+        with:
+          primary-key: nix-${{ runner.os }}-${{ github.sha }}
+          restore-prefixes-first-match: nix-${{ runner.os }}-
+          gc-max-store-size-linux: 1G
+          purge: true
+          purge-prefixes: nix-${{ runner.os }}-
+          purge-created: 0
+          purge-primary-key: never
+
+      # The parent is the release that tex/lazytex-release/ pins. Its tag must
+      # be the tag of the lazytex input in flake.lock, and the release must be
+      # published (not a draft) with each asset that this release needs.
+      - name: Check the parent release
+        run: |
+          set -euo pipefail
+          parent_manifest=tex/lazytex-release/manifest.json
+          repository=$(jq -r .repository "$parent_manifest")
+          parent_tag=$(jq -r .release "$parent_manifest")
+          lock_tag=$(jq -r '.nodes.lazytex.original.ref' flake.lock)
+          if [ "$parent_tag" != "$lock_tag" ]; then
+            echo "::error::The parent tag in tex/lazytex-release ($parent_tag) is not the tag of the lazytex input in flake.lock ($lock_tag)."
+            exit 1
+          fi
+          if ! gh release view "$parent_tag" -R "$repository" --json isDraft,assets > parent-release.json; then
+            echo "::error::The parent release $parent_tag of $repository does not exist. Publish it first."
+            exit 1
+          fi
+          if [ "$(jq -r .isDraft parent-release.json)" != "false" ]; then
+            echo "::error::The parent release $parent_tag of $repository is a draft. Publish it first."
+            exit 1
+          fi
+          # release-files.tar.xz, manifest.json and each package archive.
+          { echo release-files.tar.xz; echo manifest.json; jq -r '.files | keys[] | select(startswith("archives/")) | split("/")[-1]' "$parent_manifest"; } | sort -u > parent-needed.txt
+          jq -r '.assets[].name' parent-release.json | sort -u > parent-published.txt
+          missing=$(comm -23 parent-needed.txt parent-published.txt)
+          if [ -n "$missing" ]; then
+            echo "::error::The parent release $parent_tag of $repository has no asset: $(echo "$missing" | paste -sd ' ')"
+            exit 1
+          fi
+          echo "The parent release $parent_tag has all $(wc -l < parent-needed.txt) assets."
+
+      - name: Run all checks
+        run: nix flake check --print-build-logs
+
+      - name: Assemble the release files
+        run: nix run --print-build-logs .#tex-release-assemble -- "$TAG" release-out
+
+      # Upload only the files that the manifest does not mark as parent. The
+      # draft keeps the release private until the maintainer publishes it.
+      - name: Make the draft release
+        run: |
+          set -euo pipefail
+          manifest=release-out/assets/manifest.json
+          # The assets are flat: compare by file name with the parent entries.
+          jq -r '.files | to_entries[] | select(.value.parent == true) | .key | split("/")[-1]' "$manifest" | sort -u > parent-names.txt
+          uploads=()
+          for file in release-out/assets/*; do
+            if grep -qxF "$(basename "$file")" parent-names.txt; then
+              echo "skip (parent): $(basename "$file")"
+            else
+              uploads+=("$file")
+            fi
+          done
+          flags=()
+          case "$TAG" in *-*) flags+=(--prerelease) ;; esac
+          gh release create "$TAG" "${uploads[@]}" --draft --verify-tag --title "$TAG" --notes-file release-out/release/release-notes.md "${flags[@]}"
